@@ -1,0 +1,25 @@
+# provenance = self-referential source template; enables `rhx route.guard.upgrade` idempotency
+provenance:
+  uri: node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/6.preship.guard
+
+# brain = the brain the driver runs on for this stone; preship is build work, so it drives on sonnet
+brain: claude-sonnet-5-5[1m]
+
+# guard for the preship stone
+#
+# one self review: whether the vision and the pull say what ships, which no command can read. every
+# other check here is one a command can read, so it has no review. no judges. the reviewer with no
+# brain comes in bhuild #881.
+reviews:
+  self:
+    - slug: has-fresh-vision-and-pull
+      say: |
+        read the vision and the pull's description again, against the diff as it stands.
+
+        - is each sentence true of the work as it stands? rewrite what is not, in place: no note on top, no log
+        - would a reader of the old vision have expected another outcome, or another contract? then copy
+          the old one into the route's `.archive/` first, under its own name (`.1`, then `.2`, on a clash)
+        - does either still name a stone, a step, or a call the diff no longer has?
+        - could a reader who opens only these two learn what happened here?
+
+  peer: []

@@ -1,0 +1,37 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRepoActorSettingsRepairedReportLines given: [case2] a repaired file, in each variant a human can meet when: [t0] an empty object, with no side that parsed then: the report names the file, the side taken, and the keys lost 1`] = `
+"🪝 settings repaired
+   ├─ file = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+   ├─ text kept at = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json.unparsed
+   ├─ it did not parse, and no side git kept did, so it was replaced by an empty object
+   └─ keys it could not keep = every key it had, since none could be read
+"
+`;
+
+exports[`asRepoActorSettingsRepairedReportLines given: [case2] a repaired file, in each variant a human can meet when: [t0] stage 2 with many keys lost then: the report names the file, the side taken, and the keys lost 1`] = `
+"🪝 settings repaired
+   ├─ file = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+   ├─ text kept at = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json.unparsed
+   ├─ it did not parse, so it was replaced by git's stage 2, the side a merge kept
+   └─ keys it could not keep = keyA, keyB, keyC
+"
+`;
+
+exports[`asRepoActorSettingsRepairedReportLines given: [case2] a repaired file, in each variant a human can meet when: [t0] stage 2 with no key lost then: the report names the file, the side taken, and the keys lost 1`] = `
+"🪝 settings repaired
+   ├─ file = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+   ├─ text kept at = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json.unparsed
+   ├─ it did not parse, so it was replaced by git's stage 2, the side a merge kept
+   └─ no key lost
+"
+`;
+
+exports[`asRepoActorSettingsRepairedReportLines given: [case2] a repaired file, in each variant a human can meet when: [t0] stage 2 with one key lost then: the report names the file, the side taken, and the keys lost 1`] = `
+"🪝 settings repaired
+   ├─ file = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+   ├─ text kept at = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json.unparsed
+   ├─ it did not parse, so it was replaced by git's stage 2, the side a merge kept
+   └─ keys it could not keep = keyA
+"
+`;

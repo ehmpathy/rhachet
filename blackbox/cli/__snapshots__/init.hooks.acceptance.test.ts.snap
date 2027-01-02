@@ -42,6 +42,9 @@ exports[`rhachet init --hooks given: [case8] a role that declares a role boot ho
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
+🪝 .gitattributes findserted
+   └─ 3 lines, so a merge of the hook files keeps one whole side
+
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
@@ -141,6 +144,9 @@ exports[`rhachet init --hooks given: [case10] a role hook whose matcher the disp
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
 
+🪝 .gitattributes findserted
+   └─ 3 lines, so a merge of the hook files keeps one whole side
+
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 2 roles
@@ -170,5 +176,63 @@ exports[`rhachet init --hooks given: [case10] a role hook whose matcher the disp
    └─ 1 created
 
 💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
+"
+`;
+
+exports[`rhachet init --hooks given: [case12] a settings file that a merge left with conflict lines when: [t0] a real merge left the settings unmerged, then init --hooks runs then: the stdout is locked: stdout 1`] = `
+"🪝 settings repaired
+   ├─ file = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+   ├─ text kept at = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json.unparsed
+   ├─ it did not parse, so it was replaced by git's stage 2, the side a merge kept
+   └─ keys it could not keep = keyFromOther
+
+🔭 search for linked roles with hooks...
+   └─ test/tester
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+"
+`;
+
+exports[`rhachet init --hooks given: [case13] a settings file with conflict lines and no unmerged entry when: [t0] init --hooks runs over the unreadable settings then: the stdout and stderr are locked: stderr 1`] = `""`;
+
+exports[`rhachet init --hooks given: [case13] a settings file with conflict lines and no unmerged entry when: [t0] init --hooks runs over the unreadable settings then: the stdout and stderr are locked: stdout 1`] = `
+"🪝 settings repaired
+   ├─ file = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+   ├─ text kept at = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json.unparsed
+   ├─ it did not parse, and no side git kept did, so it was replaced by an empty object
+   └─ keys it could not keep = every key it had, since none could be read
+
+🔭 search for linked roles with hooks...
+   └─ test/tester
+
+🪝 apply hooks to brains...
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 3 rules → 4 dispatchers, one per event
+      │  ├─ SessionStart = 2 rules
+      │  ├─ PreToolUse = 1 rule
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+"
+`;
+
+exports[`rhachet init --hooks given: [case25] a real rebase of two branches that each changed the manifest and the settings when: [t0] the rebase stops on both files, then init --hooks runs, then the rebase ends then: the cure stdout is locked: stdout 1`] = `
+"🔭 search for linked roles with hooks...
+   ├─ test/reviewer
+   └─ test/tester
+
+🪝 apply hooks to brains...
+   └─ test/reviewer → anthropic/claude/code: +1
+
+✨ hooks
+   └─ 1 created
+
 "
 `;

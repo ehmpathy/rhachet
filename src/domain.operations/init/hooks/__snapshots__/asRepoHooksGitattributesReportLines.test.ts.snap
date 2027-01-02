@@ -1,0 +1,19 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRepoHooksGitattributesReportLines given: [case2] a findsert that added lines when: [t0] APPENDED with 1 added then: it names the count, with the noun that fits it 1`] = `
+"🪝 .gitattributes findserted
+   └─ 1 line, so a merge of the hook files keeps one whole side
+"
+`;
+
+exports[`asRepoHooksGitattributesReportLines given: [case2] a findsert that added lines when: [t0] APPENDED with 2 added then: it names the count, with the noun that fits it 1`] = `
+"🪝 .gitattributes findserted
+   └─ 2 lines, so a merge of the hook files keeps one whole side
+"
+`;
+
+exports[`asRepoHooksGitattributesReportLines given: [case2] a findsert that added lines when: [t0] CREATED with 3 added then: it names the count, with the noun that fits it 1`] = `
+"🪝 .gitattributes findserted
+   └─ 3 lines, so a merge of the hook files keeps one whole side
+"
+`;

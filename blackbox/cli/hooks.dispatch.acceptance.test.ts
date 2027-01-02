@@ -3,14 +3,18 @@ import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+import { setActorsYml } from '@/blackbox/.test/infra/setActorsYml';
 import { setupStubBrainPath } from '@/blackbox/.test/infra/setupStubBrainPath';
+import { setSceneGitRun } from '@src/.test/assets/setSceneGitRun';
 
 import { spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
+  rmSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
@@ -152,7 +156,18 @@ const asPayloadBash = (command: string): string =>
   });
 
 /**
- * .what = a claude PreToolUse payload for a call to any tool
+ * .what = a claude PreToolUse payload for a call to a file tool, with the file it names
+ */
+const asPayloadOfFileTool = (input: { tool: string; file: string }): string =>
+  JSON.stringify({
+    session_id: 'abc',
+    hook_event_name: 'PreToolUse',
+    tool_name: input.tool,
+    tool_input: { file_path: input.file },
+  });
+
+/**
+ * .what = a claude PreToolUse payload for a call to any tool, with no input
  */
 const asPayloadOfTool = (tool: string): string =>
   JSON.stringify({ session_id: 'abc', hook_event_name: 'PreToolUse', tool_name: tool, tool_input: {} });
@@ -1444,6 +1459,790 @@ describe('hook dispatcher (one process per claude event)', () => {
 
       then('the refusal matches the snapshot', () => {
         expect(result.stderr.split(scene.cwd).join('$CWD')).toMatchSnapshot();
+      });
+    });
+
+    when('[t21c] a manifest with merge conflict lines, and a call the door admits or refuses', () => {
+      const manifestWithConflict = [
+        '# rhachet hooks.dispatch manifest v1',
+        '<<<<<<< HEAD',
+        '=======',
+        '>>>>>>> main',
+        '',
+      ].join('\n');
+      const run = (input: { name: string; event: string; payload: string }) =>
+        scene.dispatchManifest({ manifest: manifestWithConflict, ...input });
+
+      const results = useBeforeAll(async () => ({
+        // the cure, exact and through each launcher
+        cure: run({ name: 'door-cure', event: 'PreToolUse', payload: asPayloadBash('npx rhx init --hooks') }),
+        cureBare: run({ name: 'door-cure-bare', event: 'PreToolUse', payload: asPayloadBash('rhx init --hooks') }),
+        curePnpm: run({ name: 'door-cure-pnpm', event: 'PreToolUse', payload: asPayloadBash('pnpm exec rhx init --hooks') }),
+        // the cure with other text: each is a way around a guard, so each stays refused
+        cureRoles: run({
+          name: 'door-roles',
+          event: 'PreToolUse',
+          payload: asPayloadBash('npx rhx init --hooks --roles mechanic'),
+        }),
+        cureChain: run({
+          name: 'door-chain',
+          event: 'PreToolUse',
+          payload: asPayloadBash('npx rhx init --hooks && rm -rf src'),
+        }),
+        cureQuoted: run({
+          name: 'door-quoted',
+          event: 'PreToolUse',
+          payload: asPayloadBash('npx rhx init --hooks "x"'),
+        }),
+        // a tool that is not a call to the cure
+        otherBash: run({ name: 'door-other', event: 'PreToolUse', payload: asPayloadBash('pwd') }),
+        readSource: run({
+          name: 'door-read',
+          event: 'PreToolUse',
+          payload: asPayloadOfFileTool({ tool: 'Read', file: join(scene.cwd, 'src/index.ts') }),
+        }),
+        editManifest: run({
+          name: 'door-edit-manifest',
+          event: 'PreToolUse',
+          payload: asPayloadOfFileTool({ tool: 'Edit', file: join(scene.cwd, '.claude/hooks.dispatch.manifest') }),
+        }),
+        // an event the door never opens
+        stop: run({ name: 'door-stop', event: 'Stop', payload: asPayloadBash('npx rhx init --hooks') }),
+      }));
+
+      then('the cure passes, through each launcher, with no output', () => {
+        for (const cured of [results.cure, results.cureBare, results.curePnpm]) {
+          expect(cured.code).toEqual(0);
+          expect(cured.stdout).toEqual('');
+          expect(cured.stderr).toEqual('');
+        }
+      });
+
+      then('the cure with other text is refused, as is each other call', () => {
+        for (const refused of [
+          results.cureRoles,
+          results.cureChain,
+          results.cureQuoted,
+          results.otherBash,
+          results.readSource,
+          results.editManifest,
+        ]) {
+          expect(refused.code).toEqual(2);
+          expect(refused.stderr).toContain('✋ ConstraintError: hook dispatch manifest');
+          expect(refused.stderr).toContain('unresolved merge conflict');
+        }
+      });
+
+      then('a Stop is refused even for the cure', () => {
+        expect(results.stop.code).toEqual(2);
+        expect(results.stop.stderr).toContain('✋ ConstraintError');
+      });
+
+      then('the refusal names the calls the door admits', () => {
+        expect(results.otherBash.stderr).toContain('until then, this alone may run');
+        expect(results.otherBash.stderr).toContain('npx rhx init --hooks');
+        // out of a rebase, the rebase verbs are not named
+        expect(results.otherBash.stderr).not.toContain('git.branch.rebase');
+      });
+    });
+
+    when('[t21d] a manifest with merge conflict lines, and a package.json with them', () => {
+      const manifestWithConflict = [
+        '# rhachet hooks.dispatch manifest v1',
+        '<<<<<<< HEAD',
+        '=======',
+        '>>>>>>> main',
+        '',
+      ].join('\n');
+      const results = useBeforeAll(async () => {
+        const path = join(scene.cwd, 'package.json');
+        const original = readFileSync(path, 'utf-8');
+        writeFileSync(path, `<<<<<<< HEAD\n${original}=======\n${original}>>>>>>> main\n`);
+        try {
+          const run = (input: { name: string; payload: string }) =>
+            scene.dispatchManifest({ name: input.name, manifest: manifestWithConflict, event: 'PreToolUse', payload: input.payload });
+          return {
+            readPackage: run({ name: 'door-pkg-read', payload: asPayloadOfFileTool({ tool: 'Read', file: path }) }),
+            editPackage: run({ name: 'door-pkg-edit', payload: asPayloadOfFileTool({ tool: 'Edit', file: path }) }),
+            writePackage: run({ name: 'door-pkg-write', payload: asPayloadOfFileTool({ tool: 'Write', file: path }) }),
+            readSource: run({ name: 'door-pkg-src', payload: asPayloadOfFileTool({ tool: 'Read', file: join(scene.cwd, 'src/index.ts') }) }),
+          };
+        } finally {
+          writeFileSync(path, original);
+        }
+      });
+
+      then('a Read, an Edit or a Write of package.json passes, so the clone can settle it', () => {
+        expect(results.readPackage.code).toEqual(0);
+        expect(results.editPackage.code).toEqual(0);
+        expect(results.writePackage.code).toEqual(0);
+      });
+
+      then('a Read of any other file is still refused', () => {
+        expect(results.readSource.code).toEqual(2);
+      });
+    });
+
+    when('[t21i] each other refusal of the dispatcher: the cure call passes, every other call is refused', () => {
+      const damage = [
+        {
+          slug: 'absent',
+          // no file at this name, so the dispatcher finds no manifest
+          manifest: null,
+        },
+        {
+          slug: 'version-skew',
+          manifest: '# rhachet hooks.dispatch manifest v2\n',
+        },
+        {
+          slug: 'malformed-line',
+          manifest: ['# rhachet hooks.dispatch manifest v1', ['PreToolUse', 'Bash', '5', 'repo=demo/role=tester'].join('\x1f'), ''].join('\n'),
+        },
+      ];
+      const results = useBeforeAll(async () => ({
+        all: Array.from(damage, (one) => {
+          const name = `door-${one.slug}`;
+          const run = (payload: string) =>
+            one.manifest === null
+              ? runAsClaude({
+                  cwd: scene.cwd,
+                  command: `bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/${name}.manifest PreToolUse`,
+                  payload,
+                })
+              : scene.dispatchManifest({ name, manifest: one.manifest, event: 'PreToolUse', payload });
+          return {
+            slug: one.slug,
+            cure: run(asPayloadBash('npx rhx init --hooks')),
+            other: run(asPayloadBash('pwd')),
+          };
+        }),
+      }));
+
+      then('the cure passes with no output, at each refusal', () => {
+        for (const one of results.all) {
+          expect([one.slug, one.cure.code, one.cure.stdout, one.cure.stderr]).toEqual([one.slug, 0, '', '']);
+        }
+      });
+
+      then('every other call is still refused, and names the cure', () => {
+        for (const one of results.all) {
+          expect([one.slug, one.other.code]).toEqual([one.slug, 2]);
+          expect(one.other.stderr).toContain('✋ ConstraintError');
+          expect(one.other.stderr).toContain('rhx init --hooks');
+        }
+      });
+    });
+
+    when('[t21g] a rule whose role is gone, so its declared command blocks each call', () => {
+      const asRuleLine = (input: { path: string; command: string }) =>
+        ['PreToolUse', 'Bash', '5', 'repo=test/role=tester', 'shell', input.path, '', '', input.command, ''].join('\x1f');
+      const asManifestOfLines = (lines: string[]) => ['# rhachet hooks.dispatch manifest v1', ...lines, ''].join('\n');
+      const run = (input: { name: string; lines: string[]; command: string }) =>
+        scene.dispatchManifest({
+          name: input.name,
+          manifest: asManifestOfLines(input.lines),
+          event: 'PreToolUse',
+          payload: asPayloadBash(input.command),
+        });
+      const goneRule = asRuleLine({ path: '.claude/gone-role.sh', command: 'exit 2' });
+      // a foreign rule has no file to vanish, so its declared command is a guard that can run
+      const liveBlocker = ['PreToolUse', 'Bash', '5', 'repo=test/role=tester', 'foreign', '', '', '', 'echo refused >&2; exit 2', ''].join('\x1f');
+
+      // a live guard that answers with a json decision, not a block
+      const liveDecision = ['PreToolUse', 'Bash', '5', 'repo=test/role=tester', 'foreign', '', '', '', 'echo \'{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"live"}}\'', ''].join('\x1f');
+
+      const results = useBeforeAll(async () => ({
+        cureBesideDecision: run({ name: 'gone-decision', lines: [goneRule, liveDecision], command: 'npx rhx init --hooks' }),
+        cure: run({ name: 'gone-cure', lines: [goneRule], command: 'npx rhx init --hooks' }),
+        other: run({ name: 'gone-other', lines: [goneRule], command: 'pwd' }),
+        cureBesideLive: run({ name: 'gone-live', lines: [goneRule, liveBlocker], command: 'npx rhx init --hooks' }),
+        otherBesideCrash: run({
+          name: 'gone-other-crash',
+          lines: [
+            goneRule,
+            ['PreToolUse', 'Bash', '5', 'repo=test/role=tester', 'foreign', '', '', '', 'echo crashed >&2; exit 1', ''].join('\x1f'),
+          ],
+          command: 'pwd',
+        }),
+      }));
+
+      then('the cure passes: no guard that can run refused it', () => {
+        expect(results.cure.code).toEqual(0);
+      });
+
+      then('any other call is still blocked, and the block names the door', () => {
+        expect(results.other.code).toEqual(2);
+        expect(results.other.stderr).toContain('until then, this alone may run');
+        expect(results.other.stderr).toContain('✋ ConstraintError: a hook rule names a role that is not linked in this repo');
+        expect(results.other.stderr).toMatchSnapshot();
+      });
+
+      then('the lift drops the gone block alone: a live guard\'s decision still reaches claude', () => {
+        expect(results.cureBesideDecision.code).toEqual(0);
+        expect(results.cureBesideDecision.stdout).toContain('"permissionDecision":"ask"');
+      });
+
+      then('a live guard that refuses the cure still refuses it, and both refusals show', () => {
+        expect(results.cureBesideLive.code).toEqual(2);
+        expect(asCallView(results.cureBesideLive)).toMatchSnapshot();
+      });
+
+      then('a gone rule beside a live guard that crashes, on any other call, shows the door tell and the crash', () => {
+        expect(results.otherBesideCrash.code).toEqual(2);
+        expect(results.otherBesideCrash.stderr).toContain('until then, this alone may run');
+        expect(results.otherBesideCrash.stderr).toContain('crashed');
+        expect(asCallView(results.otherBesideCrash)).toMatchSnapshot();
+      });
+    });
+
+    when('[t21h] a merge kept one side of the manifest and left the path unmerged', () => {
+      const results = useBeforeAll(async () => {
+        const cwd = genTempDir({ slug: 'dispatch-unmerged-stop', git: true });
+        const git = (input: { args: string[]; exits?: number[] }): void =>
+          setSceneGitRun({ cwd, args: input.args, exits: input.exits });
+        const manifestOf = (input: { tag: string }): string =>
+          `# rhachet hooks.dispatch manifest v1\n# ${input.tag}\n`;
+        // the real layout: git tracks the manifest in the actor dir, and `.claude` is a link to it
+        const actorClaudeDir = '.agent/.actors/actor.via.repo=ambient/brain/.claude';
+        const manifestTracked = `${actorClaudeDir}/hooks.dispatch.manifest`;
+        git({ args: ['config', 'user.email', 'test@example.com'] });
+        git({ args: ['config', 'user.name', 'Test Human'] });
+        mkdirSync(join(cwd, actorClaudeDir), { recursive: true });
+        symlinkSync(actorClaudeDir, join(cwd, '.claude'));
+        writeFileSync(join(cwd, '.gitattributes'), '.agent/.actors/*/brain/.claude/hooks.dispatch.manifest -merge\n');
+        writeFileSync(join(cwd, manifestTracked), manifestOf({ tag: 'base' }));
+        git({ args: ['add', '.'] });
+        git({ args: ['commit', '-m', 'base'] });
+        git({ args: ['branch', '-M', 'main'] });
+        git({ args: ['checkout', '-b', 'feat'] });
+        writeFileSync(join(cwd, manifestTracked), manifestOf({ tag: 'feat' }));
+        git({ args: ['commit', '-am', 'feat'] });
+        git({ args: ['checkout', 'main'] });
+        writeFileSync(join(cwd, manifestTracked), manifestOf({ tag: 'main' }));
+        git({ args: ['commit', '-am', 'main'] });
+        // the merge stops on the conflict, as `-merge` declares: git exits 1
+        git({ args: ['merge', 'feat'], exits: [1] });
+
+        const stop = (input: { payload: object }) => {
+          const made = spawnSync(
+            'bash',
+            [`${REPO_ROOT}/bin/hooks.dispatch.sh`, '.claude/hooks.dispatch.manifest', 'Stop'],
+            { cwd, input: JSON.stringify(input.payload) },
+          );
+          return { code: made.status, stderr: made.stderr.toString() };
+        };
+        const first = stop({ payload: { hook_event_name: 'Stop' } });
+        const second = stop({ payload: { hook_event_name: 'Stop', stop_hook_active: true } });
+
+        // the path added: the notice ends
+        git({ args: ['add', manifestTracked] });
+        const resolved = stop({ payload: { hook_event_name: 'Stop' } });
+        return { first, second, resolved };
+      });
+
+      then('the first stop says the dropped side once, and names the fix', () => {
+        expect(results.first.code).toEqual(2);
+        expect(results.first.stderr).toContain('✋ ConstraintError: a merge kept one side of the hook files');
+        expect(results.first.stderr).toContain('npx rhx init --hooks');
+        expect(results.first.stderr).toMatchSnapshot();
+      });
+
+      then('a stop claude already refused passes', () => {
+        expect(results.second.code).toEqual(0);
+      });
+
+      then('once the path is added, the notice ends', () => {
+        expect(results.resolved.code).toEqual(0);
+      });
+    });
+
+    when('[t21j] a merge kept one side of the settings file alone, with the manifest whole', () => {
+      const results = useBeforeAll(async () => {
+        const cwd = genTempDir({ slug: 'dispatch-unmerged-settings', git: true });
+        const git = (input: { args: string[]; exits?: number[] }): void =>
+          setSceneGitRun({ cwd, args: input.args, exits: input.exits });
+        const actorClaudeDir = '.agent/.actors/actor.via.repo=ambient/brain/.claude';
+        const settingsTracked = `${actorClaudeDir}/settings.of.repo.json`;
+        const settingsOf = (input: { tag: string }): string => `{"permissions":{"allow":["${input.tag}"]}}\n`;
+        git({ args: ['config', 'user.email', 'test@example.com'] });
+        git({ args: ['config', 'user.name', 'Test Human'] });
+        mkdirSync(join(cwd, actorClaudeDir), { recursive: true });
+        symlinkSync(actorClaudeDir, join(cwd, '.claude'));
+        writeFileSync(join(cwd, '.gitattributes'), '.agent/.actors/*/brain/.claude/settings.of.repo.json -merge\n');
+        writeFileSync(join(cwd, `${actorClaudeDir}/hooks.dispatch.manifest`), '# rhachet hooks.dispatch manifest v1\n');
+        writeFileSync(join(cwd, settingsTracked), settingsOf({ tag: 'base' }));
+        git({ args: ['add', '.'] });
+        git({ args: ['commit', '-m', 'base'] });
+        git({ args: ['branch', '-M', 'main'] });
+        git({ args: ['checkout', '-b', 'feat'] });
+        writeFileSync(join(cwd, settingsTracked), settingsOf({ tag: 'feat' }));
+        git({ args: ['commit', '-am', 'feat'] });
+        git({ args: ['checkout', 'main'] });
+        writeFileSync(join(cwd, settingsTracked), settingsOf({ tag: 'main' }));
+        git({ args: ['commit', '-am', 'main'] });
+        git({ args: ['merge', 'feat'], exits: [1] });
+
+        const made = spawnSync(
+          'bash',
+          [`${REPO_ROOT}/bin/hooks.dispatch.sh`, '.claude/hooks.dispatch.manifest', 'Stop'],
+          { cwd, input: JSON.stringify({ hook_event_name: 'Stop' }) },
+        );
+        return { code: made.status, stderr: made.stderr.toString() };
+      });
+
+      then('the first stop says the dropped side, and names the settings file', () => {
+        expect(results.code).toEqual(2);
+        expect(results.stderr).toContain('✋ ConstraintError: a merge kept one side of the hook files');
+        expect(results.stderr).toContain('settings = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json');
+        expect(results.stderr).not.toContain('manifest =');
+        expect(results.stderr).toMatchSnapshot();
+      });
+    });
+
+    when('[t21l] a merge kept one side of both generated files, beside a guard of each kind', () => {
+      const asStopRule = (input: { command: string }): string =>
+        ['Stop', '*', '5', 'repo=test/role=tester', 'foreign', '', '', '', input.command, ''].join('\x1f');
+      const genMergedScene = (input: { slug: string; rules: string[] }) => {
+        const cwd = genTempDir({ slug: input.slug, git: true });
+        const git = (args: string[], exits?: number[]): void => setSceneGitRun({ cwd, args, exits });
+        const actorClaudeDir = '.agent/.actors/actor.via.repo=ambient/brain/.claude';
+        const manifestTracked = `${actorClaudeDir}/hooks.dispatch.manifest`;
+        const settingsTracked = `${actorClaudeDir}/settings.of.repo.json`;
+        const manifestOf = (tag: string): string =>
+          ['# rhachet hooks.dispatch manifest v1', `# ${tag}`, ...input.rules, ''].join('\n');
+        const settingsOf = (tag: string): string => `{"permissions":{"allow":["${tag}"]}}\n`;
+        git(['config', 'user.email', 'test@example.com']);
+        git(['config', 'user.name', 'Test Human']);
+        mkdirSync(join(cwd, actorClaudeDir), { recursive: true });
+        symlinkSync(actorClaudeDir, join(cwd, '.claude'));
+        writeFileSync(
+          join(cwd, '.gitattributes'),
+          [`${manifestTracked} -merge`, `${settingsTracked} -merge`, ''].join('\n'),
+        );
+        writeFileSync(join(cwd, manifestTracked), manifestOf('base'));
+        writeFileSync(join(cwd, settingsTracked), settingsOf('base'));
+        git(['add', '.']);
+        git(['commit', '-m', 'base']);
+        git(['branch', '-M', 'main']);
+        git(['checkout', '-b', 'feat']);
+        writeFileSync(join(cwd, manifestTracked), manifestOf('feat'));
+        writeFileSync(join(cwd, settingsTracked), settingsOf('feat'));
+        git(['commit', '-am', 'feat']);
+        git(['checkout', 'main']);
+        writeFileSync(join(cwd, manifestTracked), manifestOf('main'));
+        writeFileSync(join(cwd, settingsTracked), settingsOf('main'));
+        git(['commit', '-am', 'main']);
+        git(['merge', 'feat'], [1]);
+        const stop = () => {
+          const made = spawnSync(
+            'bash',
+            [`${REPO_ROOT}/bin/hooks.dispatch.sh`, '.claude/hooks.dispatch.manifest', 'Stop'],
+            { cwd, input: JSON.stringify({ hook_event_name: 'Stop' }) },
+          );
+          return { code: made.status, stdout: made.stdout.toString(), stderr: made.stderr.toString() };
+        };
+        return { stop };
+      };
+
+      const results = useBeforeAll(async () => ({
+        bare: genMergedScene({ slug: 'dispatch-unmerged-both', rules: [] }).stop(),
+        besideBlock: genMergedScene({
+          slug: 'dispatch-unmerged-both-block',
+          rules: [asStopRule({ command: 'echo refused by the guard >&2; exit 2' })],
+        }).stop(),
+        besideCrash: genMergedScene({
+          slug: 'dispatch-unmerged-both-crash',
+          rules: [asStopRule({ command: 'echo crashed >&2; exit 1' })],
+        }).stop(),
+        besideDecision: genMergedScene({
+          slug: 'dispatch-unmerged-both-decision',
+          rules: [
+            asStopRule({
+              command: 'echo \'{"decision":"block","reason":"the guard decided"}\'',
+            }),
+          ],
+        }).stop(),
+      }));
+
+      then('with both files unmerged, the notice names each file, once', () => {
+        expect(results.bare.code).toEqual(2);
+        expect(results.bare.stderr).toContain('manifest = .agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest');
+        expect(results.bare.stderr).toContain('settings = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json');
+        expect(results.bare.stderr).toMatchSnapshot();
+      });
+
+      then('beside a guard that blocks, the notice and the guard verdict both show', () => {
+        expect(results.besideBlock.code).toEqual(2);
+        expect(results.besideBlock.stderr).toContain('a merge kept one side of the hook files');
+        expect(results.besideBlock.stderr).toContain('refused by the guard');
+        expect(results.besideBlock.stderr).toMatchSnapshot();
+      });
+
+      then('beside a guard that crashes, the notice shows and the crash stays a non-block', () => {
+        expect(results.besideCrash.code).toEqual(1);
+        expect(results.besideCrash.stderr).toContain('a merge kept one side of the hook files');
+        expect(asCallView(results.besideCrash)).toMatchSnapshot();
+      });
+
+      then('beside a guard that decides, its decision reaches claude, and the notice shows', () => {
+        expect(results.besideDecision.stderr).toContain('a merge kept one side of the hook files');
+        expect(results.besideDecision.stdout).toContain('the guard decided');
+        expect(asCallView(results.besideDecision)).toMatchSnapshot();
+      });
+    });
+
+    when('[t21m] a package.json that is clean, or a path that is not the repo root one', () => {
+      const manifestWithConflict = [
+        '# rhachet hooks.dispatch manifest v1',
+        '<<<<<<< HEAD',
+        '=======',
+        '>>>>>>> main',
+        '',
+      ].join('\n');
+      const results = useBeforeAll(async () => {
+        const run = (input: { name: string; payload: string; event?: string }) =>
+          scene.dispatchManifest({
+            name: input.name,
+            manifest: manifestWithConflict,
+            event: input.event ?? 'PreToolUse',
+            payload: input.payload,
+          });
+        const path = join(scene.cwd, 'package.json');
+        return {
+          cleanRead: run({ name: 'door-clean-read', payload: asPayloadOfFileTool({ tool: 'Read', file: path }) }),
+          cleanEdit: run({ name: 'door-clean-edit', payload: asPayloadOfFileTool({ tool: 'Edit', file: path }) }),
+          nestedRead: run({
+            name: 'door-nested-read',
+            payload: asPayloadOfFileTool({ tool: 'Read', file: join(scene.cwd, 'src', 'package.json') }),
+          }),
+        };
+      });
+
+      then('a Read or an Edit of a package.json with no conflict lines is refused', () => {
+        expect(results.cleanRead.code).toEqual(2);
+        expect(results.cleanEdit.code).toEqual(2);
+        expect(results.cleanRead.stderr).toContain('✋ ConstraintError');
+        expect(results.cleanRead.stderr).toMatchSnapshot();
+      });
+
+      then('a package.json that is not the one at the repo root is refused', () => {
+        expect(results.nestedRead.code).toEqual(2);
+      });
+    });
+
+    when('[t21o] a session that starts in a subdir, and conflict lines in the package.json at the repo root', () => {
+      const results = useBeforeAll(async () => {
+        const cwd = genTempDir({ slug: 'dispatch-door-subdir', git: true });
+        mkdirSync(join(cwd, '.claude'), { recursive: true });
+        mkdirSync(join(cwd, 'src'), { recursive: true });
+        writeFileSync(join(cwd, 'package.json'), '<<<<<<< HEAD\n{}\n=======\n{"a":1}\n>>>>>>> main\n');
+        writeFileSync(join(cwd, 'src', 'package.json'), '{}\n');
+        writeFileSync(
+          join(cwd, '.claude', 'door.manifest'),
+          ['# rhachet hooks.dispatch manifest v1', '<<<<<<< HEAD', '=======', '>>>>>>> main', ''].join('\n'),
+        );
+        const run = (input: { file: string }) =>
+          runAsClaude({
+            cwd: join(cwd, 'src'),
+            command: `bash ${REPO_ROOT}/bin/hooks.dispatch.sh ../.claude/door.manifest PreToolUse`,
+            payload: asPayloadOfFileTool({ tool: 'Edit', file: input.file }),
+          });
+        return {
+          rootAbsolute: run({ file: join(cwd, 'package.json') }),
+          nestedRelative: run({ file: 'package.json' }),
+          nestedAbsolute: run({ file: join(cwd, 'src', 'package.json') }),
+        };
+      });
+
+      then('an Edit of the package.json at the repo root passes, as its conflict lines are the fault', () => {
+        expect(results.rootAbsolute.code).toEqual(0);
+      });
+
+      then('a relative package.json, which the session dir makes the nested one, is refused', () => {
+        expect(results.nestedRelative.code).toEqual(2);
+      });
+
+      then('the nested package.json by its full path is refused', () => {
+        expect(results.nestedAbsolute.code).toEqual(2);
+      });
+    });
+
+    when('[t21n] a gone rule beside a live guard that crashes or speaks, and the cure call', () => {
+      const asRuleLine = (input: { path: string; command: string }) =>
+        ['PreToolUse', 'Bash', '5', 'repo=test/role=tester', 'shell', input.path, '', '', input.command, ''].join('\x1f');
+      const asForeign = (command: string): string =>
+        ['PreToolUse', 'Bash', '5', 'repo=test/role=tester', 'foreign', '', '', '', command, ''].join('\x1f');
+      const run = (input: { name: string; lines: string[] }) =>
+        scene.dispatchManifest({
+          name: input.name,
+          manifest: ['# rhachet hooks.dispatch manifest v1', ...input.lines, ''].join('\n'),
+          event: 'PreToolUse',
+          payload: asPayloadBash('npx rhx init --hooks'),
+        });
+      const goneRule = asRuleLine({ path: '.claude/gone-role.sh', command: 'exit 2' });
+      const results = useBeforeAll(async () => ({
+        beside_crash: run({ name: 'gone-crash', lines: [goneRule, asForeign('echo crashed >&2; exit 1')] }),
+        beside_plain: run({ name: 'gone-plain', lines: [goneRule, asForeign('echo a plain line from a live guard')] }),
+        beside_decision: run({
+          name: 'gone-decision-snap',
+          lines: [
+            goneRule,
+            asForeign('echo \'{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"live"}}\''),
+          ],
+        }),
+      }));
+
+      then('beside a crash, the lift drops the gone block and the crash stays a non-block', () => {
+        expect(results.beside_crash.code).toEqual(1);
+        expect(asCallView(results.beside_crash)).toMatchSnapshot();
+      });
+
+      then('beside a live guard with plain output, the cure passes', () => {
+        expect(results.beside_plain.code).toEqual(0);
+        expect(asCallView(results.beside_plain)).toMatchSnapshot();
+      });
+
+      then('beside a decision, the decision reaches claude, and its output is pinned', () => {
+        expect(results.beside_decision.code).toEqual(0);
+        expect(asCallView(results.beside_decision)).toMatchSnapshot();
+      });
+    });
+
+    when('[t21k] a real rebase stopped on conflict lines in the manifest, from the first call to its end', () => {
+      const results = useBeforeAll(async () => {
+        const cwd = genTempDir({ slug: 'dispatch-real-rebase', git: true });
+        const git = (input: { args: string[]; exits?: number[] }): void =>
+          setSceneGitRun({ cwd, args: input.args, exits: input.exits });
+        const manifestPath = '.claude/hooks.dispatch.manifest';
+        const manifestOf = (input: { tag: string }): string => `# rhachet hooks.dispatch manifest v1\n# ${input.tag}\n`;
+        git({ args: ['config', 'user.email', 'test@example.com'] });
+        git({ args: ['config', 'user.name', 'Test Human'] });
+        mkdirSync(join(cwd, '.claude'), { recursive: true });
+        writeFileSync(join(cwd, manifestPath), manifestOf({ tag: 'base' }));
+        git({ args: ['add', '.'] });
+        git({ args: ['commit', '-m', 'base'] });
+        git({ args: ['branch', '-M', 'main'] });
+        git({ args: ['checkout', '-b', 'feat'] });
+        writeFileSync(join(cwd, manifestPath), manifestOf({ tag: 'feat' }));
+        git({ args: ['commit', '-am', 'feat'] });
+        git({ args: ['checkout', 'main'] });
+        writeFileSync(join(cwd, manifestPath), manifestOf({ tag: 'main' }));
+        git({ args: ['commit', '-am', 'main'] });
+        git({ args: ['checkout', 'feat'] });
+        // the rebase stops on the conflict: git leaves conflict lines in the manifest, and exits 1
+        git({ args: ['rebase', 'main'], exits: [1] });
+
+        const call = (command: string) => {
+          const made = spawnSync(
+            'bash',
+            [`${REPO_ROOT}/bin/hooks.dispatch.sh`, manifestPath, 'PreToolUse'],
+            { cwd, input: asPayloadBash(command) },
+          );
+          return { code: made.status, stderr: made.stderr.toString() };
+        };
+        const inRebase = {
+          other: call('pwd'),
+          cure: call('npx rhx init --hooks'),
+          take: call(`rhx git.branch.rebase take --whos theirs ${manifestPath}`),
+          continue: call('rhx git.branch.rebase continue'),
+        };
+
+        // the clone settles the file as the init does (one whole manifest), adds the path, and the
+        //   real `rebase --continue` ends the rebase
+        writeFileSync(join(cwd, manifestPath), manifestOf({ tag: 'both' }));
+        git({ args: ['add', manifestPath] });
+        git({ args: ['rebase', '--continue'] });
+        const finished = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd });
+        const afterRebase = call('rhx git.branch.rebase continue');
+        return { inRebase, branch: finished.stdout.toString().trim(), afterRebase };
+      });
+
+      then('in the real rebase, the cure and the three verbs pass, and another call is refused', () => {
+        expect(results.inRebase.cure.code).toEqual(0);
+        expect(results.inRebase.take.code).toEqual(0);
+        expect(results.inRebase.continue.code).toEqual(0);
+        expect(results.inRebase.other.code).toEqual(2);
+      });
+
+      then('the rebase ends on its branch, and with a whole manifest every call passes', () => {
+        expect(results.branch).toEqual('feat');
+        expect(results.afterRebase.code).toEqual(0);
+      });
+    });
+
+    when('[t21p] a real rebase stopped on conflict lines in the manifest and in package.json', () => {
+      const results = useBeforeAll(async () => {
+        const cwd = genTempDir({ slug: 'dispatch-real-rebase-pkg', git: true });
+        const git = (input: { args: string[]; exits?: number[] }): void =>
+          setSceneGitRun({ cwd, args: input.args, exits: input.exits });
+        const manifestPath = '.claude/hooks.dispatch.manifest';
+        const changeBoth = (input: { tag: string }): void => {
+          writeFileSync(join(cwd, manifestPath), `# rhachet hooks.dispatch manifest v1\n# ${input.tag}\n`);
+          writeFileSync(join(cwd, 'package.json'), `{ "name": "scene", "tag": "${input.tag}" }\n`);
+        };
+        git({ args: ['config', 'user.email', 'test@example.com'] });
+        git({ args: ['config', 'user.name', 'Test Human'] });
+        mkdirSync(join(cwd, '.claude'), { recursive: true });
+        changeBoth({ tag: 'base' });
+        git({ args: ['add', '.'] });
+        git({ args: ['commit', '-m', 'base'] });
+        git({ args: ['branch', '-M', 'main'] });
+        git({ args: ['checkout', '-b', 'feat'] });
+        changeBoth({ tag: 'feat' });
+        git({ args: ['commit', '-am', 'feat'] });
+        git({ args: ['checkout', 'main'] });
+        changeBoth({ tag: 'main' });
+        git({ args: ['commit', '-am', 'main'] });
+        git({ args: ['checkout', 'feat'] });
+        git({ args: ['rebase', 'main'], exits: [1] });
+
+        const call = (payload: string) => {
+          const made = spawnSync(
+            'bash',
+            [`${REPO_ROOT}/bin/hooks.dispatch.sh`, manifestPath, 'PreToolUse'],
+            { cwd, input: payload },
+          );
+          return { code: made.status, stdout: made.stdout.toString(), stderr: made.stderr.toString() };
+        };
+        return {
+          editRoot: call(asPayloadOfFileTool({ tool: 'Edit', file: join(cwd, 'package.json') })),
+          readRoot: call(asPayloadOfFileTool({ tool: 'Read', file: join(cwd, 'package.json') })),
+          other: call(asPayloadBash('pwd')),
+        };
+      });
+
+      then('the Read and the Edit of the package.json with real conflict lines pass', () => {
+        expect(results.editRoot.code).toEqual(0);
+        expect(results.readRoot.code).toEqual(0);
+      });
+
+      then('another call is refused, and the refusal is pinned', () => {
+        expect(results.other.code).toEqual(2);
+        expect(asCallView(results.other)).toMatchSnapshot();
+      });
+    });
+
+    when('[t21f] a manifest with merge conflict lines, and the rebase verbs', () => {
+      const manifestWithConflict = [
+        '# rhachet hooks.dispatch manifest v1',
+        '<<<<<<< HEAD',
+        '=======',
+        '>>>>>>> main',
+        '',
+      ].join('\n');
+      const results = useBeforeAll(async () => {
+        const run = (input: { name: string; command: string }) =>
+          scene.dispatchManifest({
+            name: input.name,
+            manifest: manifestWithConflict,
+            event: 'PreToolUse',
+            payload: asPayloadBash(input.command),
+          });
+
+        // out of a rebase: the verbs are refused
+        const outside = {
+          take: run({ name: 'door-rebase-out', command: 'rhx git.branch.rebase take --whos theirs package.json' }),
+        };
+
+        // mid-rebase: the git dir has the marker a rebase leaves
+        const gitDir = join(scene.cwd, '.git/rebase-merge');
+        mkdirSync(gitDir, { recursive: true });
+        try {
+          return {
+            outside,
+            take: run({
+              name: 'door-rebase-take',
+              command: 'rhx git.branch.rebase take --whos ours .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json',
+            }),
+            takeBare: run({ name: 'door-rebase-take-bare', command: 'rhx git.branch.rebase take' }),
+            takeChained: run({
+              name: 'door-rebase-take-chain',
+              command: 'rhx git.branch.rebase take --whos ours package.json && rm -rf src',
+            }),
+            takeSubshell: run({
+              name: 'door-rebase-take-sub',
+              command: 'rhx git.branch.rebase take --whos ours $(pwd)',
+            }),
+            continueUnstaged: run({
+              name: 'door-rebase-continue-unstaged',
+              command: 'rhx git.branch.rebase continue --unstaged ignore',
+            }),
+            continue: run({ name: 'door-rebase-continue', command: 'npx rhx git.branch.rebase continue' }),
+            abort: run({ name: 'door-rebase-abort', command: 'rhx git.branch.rebase abort' }),
+            begin: run({ name: 'door-rebase-begin', command: 'rhx git.branch.rebase begin' }),
+            tail: run({ name: 'door-rebase-tail', command: 'rhx git.branch.rebase take --mode apply' }),
+          };
+        } finally {
+          rmSync(gitDir, { recursive: true, force: true });
+        }
+      });
+
+      then('out of a rebase, a verb is refused', () => {
+        expect(results.outside.take.code).toEqual(2);
+      });
+
+      then('mid-rebase, take with a side and plain paths, continue, and abort pass', () => {
+        expect(results.take.code).toEqual(0);
+        expect(results.continue.code).toEqual(0);
+        expect(results.continueUnstaged.code).toEqual(0);
+        expect(results.abort.code).toEqual(0);
+      });
+
+      then('mid-rebase, any other verb, or a verb with another argument, is refused', () => {
+        expect(results.begin.code).toEqual(2);
+        expect(results.tail.code).toEqual(2);
+        // `take` with no side and no path cannot run, so it is not admitted
+        expect(results.takeBare.code).toEqual(2);
+        expect(results.takeChained.code).toEqual(2);
+        expect(results.takeSubshell.code).toEqual(2);
+      });
+
+      then('mid-rebase, the refusal names the cure and the three verbs', () => {
+        expect(results.begin.code).toEqual(2);
+        expect(results.begin.stderr).toContain('├─ take --whos ours|theirs <paths>');
+        expect(results.begin.stderr).toMatchSnapshot();
+      });
+    });
+
+    when('[t21e] a package.json with merge conflict lines, and the guards the roles declare', () => {
+      // the guards start by `./node_modules/.bin/rhx`, by `./node_modules/.bin/rhachet` and by
+      //   `bash <file>`; a start that crashed would be a non-block, so each guard is measured
+      const results = useBeforeAll(async () => {
+        const path = join(scene.cwd, 'package.json');
+        const original = readFileSync(path, 'utf-8');
+        writeFileSync(path, `<<<<<<< HEAD\n${original}=======\n${original}>>>>>>> main\n`);
+        try {
+          return {
+            allowed: scene.dispatch('PreToolUse', asPayloadBash('pwd')),
+            read: scene.dispatch('PreToolUse', asPayloadOfFileTool({ tool: 'Read', file: path })),
+            edit: scene.dispatch('PreToolUse', asPayloadOfFileTool({ tool: 'Edit', file: path })),
+            blocked: scene.dispatch('PreToolUse', asPayloadBash('deny me')),
+            trapped: scene.standalone(DECLARED.trap, asPayloadBash('deny me')),
+            viaRhx: scene.standalone(DECLARED.block, asPayloadBash('deny me')),
+            viaRhachet: scene.standalone(DECLARED.boot, asPayloadBash('pwd')),
+          };
+        } finally {
+          writeFileSync(path, original);
+        }
+      });
+
+      then('a call that no guard refuses passes', () => {
+        expect(results.allowed.code).toEqual(0);
+      });
+
+      then('a Read and an Edit of the file with conflict lines pass, beside a manifest the dispatcher can read', () => {
+        expect(results.read.code).toEqual(0);
+        expect(results.edit.code).toEqual(0);
+      });
+
+      then('a call that a guard refuses is still refused, so no guard crashed into a pass', () => {
+        expect(results.blocked.code).toEqual(2);
+        expect(results.trapped.code).toEqual(2);
+        expect(results.viaRhx.code).toEqual(2);
+      });
+
+      then('a guard started by `rhachet` runs', () => {
+        expect(results.viaRhachet.code).toEqual(0);
       });
     });
 
@@ -2846,6 +3645,185 @@ module.exports = { getRoleRegistry };
             scene.initAbsent.stdout.trim(),
           ].join('\n'),
         ).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case21] a repo that gains an actors.yml after its hooks were synced once', () => {
+    const scene = useBeforeAll(async () => {
+      const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+      setRhachetLinkedInto({ cwd });
+      const env = { HOME: genTempDir({ slug: 'hooks-dispatch-actors-yml-home' }) };
+      const first = invokeRhachetCliBinary({
+        args: ['init', '--roles', 'tester', '--hooks'],
+        cwd,
+        env,
+      });
+      // `--keys` reads the org from package.json
+      const packagePath = join(cwd, 'package.json');
+      writeFileSync(
+        packagePath,
+        JSON.stringify({ ...JSON.parse(readFileSync(packagePath, 'utf-8')), organization: 'test' }, null, 2),
+      );
+      setActorsYml({
+        dir: cwd,
+        lines: [
+          "ambient: '@builder'",
+          'actor:',
+          '  - slug: builder',
+          '    brain: claude',
+          '    roles: [test/tester]',
+          '',
+        ],
+      });
+      const second = invokeRhachetCliBinary({
+        args: ['init', '--keys', '--hooks'],
+        cwd,
+        env,
+      });
+      const dispatch = (input: { payload: string }) =>
+        runAsClaude({
+          cwd,
+          command:
+            'bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest PreToolUse',
+          payload: input.payload,
+        });
+      return {
+        cwd,
+        first,
+        second,
+        isManifestAtClaude: existsSync(join(cwd, '.claude', 'hooks.dispatch.manifest')),
+        calls: {
+          read: dispatch({ payload: asPayloadOfTool('Read') }),
+          edit: dispatch({ payload: asPayloadOfTool('Edit') }),
+          bash: dispatch({ payload: asPayloadBash('pwd') }),
+        },
+      };
+    });
+
+    when('[t0] rhx init --keys --hooks runs, and .claude moves to the manifest actor', () => {
+      then('both inits succeed', () => {
+        expect(scene.first.status).toEqual(0);
+        expect(scene.second.stderr).toEqual('');
+        expect(scene.second.status).toEqual(0);
+        expect(scene.second.stdout).toMatchSnapshot();
+      });
+
+      then('the manifest is at .claude/hooks.dispatch.manifest, where the dispatcher reads it', () => {
+        expect(scene.isManifestAtClaude).toEqual(true);
+      });
+
+      then('a live clone keeps its Read, Edit, and Bash', () => {
+        expect(scene.calls.read.code).toEqual(0);
+        expect(scene.calls.edit.code).toEqual(0);
+        expect(scene.calls.bash.code).toEqual(0);
+      });
+    });
+  });
+
+  // vision case=8: with `.claude` bent away from the manifest, the init leaves the manifest at
+  //   the path the refusal names, so a live clone keeps its tools
+  const genSceneOfBentClaude = async (input: {
+    bend: (input: { cwd: string }) => void;
+  }) => {
+    const cwd = (await genTestTempRepo({ fixture: 'with-hook-dispatch' })).path;
+    setRhachetLinkedInto({ cwd });
+    const env = { HOME: genTempDir({ slug: 'hooks-dispatch-bent-claude-home' }) };
+    const first = invokeRhachetCliBinary({
+      args: ['init', '--roles', 'tester', '--hooks'],
+      cwd,
+      env,
+    });
+    input.bend({ cwd });
+    const second = invokeRhachetCliBinary({ args: ['init', '--hooks'], cwd, env });
+    const dispatch = (input: { payload: string }) =>
+      runAsClaude({
+        cwd,
+        command:
+          'bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest PreToolUse',
+        payload: input.payload,
+      });
+    return {
+      first,
+      second,
+      isManifestAtClaude: existsSync(join(cwd, '.claude', 'hooks.dispatch.manifest')),
+      calls: {
+        read: dispatch({ payload: asPayloadOfTool('Read') }),
+        edit: dispatch({ payload: asPayloadOfTool('Edit') }),
+        bash: dispatch({ payload: asPayloadBash('pwd') }),
+      },
+    };
+  };
+
+  given('[case22] a repo whose .claude link is gone', () => {
+    const scene = useBeforeAll(async () =>
+      genSceneOfBentClaude({ bend: (input) => unlinkSync(join(input.cwd, '.claude')) }),
+    );
+
+    when('[t0] rhx init --hooks runs', () => {
+      then('the init succeeds, and the manifest is at .claude/hooks.dispatch.manifest', () => {
+        expect(scene.second.status).toEqual(0);
+        expect(scene.second.stdout).toMatchSnapshot();
+        expect(scene.isManifestAtClaude).toEqual(true);
+      });
+
+      then('a live clone keeps its Read, Edit, and Bash', () => {
+        expect(scene.calls.read.code).toEqual(0);
+        expect(scene.calls.edit.code).toEqual(0);
+        expect(scene.calls.bash.code).toEqual(0);
+      });
+    });
+  });
+
+  given('[case23] a repo whose .claude link leads to an actor dir with no manifest', () => {
+    const scene = useBeforeAll(async () =>
+      genSceneOfBentClaude({
+        bend: (input) => {
+          const emptyDir = '.agent/.actors/actor.via.slug=stale/brain/.claude';
+          mkdirSync(join(input.cwd, emptyDir), { recursive: true });
+          unlinkSync(join(input.cwd, '.claude'));
+          symlinkSync(emptyDir, join(input.cwd, '.claude'));
+        },
+      }),
+    );
+
+    when('[t0] rhx init --hooks runs', () => {
+      then('the init succeeds, and the manifest is at .claude/hooks.dispatch.manifest', () => {
+        expect(scene.second.status).toEqual(0);
+        expect(scene.second.stdout).toMatchSnapshot();
+        expect(scene.isManifestAtClaude).toEqual(true);
+      });
+
+      then('a live clone keeps its Read, Edit, and Bash', () => {
+        expect(scene.calls.read.code).toEqual(0);
+        expect(scene.calls.edit.code).toEqual(0);
+        expect(scene.calls.bash.code).toEqual(0);
+      });
+    });
+  });
+
+  given('[case24] a repo whose .claude is a real dir with a file of the human', () => {
+    const scene = useBeforeAll(async () =>
+      genSceneOfBentClaude({
+        bend: (input) => {
+          unlinkSync(join(input.cwd, '.claude'));
+          mkdirSync(join(input.cwd, '.claude'), { recursive: true });
+          writeFileSync(join(input.cwd, '.claude', 'keep.txt'), 'a file of the human\n');
+        },
+      }),
+    );
+
+    when('[t0] rhx init --hooks runs', () => {
+      then('the init succeeds, and the manifest is at .claude/hooks.dispatch.manifest', () => {
+        expect(scene.second.status).toEqual(0);
+        expect(scene.second.stdout).toMatchSnapshot();
+        expect(scene.isManifestAtClaude).toEqual(true);
+      });
+
+      then('a live clone keeps its Read, Edit, and Bash', () => {
+        expect(scene.calls.read.code).toEqual(0);
+        expect(scene.calls.edit.code).toEqual(0);
+        expect(scene.calls.bash.code).toEqual(0);
       });
     });
   });

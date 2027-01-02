@@ -96,7 +96,9 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 "✋ ConstraintError: hook dispatch manifest not found
    ├─ manifest = .claude/absent.manifest
    ├─ event = PreToolUse
-   └─ fix = run \`npx rhx init --hooks\` to rewrite it
+   ├─ fix = run \`npx rhx init --hooks\` to rewrite it
+   └─ until then, this alone may run
+      └─ npx rhx init --hooks
 "
 `;
 
@@ -104,7 +106,9 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 "✋ ConstraintError: hook dispatch manifest not found
    ├─ manifest = .claude/absent.manifest
    ├─ event = UserPromptSubmit
-   └─ fix = run \`npx rhx init --hooks\` to rewrite it
+   ├─ fix = run \`npx rhx init --hooks\` to rewrite it
+   └─ until then, this alone may run
+      └─ npx rhx init --hooks
 "
 `;
 
@@ -112,7 +116,9 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
 "✋ ConstraintError: hook dispatch manifest not found
    ├─ manifest = .claude/absent.manifest
    ├─ event = Stop
-   └─ fix = run \`npx rhx init --hooks\` to rewrite it
+   ├─ fix = run \`npx rhx init --hooks\` to rewrite it
+   └─ until then, this alone may run
+      └─ npx rhx init --hooks
 "
 `;
 
@@ -178,7 +184,9 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
    ├─ manifest = .claude/version-skew.manifest
    ├─ header = # rhachet hooks.dispatch manifest v2 — written by \`rhx init --hooks\`
    ├─ reads = v1
-   └─ fix = run \`npx rhx init --hooks\`, with the rhachet this repo installs, to rewrite it
+   ├─ fix = run \`npx rhx init --hooks\`, with the rhachet this repo installs, to rewrite it
+   └─ until then, this alone may run
+      └─ npx rhx init --hooks
 "
 `;
 
@@ -189,7 +197,9 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
    ├─ why = it has no command (a truncated row)
    ├─ event = PreToolUse
    ├─ kind = (none)
-   └─ fix = run \`npx rhx init --hooks\` to rewrite it
+   ├─ fix = run \`npx rhx init --hooks\` to rewrite it
+   └─ until then, this alone may run
+      └─ npx rhx init --hooks
 "
 `;
 
@@ -208,14 +218,206 @@ exports[`hook dispatcher (one process per claude event) given: [case1] a repo wh
    ├─ why = it holds more fields than v1 declares
    ├─ event = PreToolUse
    ├─ kind = foreign
-   └─ fix = run \`npx rhx init --hooks\` to rewrite it
+   ├─ fix = run \`npx rhx init --hooks\` to rewrite it
+   └─ until then, this alone may run
+      └─ npx rhx init --hooks
 "
 `;
 
 exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21b] a manifest that holds an unresolved merge conflict then: the refusal matches the snapshot 1`] = `
 "✋ ConstraintError: hook dispatch manifest holds an unresolved merge conflict
    ├─ manifest = .claude/conflicted.manifest
-   └─ fix = take either side, then run \`npx rhx init --hooks\` to rewrite it from the roles
+   ├─ fix = run \`npx rhx init --hooks\` to rewrite it whole from the roles
+   └─ until then, this alone may run
+      └─ npx rhx init --hooks
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21f] a manifest with merge conflict lines, and the rebase verbs then: mid-rebase, the refusal names the cure and the three verbs 1`] = `
+"✋ ConstraintError: hook dispatch manifest holds an unresolved merge conflict
+   ├─ manifest = .claude/door-rebase-begin.manifest
+   ├─ fix = run \`npx rhx init --hooks\` to rewrite it whole from the roles
+   └─ until then, these alone may run
+      ├─ npx rhx init --hooks
+      └─ rhx git.branch.rebase
+         ├─ take --whos ours|theirs <paths>
+         ├─ continue [--unstaged ignore]
+         └─ abort
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21g] a rule whose role is gone, so its declared command blocks each call then: a gone rule beside a live guard that crashes, on any other call, shows the door tell and the crash 1`] = `
+"exit = 2
+--- stdout ---
+(empty)
+--- stderr ---
+✋ ConstraintError: a hook rule names a role that is not linked in this repo
+   ├─ fix = run \`npx rhx init --hooks\` to drop it
+   └─ until then, this alone may run
+      └─ npx rhx init --hooks
+crashed
+🪝 hooks.dispatch PreToolUse blocked by .claude/gone-role.sh
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21g] a rule whose role is gone, so its declared command blocks each call then: a live guard that refuses the cure still refuses it, and both refusals show 1`] = `
+"exit = 2
+--- stdout ---
+(empty)
+--- stderr ---
+✋ ConstraintError: a hook rule names a role that is not linked in this repo
+   └─ fix = run \`npx rhx init --hooks\` to drop it
+refused
+🪝 hooks.dispatch PreToolUse blocked by .claude/gone-role.sh
+🪝 hooks.dispatch PreToolUse blocked by echo refused >&2; exit 2
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21g] a rule whose role is gone, so its declared command blocks each call then: any other call is still blocked, and the block names the door 1`] = `
+"✋ ConstraintError: a hook rule names a role that is not linked in this repo
+   ├─ fix = run \`npx rhx init --hooks\` to drop it
+   └─ until then, this alone may run
+      └─ npx rhx init --hooks
+🪝 hooks.dispatch PreToolUse blocked by .claude/gone-role.sh
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21h] a merge kept one side of the manifest and left the path unmerged then: the first stop says the dropped side once, and names the fix 1`] = `
+"✋ ConstraintError: a merge kept one side of the hook files, so a guard the other side added may be absent
+   ├─ manifest = .agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest
+   └─ fix
+      ├─ run \`npx rhx init --hooks\` to rewrite the hooks from the roles
+      ├─ add each path, then finish the merge, or in a rebase run \`rhx git.branch.rebase continue --unstaged ignore\`
+      └─ commit the \`.gitattributes\` edit the init wrote, so the next rebase stops on no marks
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21j] a merge kept one side of the settings file alone, with the manifest whole then: the first stop says the dropped side, and names the settings file 1`] = `
+"✋ ConstraintError: a merge kept one side of the hook files, so a guard the other side added may be absent
+   ├─ settings = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+   └─ fix
+      ├─ run \`npx rhx init --hooks\` to rewrite the hooks from the roles
+      ├─ the init rewrites the hooks keys of the settings alone
+      ├─ re-add by hand the permissions and env the merge dropped: \`git show :3:.agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json\`
+      ├─ add each path, then finish the merge, or in a rebase run \`rhx git.branch.rebase continue --unstaged ignore\`
+      └─ commit the \`.gitattributes\` edit the init wrote, so the next rebase stops on no marks
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21l] a merge kept one side of both generated files, beside a guard of each kind then: beside a guard that blocks, the notice and the guard verdict both show 1`] = `
+"✋ ConstraintError: a merge kept one side of the hook files, so a guard the other side added may be absent
+   ├─ manifest = .agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest
+   ├─ settings = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+   └─ fix
+      ├─ run \`npx rhx init --hooks\` to rewrite the hooks from the roles
+      ├─ the init rewrites the hooks keys of the settings alone
+      ├─ re-add by hand the permissions and env the merge dropped: \`git show :3:.agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json\`
+      ├─ add each path, then finish the merge, or in a rebase run \`rhx git.branch.rebase continue --unstaged ignore\`
+      └─ commit the \`.gitattributes\` edit the init wrote, so the next rebase stops on no marks
+refused by the guard
+🪝 hooks.dispatch Stop blocked by echo refused by the guard >&2; exit 2
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21l] a merge kept one side of both generated files, beside a guard of each kind then: beside a guard that crashes, the notice shows and the crash stays a non-block 1`] = `
+"exit = 1
+--- stdout ---
+(empty)
+--- stderr ---
+✋ ConstraintError: a merge kept one side of the hook files, so a guard the other side added may be absent
+   ├─ manifest = .agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest
+   ├─ settings = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+   └─ fix
+      ├─ run \`npx rhx init --hooks\` to rewrite the hooks from the roles
+      ├─ the init rewrites the hooks keys of the settings alone
+      ├─ re-add by hand the permissions and env the merge dropped: \`git show :3:.agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json\`
+      ├─ add each path, then finish the merge, or in a rebase run \`rhx git.branch.rebase continue --unstaged ignore\`
+      └─ commit the \`.gitattributes\` edit the init wrote, so the next rebase stops on no marks
+crashed
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21l] a merge kept one side of both generated files, beside a guard of each kind then: beside a guard that decides, its decision reaches claude, and the notice shows 1`] = `
+"exit = 0
+--- stdout ---
+{"decision":"block","reason":"the guard decided"}
+
+--- stderr ---
+✋ ConstraintError: a merge kept one side of the hook files, so a guard the other side added may be absent
+   ├─ manifest = .agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest
+   ├─ settings = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+   └─ fix
+      ├─ run \`npx rhx init --hooks\` to rewrite the hooks from the roles
+      ├─ the init rewrites the hooks keys of the settings alone
+      ├─ re-add by hand the permissions and env the merge dropped: \`git show :3:.agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json\`
+      ├─ add each path, then finish the merge, or in a rebase run \`rhx git.branch.rebase continue --unstaged ignore\`
+      └─ commit the \`.gitattributes\` edit the init wrote, so the next rebase stops on no marks
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21l] a merge kept one side of both generated files, beside a guard of each kind then: with both files unmerged, the notice names each file, once 1`] = `
+"✋ ConstraintError: a merge kept one side of the hook files, so a guard the other side added may be absent
+   ├─ manifest = .agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest
+   ├─ settings = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+   └─ fix
+      ├─ run \`npx rhx init --hooks\` to rewrite the hooks from the roles
+      ├─ the init rewrites the hooks keys of the settings alone
+      ├─ re-add by hand the permissions and env the merge dropped: \`git show :3:.agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json\`
+      ├─ add each path, then finish the merge, or in a rebase run \`rhx git.branch.rebase continue --unstaged ignore\`
+      └─ commit the \`.gitattributes\` edit the init wrote, so the next rebase stops on no marks
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21m] a package.json that is clean, or a path that is not the repo root one then: a Read or an Edit of a package.json with no conflict lines is refused 1`] = `
+"✋ ConstraintError: hook dispatch manifest holds an unresolved merge conflict
+   ├─ manifest = .claude/door-clean-read.manifest
+   ├─ fix = run \`npx rhx init --hooks\` to rewrite it whole from the roles
+   └─ until then, this alone may run
+      └─ npx rhx init --hooks
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21n] a gone rule beside a live guard that crashes or speaks, and the cure call then: beside a crash, the lift drops the gone block and the crash stays a non-block 1`] = `
+"exit = 1
+--- stdout ---
+(empty)
+--- stderr ---
+crashed
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21n] a gone rule beside a live guard that crashes or speaks, and the cure call then: beside a decision, the decision reaches claude, and its output is pinned 1`] = `
+"exit = 0
+--- stdout ---
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"live"}}
+
+--- stderr ---
+(empty)"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21n] a gone rule beside a live guard that crashes or speaks, and the cure call then: beside a live guard with plain output, the cure passes 1`] = `
+"exit = 0
+--- stdout ---
+a plain line from a live guard
+
+--- stderr ---
+(empty)"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case1] a repo whose role declares hook rules of every kind when: [t21p] a real rebase stopped on conflict lines in the manifest and in package.json then: another call is refused, and the refusal is pinned 1`] = `
+"exit = 2
+--- stdout ---
+(empty)
+--- stderr ---
+✋ ConstraintError: hook dispatch manifest holds an unresolved merge conflict
+   ├─ manifest = .claude/hooks.dispatch.manifest
+   ├─ fix = run \`npx rhx init --hooks\` to rewrite it whole from the roles
+   └─ until then, these alone may run
+      ├─ npx rhx init --hooks
+      └─ rhx git.branch.rebase
+         ├─ take --whos ours|theirs <paths>
+         ├─ continue [--unstaged ignore]
+         └─ abort
 "
 `;
 
@@ -351,7 +553,9 @@ exit = 2
    ├─ manifest = .claude/hooks.dispatch.manifest
    ├─ header = not a manifest
    ├─ reads = v1
-   └─ fix = run \`npx rhx init --hooks\`, with the rhachet this repo installs, to rewrite it
+   ├─ fix = run \`npx rhx init --hooks\`, with the rhachet this repo installs, to rewrite it
+   └─ until then, this alone may run
+      └─ npx rhx init --hooks
 
 === a corrupt manifest, met by a talk ===
 exit = 1
@@ -362,7 +566,9 @@ exit = 1
    ├─ manifest = .claude/hooks.dispatch.manifest
    ├─ header = not a manifest
    ├─ reads = v1
-   └─ fix = run \`npx rhx init --hooks\`, with the rhachet this repo installs, to rewrite it
+   ├─ fix = run \`npx rhx init --hooks\`, with the rhachet this repo installs, to rewrite it
+   └─ until then, this alone may run
+      └─ npx rhx init --hooks
 
 === after the sync the refusal names: the later Agent row ===
 exit = 0
@@ -484,6 +690,9 @@ exports[`hook dispatcher (one process per claude event) given: [case4] a role wh
 
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
+
+🪝 .gitattributes findserted
+   └─ 3 lines, so a merge of the hook files keeps one whole side
 
 🧠 brain://repo=ambient
    └─ boot.md
@@ -620,6 +829,9 @@ exports[`hook dispatcher (one process per claude event) given: [case6] a repo wh
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
+🪝 .gitattributes findserted
+   └─ 3 lines, so a merge of the hook files keeps one whole side
+
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
@@ -676,4 +888,109 @@ exports[`hook dispatcher (one process per claude event) given: [case8] a seat sy
       ├─ 0 rules → 0 dispatchers
       ├─ 4 dispatchers taken back from the settings
       └─ manifest = .claude/hooks.dispatch.manifest"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case21] a repo that gains an actors.yml after its hooks were synced once when: [t0] rhx init --keys --hooks runs, and .claude moves to the manifest actor then: both inits succeed 1`] = `
+"🧠 brain://slug=builder
+   ├─ carried
+   │  ├─ .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json → .agent/.actors/actor.via.slug=builder/brain/.claude/settings.of.repo.json
+   │  └─ .agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest → .agent/.actors/actor.via.slug=builder/brain/.claude/hooks.dispatch.manifest
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.slug=builder/brain/.claude
+
+🔧 init 1 role(s)...
+
+📚 link role repo=test/role=tester
+   ├─ links
+   │  ├─ ✓ .agent/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
+   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
+   │  ├─ ↻ .agent/repo=test/role=tester/readme.md (updated)
+   │  ├─ ↻ .agent/repo=test/role=tester/briefs (updated)
+   │  ├─ ↻ .agent/repo=test/role=tester/skills (updated)
+   │  └─ ↻ .agent/repo=test/role=tester/inits (updated)
+   └─ stats
+      ├─ 1 brief(s)
+      ├─ 2 skill(s)
+      └─ 5 init(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+🎭 actors.yml
+   ├─ repo actor = @builder
+   ├─ 1 actor(s), 1 role(s) declared
+   └─ in sync
+
+🔑 keyrack init
+   ├─ org: test
+   └─ created .agent/keyrack.yml
+
+🧠 brain://slug=builder
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ test/tester
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ slug=builder
+
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case22] a repo whose .claude link is gone when: [t0] rhx init --hooks runs then: the init succeeds, and the manifest is at .claude/hooks.dispatch.manifest 1`] = `
+"🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
+🔭 search for linked roles with hooks...
+   └─ test/tester
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case23] a repo whose .claude link leads to an actor dir with no manifest when: [t0] rhx init --hooks runs then: the init succeeds, and the manifest is at .claude/hooks.dispatch.manifest 1`] = `
+"🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
+🔭 search for linked roles with hooks...
+   └─ test/tester
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+"
+`;
+
+exports[`hook dispatcher (one process per claude event) given: [case24] a repo whose .claude is a real dir with a file of the human when: [t0] rhx init --hooks runs then: the init succeeds, and the manifest is at .claude/hooks.dispatch.manifest 1`] = `
+"🧠 brain://repo=ambient
+   ├─ moved
+   │  └─ .claude/keep.txt → .agent/.actors/actor.via.repo=ambient/brain/.claude/keep.txt
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
+🔭 search for linked roles with hooks...
+   └─ test/tester
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+"
 `;

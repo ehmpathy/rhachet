@@ -48,6 +48,9 @@ exports[`rhachet init (full output) given: [case1] repo with multiple roles, ini
 ✨ 2 role(s) linked
 ✨ 2 role(s) initialized
 
+🪝 .gitattributes findserted
+   └─ 3 lines, so a merge of the hook files keeps one whole side
+
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 2 roles

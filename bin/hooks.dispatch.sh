@@ -87,12 +87,36 @@ fi
 unset RHACHET_HOOKS_STOP_HELD
 [[ "$__rhx_dispatch_event" == Stop && "$__rhx_dispatch_refuse" == 1 ]] && export RHACHET_HOOKS_STOP_HELD=1
 
+# the cure door: each refusal below admits the few calls that cure it, and no other
+#   .note = the door is its own file, a pure read of the payload. a file that cannot be read
+#     leaves the door shut, so every refusal still refuses
+__rhx_dispatch_door_file="${BASH_SOURCE[0]%/*}/hooks.dispatch/door.sh"
+__rhx_dispatch_doored=0
+if [[ -f "$__rhx_dispatch_door_file" ]]; then
+  . "$__rhx_dispatch_door_file" && __rhx_dispatch_doored=1
+fi
+# exit 0 where the door admits the call, before a refusal prints
+__rhx_dispatch_door_admits() {
+  [[ "$__rhx_dispatch_doored" == 1 ]] && __rhx_door_admits event="$__rhx_dispatch_event" payload="$__rhx_dispatch_payload"
+}
+# exit 0 where the call is the init cure itself, the one call a gone rule's block is lifted for
+__rhx_dispatch_door_admits_cure() {
+  [[ "$__rhx_dispatch_doored" == 1 ]] && __rhx_door_admits_cure event="$__rhx_dispatch_event" payload="$__rhx_dispatch_payload"
+}
+# name the calls the door admits, after a refusal prints
+__rhx_dispatch_door_tell() {
+  [[ "$__rhx_dispatch_doored" == 1 ]] && __rhx_door_tell
+  return 0
+}
+
 # fail closed when the manifest is absent: a guard that cannot load must never allow
 if [[ -z "$__rhx_dispatch_manifest" || ! -f "$__rhx_dispatch_manifest" ]]; then
+  __rhx_dispatch_door_admits && exit 0
   printf '%s\n' "✋ ConstraintError: hook dispatch manifest not found" >&2
   printf '%s\n' "   ├─ manifest = ${__rhx_dispatch_manifest:-(none given)}" >&2
   printf '%s\n' "   ├─ event = ${__rhx_dispatch_event:-(none given)}" >&2
-  printf '%s\n' "   └─ fix = run \`npx rhx init --hooks\` to rewrite it" >&2
+  printf '%s\n' "   ├─ fix = run \`npx rhx init --hooks\` to rewrite it" >&2
+  __rhx_dispatch_door_tell
   exit "$__rhx_dispatch_refuse"
 fi
 
@@ -100,11 +124,13 @@ fi
 #   misread its fields, and a misread guard is no guard
 IFS= read -r __rhx_dispatch_head < "$__rhx_dispatch_manifest"
 if [[ "$__rhx_dispatch_head" != '# rhachet hooks.dispatch manifest v1' && "$__rhx_dispatch_head" != '# rhachet hooks.dispatch manifest v1 '* ]]; then
+  __rhx_dispatch_door_admits && exit 0
   printf '%s\n' "✋ ConstraintError: hook dispatch manifest version is not one this dispatcher reads" >&2
   printf '%s\n' "   ├─ manifest = ${__rhx_dispatch_manifest}" >&2
   printf '%s\n' "   ├─ header = ${__rhx_dispatch_head}" >&2
   printf '%s\n' "   ├─ reads = v1" >&2
-  printf '%s\n' "   └─ fix = run \`npx rhx init --hooks\`, with the rhachet this repo installs, to rewrite it" >&2
+  printf '%s\n' "   ├─ fix = run \`npx rhx init --hooks\`, with the rhachet this repo installs, to rewrite it" >&2
+  __rhx_dispatch_door_tell
   exit "$__rhx_dispatch_refuse"
 fi
 
@@ -190,9 +216,11 @@ while IFS="$__rhx_dispatch_us" read -r __rhx_dispatch_f_event __rhx_dispatch_f_m
   # fail closed on a merge conflict left in the tracked manifest: both sides' rows would run
   case "$__rhx_dispatch_f_event" in
     '<<<<<<<'* | '|||||||'* | '======='* | '>>>>>>>'*)
+      __rhx_dispatch_door_admits && exit 0
       printf '%s\n' "✋ ConstraintError: hook dispatch manifest holds an unresolved merge conflict" >&2
       printf '%s\n' "   ├─ manifest = ${__rhx_dispatch_manifest}" >&2
-      printf '%s\n' "   └─ fix = take either side, then run \`npx rhx init --hooks\` to rewrite it from the roles" >&2
+      printf '%s\n' "   ├─ fix = run \`npx rhx init --hooks\` to rewrite it whole from the roles" >&2
+      __rhx_dispatch_door_tell
       exit "$__rhx_dispatch_refuse"
       ;;
   esac
@@ -211,13 +239,15 @@ while IFS="$__rhx_dispatch_us" read -r __rhx_dispatch_f_event __rhx_dispatch_f_m
   esac
   [[ -n "$__rhx_dispatch_f_extra" ]] && __rhx_dispatch_f_command='' __rhx_dispatch_why='it holds more fields than v1 declares'
   if [[ -z "$__rhx_dispatch_f_command" ]]; then
+    __rhx_dispatch_door_admits && exit 0
     printf '%s\n' "✋ ConstraintError: hook dispatch manifest row is malformed" >&2
     printf '%s\n' "   ├─ manifest = ${__rhx_dispatch_manifest}" >&2
     printf '%s\n' "   ├─ line = ${__rhx_dispatch_ln}" >&2
     printf '%s\n' "   ├─ why = ${__rhx_dispatch_why}" >&2
     printf '%s\n' "   ├─ event = ${__rhx_dispatch_f_event}" >&2
     printf '%s\n' "   ├─ kind = ${__rhx_dispatch_f_kind:-(none)}" >&2
-    printf '%s\n' "   └─ fix = run \`npx rhx init --hooks\` to rewrite it" >&2
+    printf '%s\n' "   ├─ fix = run \`npx rhx init --hooks\` to rewrite it" >&2
+    __rhx_dispatch_door_tell
     exit "$__rhx_dispatch_refuse"
   fi
 
@@ -259,6 +289,9 @@ while IFS="$__rhx_dispatch_us" read -r __rhx_dispatch_f_event __rhx_dispatch_f_m
   __rhx_dispatch_n=$((__rhx_dispatch_n + 1))
 done < "$__rhx_dispatch_manifest"
 
+# the door's function names, gathered once, so each rule's subshell forks no compgen
+__rhx_dispatch_doorfns="$(compgen -A function __rhx_door_; compgen -A function __rhx_dispatch_door_)"
+
 # start each rule in its own subshell, all at once
 __rhx_dispatch_i=0
 while (( __rhx_dispatch_i < __rhx_dispatch_n )); do
@@ -266,10 +299,13 @@ while (( __rhx_dispatch_i < __rhx_dispatch_n )); do
   __rhx_dispatch_p="${__rhx_dispatch_path[__rhx_dispatch_i]}"
 
   # a rule file that vanished since the sync runs as declared
+  # .note = a gone rule is flagged, so a block that only gone rules make is named, and lifted for the cure
+  __rhx_dispatch_gone[__rhx_dispatch_i]=0
   if [[ "$__rhx_dispatch_k" != foreign && ! -f "$__rhx_dispatch_p" ]]; then
     __rhx_dispatch_k=foreign
     __rhx_dispatch_kind[__rhx_dispatch_i]=foreign
     __rhx_dispatch_frame[__rhx_dispatch_i]=''
+    __rhx_dispatch_gone[__rhx_dispatch_i]=1
   fi
 
   # rhx ran a skill by its absolute path; `bash <path>` ran it by the path as declared
@@ -295,6 +331,10 @@ while (( __rhx_dispatch_i < __rhx_dispatch_n )); do
     set +C
 
     # then this file's names leave scope, so the rule sees the shell its own process saw
+    #   the door's names go with it: its functions too, so the rule sees no name of this file's family
+    #   found by prefix, so a function the door adds later leaves scope with no edit here
+    #   the functions go first: their name list is one of the variables the next line unsets
+    unset -f $__rhx_dispatch_doorfns
     unset "${!__rhx_dispatch_@}"
 
     # a declared command with no rule file runs as claude ran it
@@ -401,6 +441,8 @@ fi
 
 # read each rule's stdout and stderr; frame the rhx rules as rhx framed them
 __rhx_dispatch_blocked=0
+__rhx_dispatch_blocks=0
+__rhx_dispatch_gone_blocks=0
 __rhx_dispatch_crashed=0
 __rhx_dispatch_json=''
 __rhx_dispatch_json_rk=0
@@ -467,6 +509,8 @@ while (( __rhx_dispatch_i < __rhx_dispatch_n )); do
   # tally the verdict, and route the bytes by it
   if (( __rhx_dispatch_c == 2 )); then
     __rhx_dispatch_blocked=1
+    __rhx_dispatch_blocks=$((__rhx_dispatch_blocks + 1))
+    (( ${__rhx_dispatch_gone[__rhx_dispatch_i]:-0} == 1 )) && __rhx_dispatch_gone_blocks=$((__rhx_dispatch_gone_blocks + 1))
     __rhx_dispatch_err_block="${__rhx_dispatch_err_block}${__rhx_dispatch_e}"
     __rhx_dispatch_by_block="${__rhx_dispatch_by_block}🪝 hooks.dispatch ${__rhx_dispatch_event} blocked by ${__rhx_dispatch_path[__rhx_dispatch_i]:-${__rhx_dispatch_command[__rhx_dispatch_i]}}"$'\n'
   fi
@@ -541,12 +585,55 @@ __rhx_dispatch_trace_flush() {
   return 0
 }
 
+# a manifest a merge left unmerged (`-merge` kept one side whole): the side it dropped may have
+#   added a guard, absent until the init reruns. the first stop says so, once; a stop claude
+#   already refused (`stop_hook_active`) passes, so no seat loops
+#   .note = the notice only adds: a guard's own block, crash or decision still follows it
+__rhx_dispatch_noticed=0
+#   .note = the settings file beside the manifest is the other generated file: a conflict in it
+#     alone drops no guard, yet drops a permission or an env entry a branch added, so it is said too
+__rhx_dispatch_unmerged_manifest=0
+__rhx_dispatch_unmerged_settings=0
+if [[ "$__rhx_dispatch_event" == Stop && "$__rhx_dispatch_refuse" == 2 && "$__rhx_dispatch_doored" == 1 ]]; then
+  __rhx_door_is_unmerged path="$__rhx_dispatch_manifest" && __rhx_dispatch_unmerged_manifest=1
+  __rhx_door_is_unmerged path="${__rhx_dispatch_manifest%/*}/settings.of.repo.json" && __rhx_dispatch_unmerged_settings=1
+fi
+if (( __rhx_dispatch_unmerged_manifest + __rhx_dispatch_unmerged_settings > 0 )); then
+  __rhx_dispatch_noticed=1
+  printf '%s\n' "✋ ConstraintError: a merge kept one side of the hook files, so a guard the other side added may be absent" >&2
+  # each path is the one git tracks, since `.claude` is a link and `git add` refuses a path beyond a link
+  (( __rhx_dispatch_unmerged_manifest == 1 )) && printf '%s\n' "   ├─ manifest = $(__rhx_door_tracked_path path="$__rhx_dispatch_manifest")" >&2
+  (( __rhx_dispatch_unmerged_settings == 1 )) && printf '%s\n' "   ├─ settings = $(__rhx_door_tracked_path path="${__rhx_dispatch_manifest%/*}/settings.of.repo.json")" >&2
+  printf '%s\n' "   └─ fix" >&2
+  printf '%s\n' "      ├─ run \`npx rhx init --hooks\` to rewrite the hooks from the roles" >&2
+  (( __rhx_dispatch_unmerged_settings == 1 )) && printf '%s\n' "      ├─ the init rewrites the hooks keys of the settings alone" >&2
+  # the path git tracks, since `.claude` is a link and the index has no path beneath it
+  (( __rhx_dispatch_unmerged_settings == 1 )) && printf '%s\n' "      ├─ re-add by hand the permissions and env the merge dropped: \`git show :3:$(__rhx_door_tracked_path path="${__rhx_dispatch_manifest%/*}/settings.of.repo.json")\`" >&2
+  printf '%s\n' "      ├─ add each path, then finish the merge, or in a rebase run \`rhx git.branch.rebase continue --unstaged ignore\`" >&2
+  printf '%s\n' "      └─ commit the \`.gitattributes\` edit the init wrote, so the next rebase stops on no marks" >&2
+fi
+
 # a block wins: every blocker's stderr, in manifest order; a crash beside it follows, so a guard
 # that did not finish is never hidden behind another rule's block
 # .note = claude's label names the dispatcher, not the rule, so a tail line names each blocker's
 #   file; a refusal whose own text names no rule (e.g. "this command is not paved") stays traceable
 #   on a live seat, with no trace flag and no replay. each rule's own bytes above it are unchanged
-if (( __rhx_dispatch_blocked == 1 )); then
+# a block that gone rules alone make (a role unlinked since the sync) is lifted for the init cure
+#   call alone: no guard that can run refused it, and the cure is what drops the gone rule. the
+#   lift only drops the block; each other rule's crash, decision and text still follow
+__rhx_dispatch_lifted=0
+if (( __rhx_dispatch_gone_blocks > 0 && __rhx_dispatch_gone_blocks == __rhx_dispatch_blocks )) && __rhx_dispatch_door_admits_cure; then
+  __rhx_dispatch_lifted=1
+fi
+if (( __rhx_dispatch_blocked == 1 && __rhx_dispatch_lifted == 0 )); then
+  if (( __rhx_dispatch_gone_blocks > 0 )); then
+    printf '%s\n' "✋ ConstraintError: a hook rule names a role that is not linked in this repo" >&2
+    # the tell closes the refusal tree, so the fix branch gives up the last glyph when a tell follows
+    __rhx_dispatch_gone_glyph='└─'
+    (( __rhx_dispatch_gone_blocks == __rhx_dispatch_blocks )) && [[ "$__rhx_dispatch_doored" == 1 ]] && __rhx_dispatch_gone_glyph='├─'
+    printf '%s\n' "   ${__rhx_dispatch_gone_glyph} fix = run \`npx rhx init --hooks\` to drop it" >&2
+    (( __rhx_dispatch_gone_blocks == __rhx_dispatch_blocks )) && __rhx_dispatch_door_tell
+  fi
   printf '%s' "$__rhx_dispatch_err_block" >&2
   [[ -n "$__rhx_dispatch_err_crash" ]] && printf '%s' "$__rhx_dispatch_err_crash" >&2
   printf '%s' "$__rhx_dispatch_by_block" >&2
@@ -556,6 +643,11 @@ fi
 
 # stdout that claude reads (a json decision; plain text on a context event) survives a crash beside it
 __rhx_dispatch_reads=0
+# no rule crashed and none decided, yet the notice above stands: the stop is refused once
+if (( __rhx_dispatch_noticed == 1 && __rhx_dispatch_crashed == 0 )) && [[ -z "$__rhx_dispatch_json" ]]; then
+  __rhx_dispatch_trace_flush 2
+  exit 2
+fi
 [[ -n "$__rhx_dispatch_json" ]] && __rhx_dispatch_reads=1
 case "$__rhx_dispatch_event" in
   SessionStart | UserPromptSubmit) [[ -n "$__rhx_dispatch_stdout" ]] && __rhx_dispatch_reads=1 ;;

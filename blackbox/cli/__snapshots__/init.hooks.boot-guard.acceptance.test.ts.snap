@@ -11,7 +11,10 @@ briefs:
 `;
 
 exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: [case1] a repo whose own role has a payload and no budget when: [t0] init --hooks then: stdout reports the budget it findserted 1`] = `
-"🧢 .agent/repo=.this/role=any
+"🪝 .gitattributes findserted
+   └─ 3 lines, so a merge of the hook files keeps one whole side
+
+🧢 .agent/repo=.this/role=any
    └─ + boot.yml  budget.tokens: 5_000
 
 🧠 brain://repo=ambient
@@ -99,7 +102,10 @@ exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: 
 `;
 
 exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: [case2.1] a repo whose budgeted role=any spec its author broke when: [t0] init --hooks then: the broken-carrier init is locked, on both streams: stdout-broken-carrier 1`] = `
-"🧠 brain://repo=ambient
+"🪝 .gitattributes findserted
+   └─ 3 lines, so a merge of the hook files keeps one whole side
+
+🧠 brain://repo=ambient
    ├─ linked
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    ├─ replaced
@@ -139,7 +145,10 @@ exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: 
 `;
 
 exports[`rhachet init --hooks, boot guard for .agent/repo=.this/role=any given: [case2] a repo whose own role already declares a budget when: [t0] init --hooks then: the render matches its snapshot: stdout-owner-budget 1`] = `
-"🧠 brain://repo=ambient
+"🪝 .gitattributes findserted
+   └─ 3 lines, so a merge of the hook files keeps one whole side
+
+🧠 brain://repo=ambient
    ├─ linked
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    ├─ replaced
