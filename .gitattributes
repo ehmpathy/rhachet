@@ -14,3 +14,7 @@ pnpm-lock.yaml -diff
 # auto-resolve lock file conflicts by taking theirs; run install after merge
 pnpm-lock.yaml merge=theirs
 package-lock.json merge=theirs
+
+# rhachet hooks — `rhx init --hooks` writes these two files; on a merge keep one whole side, then rerun it
+.agent/.actors/*/brain/.claude/hooks.dispatch.manifest -merge
+.agent/.actors/*/brain/.claude/settings.of.repo.json -merge

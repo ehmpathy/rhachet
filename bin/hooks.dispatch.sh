@@ -289,6 +289,9 @@ while IFS="$__rhx_dispatch_us" read -r __rhx_dispatch_f_event __rhx_dispatch_f_m
   __rhx_dispatch_n=$((__rhx_dispatch_n + 1))
 done < "$__rhx_dispatch_manifest"
 
+# the door's function names, gathered once, so each rule's subshell forks no compgen
+__rhx_dispatch_doorfns="$(compgen -A function __rhx_door_; compgen -A function __rhx_dispatch_door_)"
+
 # start each rule in its own subshell, all at once
 __rhx_dispatch_i=0
 while (( __rhx_dispatch_i < __rhx_dispatch_n )); do
@@ -328,10 +331,11 @@ while (( __rhx_dispatch_i < __rhx_dispatch_n )); do
     set +C
 
     # then this file's names leave scope, so the rule sees the shell its own process saw
-    unset "${!__rhx_dispatch_@}"
     #   the door's names go with it: its functions too, so the rule sees no name of this file's family
     #   found by prefix, so a function the door adds later leaves scope with no edit here
-    unset -f $(compgen -A function __rhx_door_) $(compgen -A function __rhx_dispatch_door_)
+    #   the functions go first: their name list is one of the variables the next line unsets
+    unset -f $__rhx_dispatch_doorfns
+    unset "${!__rhx_dispatch_@}"
 
     # a declared command with no rule file runs as claude ran it
     [[ "$1" == foreign ]] && exec /bin/sh -c "$3"

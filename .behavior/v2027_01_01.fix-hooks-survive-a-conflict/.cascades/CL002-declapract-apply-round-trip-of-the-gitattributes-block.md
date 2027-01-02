@@ -1,7 +1,7 @@
 ---
 from: self
 repo: ehmpathy/rhachet
-task: null
+task: dropped. declapract's own tests prove that untagged lines are kept, last, as the repo's own; the proxy test is enough
 hazardous: no
 pointless: no
 bothersome: no

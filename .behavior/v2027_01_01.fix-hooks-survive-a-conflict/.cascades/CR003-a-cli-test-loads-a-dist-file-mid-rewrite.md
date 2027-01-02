@@ -1,7 +1,7 @@
 ---
 from: self
 repo: ehmpathy/rhachet
-task: null
+task: dropped. it is #980, cured in pull 991
 ---
 # clone.say.slowbox goes red: the cli loads a dist file with an unrewritten `@src/` import
 

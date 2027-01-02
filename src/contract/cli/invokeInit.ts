@@ -344,10 +344,6 @@ export const invokeInit = ({ program }: { program: Command }): void => {
           console.log('');
         }
 
-        // flag: --roles or --hooks => re-render every brain dir boot, after the links land.
-        // it precedes the hook sync, so a repo never drops its boot hooks before boot.md exists.
-        //   the render graph loads here, at call time: `init --help` and a bare `init` never
-        //   reach it (rule.require.thinnest-import-path)
         // flag: --hooks => findsert the `-merge` block first, so the report can say it landed;
         //   the boot sync findserts it too, and finds it
         if (options.hooks !== undefined) {
@@ -367,6 +363,10 @@ export const invokeInit = ({ program }: { program: Command }): void => {
           });
         }
 
+        // flag: --roles or --hooks => re-render every brain dir boot, after the links land.
+        // it precedes the hook sync, so a repo never drops its boot hooks before boot.md exists.
+        //   the render graph loads here, at call time: `init --help` and a bare `init` never
+        //   reach it (rule.require.thinnest-import-path)
         const boots = await (async () => {
           if (deltas === null && !actorsManifest && options.hooks === undefined)
             return { exitCode: 0 as const, repoActorRendered: true };
