@@ -34,8 +34,10 @@ const asBrainDir = (input: { repoPath: string; exid: string }): string =>
 
 describe('genBrainCliConfigArtifact', () => {
   /**
-   * .what = creates a temp repo whose repo actor holds the given settings.of.repo.json
+   * .what = creates a temp repo whose repo actor carries the given settings.of.repo.json
    * .why = isolated test environment; the repo actor is the one source
+   * .note = the roles the hooks name are linked under `.agent/`, as in a real repo; the enroll
+   *   drops the hook of a role that is not linked
    */
   const createTestRepo = async (
     settings: ClaudeCodeSettings,
@@ -43,6 +45,12 @@ describe('genBrainCliConfigArtifact', () => {
     const repoPath = genTempDir({ slug: 'gen-brain-cli-config-artifact' });
     const brainDir = asBrainDir({ repoPath, exid: REPO_EXID });
     await fs.mkdir(brainDir, { recursive: true });
+    for (const role of ['mechanic', 'driver', 'ergonomist']) {
+      await fs.mkdir(
+        path.join(repoPath, '.agent', 'repo=ehmpathy', `role=${role}`),
+        { recursive: true },
+      );
+    }
     await fs.writeFile(
       path.join(brainDir, 'settings.of.repo.json'),
       JSON.stringify(settings, null, 2),
