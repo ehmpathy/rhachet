@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhx enroll drops the hooks of roles not linked (acceptance) given: [case1] repo actor settings that name the hooks of two roles no link names (#941) when: [t0] the resume runs then: a tree says how many hooks, which roles, which file 1`] = `
+"ℹ dropped 2 hooks of roles not linked
+├─ roles = bhrain/achiever, bhrain/telepath
+└─ from = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json"
+`;
+
+exports[`rhx enroll drops the hooks of roles not linked (acceptance) given: [case2] a repo actor manifest that names the rules of two roles whose links are gone (#941) when: [t0] the resume runs then: a tree says how many rules, which roles, which file 1`] = `
+"ℹ dropped 3 rules of roles not linked
+├─ roles = bhrain/achiever, bhrain/telepath
+└─ from = .agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest"
+`;

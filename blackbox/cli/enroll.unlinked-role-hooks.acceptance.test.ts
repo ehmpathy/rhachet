@@ -1,4 +1,10 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
@@ -192,6 +198,18 @@ const getAllManifestLinesOfRoles = (input: {
       input.roles.some((role) => line.includes(`repo=bhrain/role=${role}`)),
     );
 
+/**
+ * .what = the three lines of the drop receipt on stderr, or null where none was said
+ * .why = a snapshot of the whole stderr would pin every other receipt of the enroll; the tree is
+ *   the contract of this change, and it has no path that varies between runs
+ */
+const getOneDropTreeOfStderr = (input: { stderr: string }): string | null => {
+  const lines = input.stderr.split('\n');
+  const at = lines.findIndex((line) => line.startsWith('ℹ dropped'));
+  if (at < 0) return null;
+  return lines.slice(at, at + 3).join('\n');
+};
+
 describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
   given('[case1] repo actor settings that name the hooks of two roles no link names (#941)', () => {
     const dir = genTempDir({ slug: 'enroll-unlinked-hooks-settings' });
@@ -222,6 +240,7 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
         expect(run.stderr).toContain(
           `dropped 2 hooks of roles not linked\n├─ roles = bhrain/achiever, bhrain/telepath\n└─ from = ${SETTINGS_REL}`,
         );
+        expect(getOneDropTreeOfStderr({ stderr: run.stderr })).toMatchSnapshot();
       });
 
       then('the file has no hook of either role, and keeps the rest', () => {
@@ -303,8 +322,16 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
         invoke({ dir, home, args: RESUME_ARGS, stubPath: scene.stubPath }),
       );
 
-      // the spawn check reads a sweep no mod arms as a leak until #988 (`isHookOfRepoSweep`)
-      //   lands there; this drop is the half that must never remove the sweep itself
+      // the spawn check reads a sweep no mod arms as a leak, and #988 changes that on purpose;
+      //   this case pins the refusal as it stands, so the day #988 lands it turns red and flips
+      //   to a resume (status 0). the drop is the half that must never remove the sweep itself
+      then('the resume is refused at the spawn check, for the sweep alone', () => {
+        expect(run.status).toEqual(1);
+        expect(run.stderr).toContain('not enrolled in');
+        expect(run.stderr).toContain('repo=.this/role=any');
+        expect(run.stderr).not.toContain('repo=bhrain/role=telepath');
+      });
+
       then('the drop names the telepath hook alone', () => {
         expect(run.stderr).toContain(
           `dropped 1 hook of roles not linked\n├─ roles = bhrain/telepath\n└─ from = ${SETTINGS_REL}`,
@@ -367,6 +394,7 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
         expect(run.stderr).toContain(
           `dropped ${scene.staleLines.length} rules of roles not linked\n├─ roles = bhrain/achiever, bhrain/telepath\n└─ from = ${MANIFEST_REL}`,
         );
+        expect(getOneDropTreeOfStderr({ stderr: run.stderr })).toMatchSnapshot();
       });
 
       then('the manifest has no rule of either role, and keeps the rest', () => {
@@ -384,6 +412,60 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
         expect(readFileSync(join(dir, SETTINGS_REL), 'utf8')).toContain(
           'hooks.dispatch',
         );
+      });
+    });
+  });
+
+  given('[case4] a role that is linked but not enrolled, its hook in the home grove (#941)', () => {
+    const dir = genTempDir({ slug: 'enroll-unlinked-hooks-blend' });
+    const home = genTempDir({ slug: 'enroll-unlinked-hooks-blend-home' });
+    const scene = useBeforeAll(async () => {
+      setupInitedRepo({ dir, home, roles: ['mechanic', 'driver'] });
+      mkdirSync(join(home, '.claude'), { recursive: true });
+      writeFileSync(
+        join(home, '.claude', 'settings.json'),
+        JSON.stringify({
+          hooks: {
+            SessionStart: [
+              {
+                matcher: '*',
+                hooks: [
+                  {
+                    type: 'command',
+                    command: 'echo driver-boot',
+                    author: 'repo=bhrain/role=driver',
+                  },
+                ],
+              },
+            ],
+          },
+        }),
+      );
+      return { stubPath: setupStubBrainPath({ dir }) };
+    });
+
+    when('[t0] the resume enrolls mechanic without driver', () => {
+      const run = useThen('it runs', () =>
+        invoke({
+          dir,
+          home,
+          args: ['enroll', 'claude', '--roles', '-driver', '--resume', 'a1b2c3d4'],
+          stubPath: scene.stubPath,
+        }),
+      );
+
+      then('driver is linked, so it is not a role to drop', () => {
+        expect(getOneIsRoleLinked({ dir, role: 'driver' })).toEqual(true);
+      });
+
+      then('the resume is still refused, as a real blend', () => {
+        expect(run.status).toEqual(2);
+        expect(run.stderr).toContain('not enrolled in');
+        expect(run.stderr).toContain('repo=bhrain/role=driver');
+      });
+
+      then('no drop is said, since no role is unlinked', () => {
+        expect(getOneDropTreeOfStderr({ stderr: run.stderr })).toBeNull();
       });
     });
   });

@@ -34,7 +34,7 @@ const TEST_CASES = [
   {
     description: 'a hook with no author stays',
     given: {
-      author: undefined,
+      author: null,
       command: 'echo by-hand',
       rolesLinked: ROLES_LINKED,
     },
@@ -67,6 +67,26 @@ const TEST_CASES = [
       rolesLinked: ROLES_LINKED,
     },
     expect: { output: '.this/any' },
+  },
+  {
+    description:
+      'an author with a role and no repo names no pinned role, so it stays',
+    given: {
+      author: 'role=achiever',
+      command: 'echo x',
+      rolesLinked: ROLES_LINKED,
+    },
+    expect: { output: null },
+  },
+  {
+    description:
+      'a hook of another role that carries the sweep command is named: only a `.this` author is the sweep',
+    given: {
+      author: 'repo=bhrain/role=achiever',
+      command: 'npx rhx roles cost --all --when hook.onStop',
+      rolesLinked: ROLES_LINKED,
+    },
+    expect: { output: 'bhrain/achiever' },
   },
 ];
 

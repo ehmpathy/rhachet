@@ -13,6 +13,7 @@ export const asHooksWithoutRolesNotLinked = (input: {
   settings: ClaudeCodeSettings;
   rolesLinked: string[];
 }): { settings: ClaudeCodeSettings; roles: string[]; count: number } => {
+  // settings with no hooks have none to cut
   const hooksSource = input.settings.hooks;
   if (!hooksSource) return { settings: input.settings, roles: [], count: 0 };
 
@@ -25,7 +26,7 @@ export const asHooksWithoutRolesNotLinked = (input: {
         hooks: entry.hooks.map((hook) => ({
           hook,
           role: getOneRoleNotLinkedOfHook({
-            author: hook.author,
+            author: hook.author ?? null,
             command: hook.command,
             rolesLinked: input.rolesLinked,
           }),
@@ -36,6 +37,7 @@ export const asHooksWithoutRolesNotLinked = (input: {
   const roles = entriesByEvent
     .flatMap((one) => one.entries.flatMap((e) => e.hooks.map((h) => h.role)))
     .filter((role): role is string => role !== null);
+  // no hook leaks for a role, so the settings stay as they are
   if (roles.length === 0)
     return { settings: input.settings, roles: [], count: 0 };
 
