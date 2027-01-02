@@ -1,0 +1,61 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`invokeReadme (integration) given: [case1] a CLI program with invokeReadme registered using EXAMPLE_REGISTRY when: [t0] invoked with only --repo then: it should print the repo readme 1`] = `
+"
+📜 echo.readme
+
+    # Echo Registry
+
+    Basic registry for testing CLI execution.
+
+"
+`;
+
+exports[`invokeReadme (integration) given: [case1] a CLI program with invokeReadme registered using EXAMPLE_REGISTRY when: [t0b] its help is asked then: it names the flags that it takes 1`] = `
+"Usage: program readme [options]
+
+print documentation for the registry or a role
+
+Options:
+  --repo <slug>  which repo to inspect
+  --role <slug>  which role to inspect
+  -h, --help     display help for command
+"
+`;
+
+exports[`invokeReadme (integration) given: [case1] a CLI program with invokeReadme registered using EXAMPLE_REGISTRY when: [t1] invoked with --role only then: it should print the role readme 1`] = `
+"
+📜 echoer.readme
+
+    # Echoer Role
+
+    Knows how to echo input back to the user.
+
+"
+`;
+
+exports[`invokeReadme (integration) given: [case1] a CLI program with invokeReadme registered using EXAMPLE_REGISTRY when: [t2] invoked with --skill then: it is refused as an unknown option 1`] = `"error: unknown option '--skill'"`;
+
+exports[`invokeReadme (integration) given: [case1] a CLI program with invokeReadme registered using EXAMPLE_REGISTRY when: [t3] invoked with an unknown role then: it should throw a missing role error 1`] = `
+"✋ ConstraintError: no role named "notreal" found in any registry
+
+{
+  "slug": "notreal",
+  "roles": [
+    "echoer"
+  ],
+  "hint": "use one of these roles"
+}"
+`;
+
+exports[`invokeReadme (integration) given: [case1] a CLI program with invokeReadme registered using EXAMPLE_REGISTRY when: [t4] invoked with an unknown repo then: it should throw a missing repo error 1`] = `
+"✋ ConstraintError: no repo named "notreal"
+
+{
+  "repo": "notreal",
+  "repos": [
+    "echo"
+  ],
+  "hint": "\`rhx list\` shows each repo, with its roles"
+}"
+`;

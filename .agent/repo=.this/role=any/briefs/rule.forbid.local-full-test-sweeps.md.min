@@ -1,0 +1,22 @@
+# rule.forbid.local-full-test-sweeps
+
+> **never run a full, unscoped test tier locally. no `--thorough`. the full sweep is cicd's job, and you are not cicd.**
+
+`git.repo.test` already picks the files your change touched, and shows them before it runs. `--scope` narrows further; `--thorough` throws that work away:
+
+```sh
+rhx git.repo.test --what unit                 # plan — shows the matched files
+rhx git.repo.test --what unit --mode apply    # runs exactly those
+```
+
+why: cicd runs every tier on every push from a clean checkout; a local sweep costs minutes for a worse copy of it, and a human waits
+
+| when… | then… |
+|---|---|
+| you would type `--thorough` after scoped suites went green | 🔴 the sweep adds delay, not fact |
+| you set yourself "one last run over the whole tree" before an arrival | no stone asks for it. delete the guard |
+| a credential is live, so "the lever is mine" | it unlocks a scoped take, never a sweep. a forbidden sweep's figure is inadmissible |
+
+blocker: `--thorough` on a local run · a whole-tier run put together by hand · a self-imposed guard that mandates a full local sweep
+
+⇒ `howto.run-jest-tiers-locally.[lesson].md` · `rule.forbid.blanket-resnap-after-rebase`

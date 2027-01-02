@@ -1,0 +1,6 @@
+#!/bin/sh
+# .what = stand in for batch inside an invocation: each call is refused, since each one is a new job
+# .why  = see ../mech.refuse.sh
+. "${0%/*}/../mech.refuse.sh"
+
+mech_refuse batch

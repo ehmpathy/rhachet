@@ -1,30 +1,31 @@
 import { asBootGuardReportLines } from './asBootGuardReportLines';
 
+// .note = a run that created no budget has no case here: `created` can't be absent by its type, and the one caller
+//   asks once per budget it created, so none was created → never asked
 const TEST_CASES = [
   {
-    description: 'the budget created → one budget row',
-    given: { guard: { budget: 'created' } as const },
-    expect: { files: ['boot.yml'] },
+    description: 'the default budget → the figure alone',
+    given: { created: { role: 'any', tokens: 5_000 } },
+    expect: [
+      '🧢 .agent/repo=.this/role=any',
+      '   └─ + boot.yml  budget.tokens = 5_000',
+    ],
   },
   {
-    description: 'the budget extant → no rows',
-    given: { guard: { budget: 'extant' } as const },
-    expect: { files: [] },
-  },
-  {
-    description: 'the budget absent → no rows',
-    given: { guard: { budget: 'absent' } as const },
-    expect: { files: [] },
+    description: 'a budget above the default → why, and that it can go down',
+    given: { created: { role: 'tuner', tokens: 12_000 } },
+    expect: [
+      '🧢 .agent/repo=.this/role=tuner',
+      '   └─ + boot.yml  budget.tokens = 12_000, what it weighs now. lower it as you trim',
+    ],
   },
 ];
 
 describe('asBootGuardReportLines', () => {
-  TEST_CASES.map((thisCase) =>
+  for (const thisCase of TEST_CASES)
     test(thisCase.description, () => {
-      const rows = asBootGuardReportLines({ guard: thisCase.given.guard });
-      expect(rows.map((row) => row.split(/\s+/)[1])).toEqual(
-        thisCase.expect.files,
-      );
-    }),
-  );
+      const lines = asBootGuardReportLines(thisCase.given);
+      expect(lines).toEqual(thisCase.expect);
+      expect(lines.join('\n')).toMatchSnapshot();
+    });
 });

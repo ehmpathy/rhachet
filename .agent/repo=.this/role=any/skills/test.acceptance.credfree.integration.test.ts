@@ -1,4 +1,5 @@
 import { spawnSync } from 'child_process';
+import { readFileSync } from 'fs';
 import { basename, join } from 'path';
 import { given, then, useThen, when } from 'test-fns';
 
@@ -126,6 +127,15 @@ describe('test.acceptance.credfree', () => {
           status: 0,
           stdout: expect.stringContaining('Test Suites: 1 passed, 1 total'),
         });
+      });
+
+      then('it leaves dist alone, which the suites beside this one read', () => {
+        // a build from in here swaps dist under a peer suite, which then finds no module
+        const [, log = ''] = /(\.log\/\S+\.log)/.exec(run.stdout) ?? [];
+        expect(log).not.toEqual('');
+        expect(readFileSync(join(REPO_ROOT, log), 'utf-8')).toContain(
+          'dist belongs to the test run around this one, build skipped',
+        );
       });
     });
   });

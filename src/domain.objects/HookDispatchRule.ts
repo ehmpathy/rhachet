@@ -40,6 +40,18 @@ export interface HookDispatchRule {
   args: string[];
   command: string;
   when: 'before' | 'after' | null;
+
+  /**
+   * .what = the place its role declared it in
+   * .why = what a guard's exit code says differs by it: under `triggs`, any end but 0 denies (F158)
+   */
+  form: 'triggs' | 'onBrain';
+
+  /**
+   * .what = the address of a hook that is a plain command (F304); null for a call of a skill, whose own
+   *   address is in its frame
+   */
+  shell: string | null;
 }
 
 export class HookDispatchRule

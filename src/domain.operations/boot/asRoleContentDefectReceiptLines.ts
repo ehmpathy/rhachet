@@ -14,19 +14,19 @@ import { isRoleContentDefectOfConsumer } from './isRoleContentDefectOfConsumer';
  */
 const WORDS_BY_READER = {
   clone: {
-    tail: 'the clone still boots; each row names how to solve it',
+    tail: 'the clone still boots; each line names how to solve it',
     unarmedWhere: 'for this clone',
     unarmed: 'this receipt is the one notice',
     unarmedOwned: 'this receipt is the one notice',
-    armedHold: 'a stop holds this clone until each owned row is repaired',
+    armedHold: 'a stop holds this clone until each owned one is repaired',
   },
   human: {
-    tail: 'each role still boots; each row names how to solve it',
+    tail: 'each role still boots; each line names how to solve it',
     unarmedWhere: 'in this repo',
     unarmed: 'no stop will hold on what it names',
     unarmedOwned:
-      'the next clone born here relays it, and that clone stops until each owned row is repaired',
-    armedHold: 'a stop holds until each owned row is repaired',
+      'the next clone born here relays it, and that clone stops until each owned one is repaired',
+    armedHold: 'a stop holds until each owned one is repaired',
   },
 } as const;
 
@@ -60,7 +60,7 @@ const asReceiptNoteLines = (input: {
     ];
   if (isAnyOwned) return [`   └─ ${input.words.armedHold}`];
   return [
-    "   └─ each row is a supplier's file, so no stop holds on them; the supplier's publish refuses them",
+    "   └─ each is a supplier's file, so no stop holds on them; the supplier's publish refuses them",
   ];
 };
 

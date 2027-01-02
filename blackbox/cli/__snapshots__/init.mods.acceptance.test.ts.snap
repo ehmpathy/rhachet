@@ -25,7 +25,7 @@ exports[`rhx init — a repo with .agent/repo=.mods given: [case1] a sound mod o
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
    │  ├─ + .agent/repo=test/role=lifeguard/readme.md
    │  ├─ + .agent/repo=test/role=lifeguard/boot.yml
@@ -35,18 +35,36 @@ exports[`rhx init — a repo with .agent/repo=.mods given: [case1] a sound mod o
       ├─ 1 brief(s)
       └─ 1 skill(s)
 
-✨ 2 role(s) linked
-✨ 2 role(s) initialized
-
 🧢 .agent/repo=.mods
    ├─ rendered
    │  └─ role=surfer
    │
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
+✨ 2 role(s) linked
+✨ 2 role(s) initialized
+
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 2 roles
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: +1
+
+🪝 hook dispatchers set
+   └─ anthropic/claude/code
+      ├─ 1 rule → 4 dispatchers, one per event
+      │  ├─ SessionStart = 0 rules
+      │  ├─ PreToolUse = 0 rules
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 1 rule
+      └─ manifest = .claude/hooks.dispatch.manifest
+
+✨ hooks
+   └─ 1 created
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -170,19 +188,11 @@ exports[`rhx init — a repo with .agent/repo=.mods given: [case1] a sound mod o
    └─ .this/any
 
 🪝 apply hooks to brains...
-   └─ .this/any → anthropic/claude/code: +1
-
-🪝 hook dispatchers set
-   └─ anthropic/claude/code
-      ├─ 1 rule → 4 dispatchers, one per event
-      │  ├─ SessionStart = 0 rules
-      │  ├─ PreToolUse = 0 rules
-      │  ├─ UserPromptSubmit = 0 rules
-      │  └─ Stop = 1 rule
-      └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
-   └─ 1 created
+   └─ no changes needed
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 "
 `;
@@ -214,7 +224,7 @@ exports[`rhx init — a repo with .agent/repo=.mods given: [case2] a refused mod
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
    │  ├─ + .agent/repo=test/role=lifeguard/readme.md
    │  ├─ + .agent/repo=test/role=lifeguard/boot.yml
@@ -230,11 +240,19 @@ exports[`rhx init — a repo with .agent/repo=.mods given: [case2] a refused mod
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.forbid.wipeoutz.md\` matches no briefs file the role holds
-         └─ fix = point the not at a held path, or delete the line (did you mean: briefs/rule.forbid.wipeouts.md)
+         └─ solve = point the not at a held path, or delete the line (did you mean: briefs/rule.forbid.wipeouts.md)
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 2 roles
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -285,7 +303,7 @@ blow the whistle before a swimmer passes the flags
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.forbid.wipeoutz.md\` matches no briefs file the role holds
-fix = point the not at a held path, or delete the line (did you mean: briefs/rule.forbid.wipeouts.md)
+solve = point the not at a held path, or delete the line (did you mean: briefs/rule.forbid.wipeouts.md)
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -435,6 +453,8 @@ modded: wax the board, then wax the rails
 
 ✨ hooks
    └─ no changes needed
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 ",
 }

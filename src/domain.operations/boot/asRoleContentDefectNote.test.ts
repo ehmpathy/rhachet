@@ -59,7 +59,7 @@ describe('asRoleContentDefectNote', () => {
         expect(
           rows[0]!.startsWith('refused as a boot spec, so the role boots'),
         ).toEqual(true);
-        expect(rows[0]).toContain(' — repair what the row below names');
+        expect(rows[0]).toContain(' — repair what the line below names');
       });
     });
   });

@@ -59,7 +59,6 @@ a grep of `src/**/*.ts` for `reason` in a contract slot returns both senses live
 ```
 findsertActorOndisk({ reason: string | null })     ← free text, a human types it at `--reason`
 unlockKeyrackKeys → omitted[].reason               ← 'absent' | 'lost' | 'remote', computed
-enweaveOneCycle   → reason: 'DECIDED' | 'BREACHED' ← computed
 getOneLazyEsmModuleLoader → reason: error.message  ← free text, from a throw
 ```
 
@@ -75,7 +74,7 @@ what this round owes, and did, is to keep its OWN new name out of the collision 
 ### why the boundary is `omission` and not `clone` or `socket`
 
 per `rule.require.boundary-qualified-terms`' test — *"$word, of WHAT?"* — the answer is **an
-omission**, on every ref: the keyrack one, the weave halt, and the clone socket. `clone` and
+omission**, on every ref: the keyrack one and the clone socket. `clone` and
 `socket` name *which* omission at one call site; they do not name the sense the word holds.
 
 ⇒ that also predicts where the word may next appear: **any surface that reports an omission**, and

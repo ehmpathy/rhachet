@@ -1,0 +1,20 @@
+{
+  "key": "0f85c0429877b37c",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "rhachet-roles-bhuild"
+  },
+  "exid": null,
+  "title": "feat(collaborator): wait on subbies by name, never by the clock",
+  "description": "## what\n\nteach the collaborator how to wait on its subbies by name: the wait ends the moment that the subbies it named are done, and never by a clock.\n\n## why\n\na collaborator that fans out work has no taught way to wait for it, so it sleeps for a fixed span and looks again.\n\na real case, from a build with a route bound and up to four subbies at once:\n\n- a turn can't just end to wait, since the route's stop hook refuses the end of each turn until the stone is passed. so the brain ran a plain sleep of 585s, again and again\n- the sleep knows naught of any subbie. one that ended early in the span was picked up only once the brain was woken by some other event\n- each message from the human moved the sleep to the background, and a new one was started. five ran at once, and each that ended came back later as a notice of its own, which told the brain naught\n- the human saw a wait, and not what was waited for\n\n## what to teach\n\n1. **first, ask if a wait is owed at all.** work that no subbie touches comes first: the next part, the vet of a report that is in, the words of a commit\n2. **name who is waited for, and for what.** \"on the gate fixes and the ledger fixes, since the build needs both\", and not \"585 seconds\"\n3. **wait on all, or on any.** on any, where each report can be acted on alone. on all, only where the next step truly needs each\n4. **the harness says when a subbie ends.** where a turn may end, end it: the notice wakes the brain. no poll, and no sleep\n5. **where a turn may not end** (a stop hook that refuses), block on the subbies themselves, by one wait and never a second beside it\n6. **a span is the backstop, never the signal.** it is for a subbie that hangs, and once it ends the brain looks at that one: does it work still, or is it stuck?\n7. **while it waits, start no second copy** of what a subbie does, and edit no file that a subbie was given\n8. **a report that is in is not proof.** read its diff and its tests before the work rests on it\n\n## a skill, if one can be had\n\na wait by name asks for a way to see that a subbie has ended. to find out first, as none of this is proven yet:\n\n- does the harness leave a mark on disk as a subbie ends, in its output file or its transcript, that a skill can read and rely on?\n- can the harness's own watch tool end on that mark?\n\nwhere yes: a skill such as `await.subbies --for <id> --for <id> --until all|any --atmost PT30M`, that exits as they end, names each one and how it ended, and says who is still at work where the backstop came first. one wait at a time: a second call for the same subbies joins the first, or is refused.\n\nwhere no: the brief alone, and say in it why no skill can.\n\n## where\n\n- the collaborator's briefs: a `howto` for the wait, and a rule that forbids a wait by the clock where a subbie can be named\n- beside #851, which says when a subbie may be dispatched. this one says what to do once they are off\n- a driver with a route bound needs it the most, so its boot should have the rule too\n\n## done when\n\n- a collaborator with two subbies out and a stop hook that refuses goes on within seconds of the second one's end\n- a message from the human in mid-wait leaves one wait, and not two\n- a subbie that hangs is named as such once the backstop ends",
+  "status": null,
+  "via": "gh.issues",
+  "auth": null,
+  "idem": null,
+  "promise": "task-to-public-repo-is-anonymized",
+  "heldSeq": 33,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "900"
+}

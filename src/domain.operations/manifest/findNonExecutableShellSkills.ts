@@ -1,7 +1,6 @@
 import type { RoleRegistry } from '@src/domain.objects';
 import { getAllFilesFromDir } from '@src/infra/filesystem/getAllFilesFromDir';
-
-import { accessSync, constants } from 'node:fs';
+import { isFileExecutable } from '@src/infra/filesystem/isFileExecutable';
 
 /**
  * .what = extracts uri strings from dirs config
@@ -12,19 +11,6 @@ const extractDirUris = (
 ): string[] => {
   if (Array.isArray(dirs)) return dirs.map((d) => d.uri);
   return [dirs.uri];
-};
-
-/**
- * .what = checks if a file has execute permission
- * .why = determines if a .sh file can be executed
- */
-const isExecutable = (filePath: string): boolean => {
-  try {
-    accessSync(filePath, constants.X_OK);
-    return true;
-  } catch {
-    return false;
-  }
 };
 
 /**
@@ -51,7 +37,7 @@ export const findNonExecutableShellSkills = (input: {
       // filter to .sh files and check executability
       for (const filePath of allFiles) {
         if (!filePath.endsWith('.sh')) continue;
-        if (!isExecutable(filePath)) {
+        if (!isFileExecutable({ path: filePath })) {
           nonExecutablePaths.push(filePath);
         }
       }

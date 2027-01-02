@@ -45,7 +45,30 @@ describe('getOneGitMainCheckoutOrNull', () => {
     },
   );
 
-  given('[case3] a submodule, whose `.git` file points into modules', () => {
+  given(
+    '[case3] a worktree whose `.git` file has a path that begins at itself',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const root = realpathSync(genTempDir({ slug: 'git-main-near' }));
+        mkdirSync(join(root, 'tree'));
+        writeFileSync(
+          join(root, 'tree/.git'),
+          'gitdir: ../main/.git/worktrees/tree\n',
+        );
+        return { root };
+      });
+
+      when('[t0] the main checkout is read', () => {
+        then('it is a whole path, as claude keys trust by one', () => {
+          expect(
+            getOneGitMainCheckoutOrNull({ repoRoot: join(scene.root, 'tree') }),
+          ).toEqual(join(scene.root, 'main'));
+        });
+      });
+    },
+  );
+
+  given('[case4] a submodule, whose `.git` file points into modules', () => {
     const scene = useBeforeAll(async () => {
       const repoRoot = realpathSync(genTempDir({ slug: 'git-main-submodule' }));
       writeFileSync(
@@ -64,7 +87,7 @@ describe('getOneGitMainCheckoutOrNull', () => {
     });
   });
 
-  given('[case4] a dir with no `.git`', () => {
+  given('[case5] a dir with no `.git`', () => {
     const scene = useBeforeAll(async () => {
       const repoRoot = realpathSync(genTempDir({ slug: 'git-main-none' }));
       return { repoRoot };

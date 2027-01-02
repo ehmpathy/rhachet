@@ -1,5 +1,7 @@
+import { isProgram } from '@src/infra/host/isProgram';
+
 import { spawnSync } from 'node:child_process';
-import { accessSync, constants, realpathSync } from 'node:fs';
+import { realpathSync } from 'node:fs';
 import { delimiter, join, sep } from 'node:path';
 import { asBrainCliVersion, type BrainCliVersion } from './asBrainCliVersion';
 
@@ -26,18 +28,6 @@ export const BRAIN_CLI_PATH_RESOLUTION_CAP = 8;
 export const BRAIN_CLI_PATH_RESOLUTION_PROBE_TIMEOUT_MS = 10_000;
 
 /**
- * .what = whether a path names a file this process may execute
- */
-const isExecutableFile = (path: string): boolean => {
-  try {
-    accessSync(path, constants.X_OK);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-/**
  * .what = the real path behind a file, or the path itself where it cannot be read
  * .why = two PATH dirs can symlink to one file; a refusal should name it once
  */
@@ -62,7 +52,7 @@ const getAllBrainCliPathFiles = (input: {
 }): string[] => {
   // a bin with a separator is a path, not a name to look up
   if (input.bin.includes(sep) || input.bin.includes('/'))
-    return isExecutableFile(input.bin) ? [input.bin] : [];
+    return isProgram({ path: input.bin }) ? [input.bin] : [];
 
   // walk PATH in order; each real file is named once, by the first path to reach it
   const seenRealPaths = new Set<string>();
@@ -71,7 +61,7 @@ const getAllBrainCliPathFiles = (input: {
     if (!dir) continue;
 
     const path = join(dir, input.bin);
-    if (!isExecutableFile(path)) continue;
+    if (!isProgram({ path })) continue;
 
     const realPath = getOneRealPathOrSelf(path);
     if (seenRealPaths.has(realPath)) continue;

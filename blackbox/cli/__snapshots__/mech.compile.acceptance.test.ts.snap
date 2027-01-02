@@ -1,0 +1,27 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`mech.compile.acceptance given: [case1] a repo with a budget, and a slip in two files when: [t0] compiled from a dir below its root then: each fault is told, with where it is and what binds 1`] = `
+"⚡ mech compile
+   ├─ .agent/.cache/repo=rhachet/skill=mech/budgets.tsv
+   └─ 2 faults
+      ├─ .agent/budget.mech.yml:2
+      │  ├─ it has invalid yaml. mend the line where it breaks · the parser says "Flow map in block collection must be sufficiently indented and end with a }"
+      │  └─ meanwhile, this repo has no budget of its own, and forbids no trigg
+      └─ .agent/repo=.this/role=any/mech.yml:2
+         ├─ skills.use.testdbs
+         ├─ the role has no skill 'use.testdbs'. did you mean 'use.testdb'?
+         └─ meanwhile, naught that it says of that skill binds
+"
+`;
+
+exports[`mech.compile.acceptance given: [case2] an \`actors.yml\` that takes its actor from a package when: [t0] compiled then: the binary finds that package, so there is no fault 1`] = `
+"⚡ mech compile
+   └─ .agent/.cache/repo=rhachet/skill=mech/budgets.tsv
+"
+`;
+
+exports[`mech.compile.acceptance given: [case3] a dir with no \`.agent\` in it when: [t0] compiled then: it says so, exits 0, and leaves no dir behind 1`] = `
+"⚡ mech compile
+   └─ no \`.agent\` dir here, so there is no mech
+"
+`;

@@ -1,13 +1,20 @@
+import { spawnSync } from 'node:child_process';
 import {
-  chmodSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   writeFileSync,
 } from 'node:fs';
 import { resolve } from 'node:path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import {
+  ROLE_SOUND,
+  ROLES_OF_TEN_FAULTS,
+  ROLES_REFUSED,
+} from '@/blackbox/.test/assets/rolesOfPackageRefused';
+import { genTestRolePackage } from '@/blackbox/.test/infra/genTestRolePackage';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import {
   asSnapshotSafe,
@@ -138,18 +145,9 @@ describe('rhachet repo introspect', () => {
   });
 
   given('[case3] rhachet-roles package with executable .sh skill', () => {
-    const repo = useBeforeAll(async () => {
-      const tempRepo = await genTestTempRepo({ fixture: 'with-roles-package' });
-
-      // create skills directory and add executable skill
-      const skillsDir = resolve(tempRepo.path, 'roles/mechanic/skills');
-      mkdirSync(skillsDir, { recursive: true });
-      const skillPath = resolve(skillsDir, 'test-skill.sh');
-      writeFileSync(skillPath, '#!/bin/bash\necho "test"');
-      chmodSync(skillPath, 0o755);
-
-      return tempRepo;
-    });
+    const repo = useBeforeAll(async () =>
+      genTestRolePackage({ slug: 'introspect-skill', roles: [ROLE_SOUND] }),
+    );
 
     when('[t0] repo introspect', () => {
       const result = useBeforeAll(async () =>
@@ -320,7 +318,10 @@ describe('rhachet repo introspect', () => {
       // create boot.yml and keyrack.yml for the role
       const roleDir = resolve(tempRepo.path, 'roles/mechanic');
       mkdirSync(roleDir, { recursive: true });
-      writeFileSync(resolve(roleDir, 'boot.yml'), 'model: claude-sonnet\n');
+      writeFileSync(
+        resolve(roleDir, 'boot.yml'),
+        ROLE_SOUND.files['boot.yml'] ?? '',
+      );
       writeFileSync(
         resolve(roleDir, 'keyrack.yml'),
         'org: testorg\nenv.test:\n  - TEST_KEY\n',
@@ -782,6 +783,113 @@ exports.getRoleRegistry = () => registry;
 
       then('error output matches snapshot', () => {
         expect(result.stderr).toMatchSnapshot();
+      });
+    });
+  });
+
+  /**
+   * .what = `[g008]`, a line at a time: a package that is sound but for one lack is refused, and with
+   *   that lack filled it packs
+   */
+  given('[case13] a role package whose one role lacks naught', () => {
+    const repo = useBeforeAll(async () =>
+      genTestRolePackage({ slug: 'release-sound', roles: [ROLE_SOUND] }),
+    );
+
+    when('[t0] repo introspect, then a pack', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({ args: ['repo', 'introspect'], cwd: repo.path }),
+      );
+
+      then('the manifest and the mech.yml are written', () => {
+        expect(result.status).toEqual(0);
+        expect(
+          readFileSync(`${repo.path}/roles/surfer/mech.yml`, 'utf8'),
+        ).toContain('wall: PT2M');
+      });
+
+      then('its stdout names the manifest and the mech.yml, and matches its snapshot', () => {
+        expect(result.stdout).toContain('+ roles/surfer/mech.yml');
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
+      });
+
+      then('the tarball has both in it', () => {
+        const packed = spawnSync('pnpm', ['pack'], { cwd: repo.path });
+        expect(packed.status).toEqual(0);
+        const tarball = readdirSync(repo.path).find((name) =>
+          name.endsWith('.tgz'),
+        );
+        const listed = spawnSync('tar', ['-tzf', `${tarball}`], {
+          cwd: repo.path,
+        }).stdout.toString();
+        expect(listed).toContain('package/roles/surfer/mech.yml');
+        expect(listed).toContain('package/rhachet.repo.yml');
+      });
+    });
+  });
+
+  given('[case14] that package, with one lack', () => {
+    ROLES_REFUSED.forEach(({ description, role, says }, index) =>
+      when(`[t${index}] repo introspect, over ${description}`, () => {
+        const repo = useBeforeAll(async () =>
+          genTestRolePackage({
+            slug: 'release-lack',
+            roles: [{ ...ROLE_SOUND, ...role }],
+          }),
+        );
+        const result = useBeforeAll(async () =>
+          invokeRhachetCliBinary({
+            args: ['repo', 'introspect'],
+            cwd: repo.path,
+            logOnError: false,
+          }),
+        );
+
+        then('it is refused, exit 2, before any manifest is written', () => {
+          expect(result.status).toEqual(2);
+          expect(existsSync(`${repo.path}/rhachet.repo.yml`)).toBe(false);
+        });
+
+        then('the role is named, and what to add', () => {
+          expect(result.stderr).toContain('by 1 fault in 1 role');
+          expect(result.stderr).toContain('surfer');
+          for (const said of says) expect(result.stderr).toContain(said);
+        });
+
+        then('the whole refusal matches its snapshot', () => {
+          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        });
+      }),
+    );
+  });
+
+  given('[case15] a package with ten faults, in three of its four roles', () => {
+    const repo = useBeforeAll(async () =>
+      genTestRolePackage({
+        slug: 'release-ten-faults',
+        roles: ROLES_OF_TEN_FAULTS,
+      }),
+    );
+
+    when('[t0] repo introspect', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['repo', 'introspect'],
+          cwd: repo.path,
+          logOnError: false,
+        }),
+      );
+
+      then('all ten are named in one run, exit 2, and naught is written', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('by 10 faults in 3 roles');
+        expect(result.stderr).not.toContain('scholar');
+        expect(existsSync(`${repo.path}/rhachet.repo.yml`)).toBe(false);
+        expect(existsSync(`${repo.path}/roles/coach/mech.yml`)).toBe(false);
+      });
+
+      then('the whole refusal matches its snapshot', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
       });
     });
   });

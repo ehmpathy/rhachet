@@ -1,0 +1,39 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asHookDiscoveryFaultLines a package that is there, and won’t load 1`] = `
+"💥 MalfunctionError: 1 hook discovery error
+   ├─ ✗ surfschool/surfer [load]
+   │  └─ Error: Cannot find module 'rhachet-roles-surfschool'
+   ├─ hooks left as they were = surfschool/surfer
+   └─ solve = rhx upgrade --roles surfschool/surfer"
+`;
+
+exports[`asHookDiscoveryFaultLines one not installed, in a repo of npm 1`] = `
+"💥 MalfunctionError: 1 hook discovery error
+   └─ ✗ surfschool/surfer [load]
+      ├─ rhachet-roles-surfschool is not installed here
+      ├─ meanwhile, its hooks are left as they were, and those of each sound role bind
+      └─ solve = npm install"
+`;
+
+exports[`asHookDiscoveryFaultLines one not installed, that package.json does not ask for 1`] = `
+"💥 MalfunctionError: 1 hook discovery error
+   └─ ✗ surfschool/surfer [load]
+      ├─ rhachet-roles-surfschool is not installed here
+      ├─ meanwhile, it has no hooks, since package.json does not ask for it; those of each sound role bind
+      └─ solve = ask for it in package.json, then pnpm install; or drop the role, by rhx init --roles -surfer"
+`;
+
+exports[`asHookDiscoveryFaultLines one of each 1`] = `
+"💥 MalfunctionError: 3 hook discovery errors
+   ├─ ✗ surfschool/surfer [load]
+   │  └─ Error: Cannot find module 'rhachet-roles-surfschool'
+   ├─ ✗ surfschool/diver [load]
+   │  ├─ rhachet-roles-surfschool is not installed here
+   │  ├─ meanwhile, its hooks are left as they were, and those of each sound role bind
+   │  └─ solve = pnpm install
+   ├─ ✗ surfschool/rower [find]
+   │  └─ Error: role rower not found in registry surfschool
+   ├─ hooks left as they were = surfschool/surfer
+   └─ solve = rhx upgrade --roles surfschool/surfer"
+`;

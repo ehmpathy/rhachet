@@ -19,8 +19,8 @@ hello --skill
 exports[`rhx pnpm hoisted compatibility given: [case2] bin/run invoked via /bin/sh when: [t0] --help is called then: output matches snapshot 1`] = `
 "Usage: rhachet [options] [command]
 
-rhachet cli interface. weave threads 🧵 of thought, stitched 🪡 with a rhachet
-⚙️
+rhachet cli interface. enroll brains 🧠 into actors 🎭 with roles 🧢, for
+reliable thought ⚙️
 
 Options:
   -c, --config <path>       where to find the rhachet.use.ts config
@@ -30,18 +30,22 @@ Commands:
   init [options]            initialize roles from packages or generate
                             rhachet.use.ts
   repo                      repository management commands
-  roles                     manage role resources (link, init, boot, cost)
+  roles                     manage what each role here has (link, init, boot,
+                            cost, skills, triggs, mech)
+  get [options] <address>   show what runs at an address, how it went last, and
+                            what stops it
+  set [options] <address>   send an event to a sock, or have one that failed run
+                            again
+  del [options] <address>   be told no more of an event that failed
   list [options]            list available roles or skills under a role
-  readme [options]          print documentation for the registry, a role, or a
-                            skill
+  readme [options]          print documentation for the registry or a role
   run [options]             run a solid skill (deterministic, no brain)
   enroll [options] [brain]  enroll a brain cli as a managed, addressable clone
   actor                     inspect enrolled actor identities
   clone                     reach and inspect enrolled clones
   choose [options]          select one attempt file, archive its peer files, and
                             remove unrelated ones
-  ask [options]             invoke a skill or start a fluid conversation with an
-                            actor
+  ask [options]             start a fluid conversation with an actor
   act [options]             invoke a rigid skill with brain
   upgrade [options]         upgrade rhachet, role, and/or brain packages to
                             latest versions

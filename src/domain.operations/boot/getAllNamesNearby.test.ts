@@ -23,6 +23,16 @@ const DISTANCE_CASES = [
     expect: { distance: 1 },
   },
   {
+    description: 'two neighbors swapped are one apart',
+    given: { from: 'tmie', into: 'time' },
+    expect: { distance: 1 },
+  },
+  {
+    description: 'two swapped that are no neighbors are two apart',
+    given: { from: 'cba', into: 'abc' },
+    expect: { distance: 2 },
+  },
+  {
     description: 'an empty name is as far as the other is long',
     given: { from: '', into: 'abc' },
     expect: { distance: 3 },

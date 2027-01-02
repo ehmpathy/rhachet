@@ -24,7 +24,7 @@ export interface RoleInitExecutable {
 
   /**
    * .what = the role this init belongs to
-   * .example = "mechanic", "designer"
+   * .example = "mechanic", "ergonomist"
    */
   slugRole: string;
 }

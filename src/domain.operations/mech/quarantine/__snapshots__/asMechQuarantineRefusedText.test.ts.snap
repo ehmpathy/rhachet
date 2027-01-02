@@ -1,0 +1,89 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine turned away when: [t0] it was set by three strikes then: it says who, since when, why, and how to lift it 1`] = `
+"✋ ConstraintError: say.hello is quarantined
+   ├─ reason = 3 strikes in 1h
+   │  ├─ 2026-12-29T[time, minute 00] · 1.18s of time.cpu PT1S
+   │  ├─ 2026-12-29T[time, minute 01] · it left sleep 30 alive
+   │  └─ 2026-12-29T[time, minute 02] · 2s of time.cpu PT1S
+   ├─ quarantined by = the roles mech quarantine, since 2026-12-29T[time, minute 02]
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
+   ├─ tree = /a/tree
+   ├─ refused by = rhx · this invocation never started
+   ├─ solve = cut its cost; see rhx roles mech cost --skill say.hello
+   │  └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ once its reason is gone, lift it with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
+"
+`;
+
+exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine turned away when: [t1] it was set by strikes of a keeper’s box then: it says who, since when, why, and how to lift it 1`] = `
+"✋ ConstraintError: say.hello is quarantined
+   ├─ reason = 1 strike in 1h
+   │  └─ 2026-12-29T[time, minute 01] · what it keeps up reached TASK 41 of its box's proc.depth TASK 40
+   ├─ quarantined by = the roles mech quarantine, since 2026-12-29T[time, minute 02]
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
+   ├─ tree = /a/tree
+   ├─ refused by = rhx · this invocation never started
+   ├─ box = shut with it · all that it kept up was ended
+   ├─ solve = start fewer processes at once; see rhx roles mech cost --skill say.hello
+   │  └─ raise proc.depth in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ once its reason is gone, lift it with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
+"
+`;
+
+exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine turned away when: [t2] it was set by a clone, by hand, for each skill on this trigg then: it says who, since when, why, and how to lift it 1`] = `
+"✋ ConstraintError: say.hello is quarantined
+   ├─ reason = the net is down
+   ├─ quarantined by = @:1a2b3c4d, by hand, since 2026-12-29T[time, minute 02]
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
+   ├─ tree = /a/tree
+   ├─ reach = every skill on this trigg
+   ├─ refused by = rhx · this invocation never started
+   └─ once its reason is gone, lift it with
+      └─ rhx roles mech quarantine del --trigg call --mode apply
+"
+`;
+
+exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine turned away when: [t3] it was set by a person, for the whole box, on every trigg then: it says who, since when, why, and how to lift it 1`] = `
+"✋ ConstraintError: say.hello is quarantined
+   ├─ reason = it eats the disk
+   ├─ quarantined by = a person, by hand, since 2026-12-29T[time, minute 02]
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
+   ├─ scope = grove, every worktree on this box
+   ├─ refused by = rhx · this invocation never started
+   └─ once its reason is gone, lift it with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply
+"
+`;
+
+exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine turned away when: [t4] it was set by hand, for one clone alone then: it says who, since when, why, and how to lift it 1`] = `
+"✋ ConstraintError: say.hello is quarantined
+   ├─ reason = it loops
+   ├─ quarantined by = a person, by hand, since 2026-12-29T[time, minute 02]
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
+   ├─ tree = /a/tree
+   ├─ reach = @:1a2b3c4d alone
+   ├─ refused by = rhx · this invocation never started
+   └─ once its reason is gone, lift it with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --clone @:1a2b3c4d --mode apply
+"
+`;
+
+exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine turned away when: [t5] it was set by a marker that no one can read then: it says who, since when, why, and how to lift it 1`] = `
+"✋ ConstraintError: say.hello has a marker that cannot be read, so it stays quarantined
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
+   ├─ tree = /a/tree
+   ├─ marker = /a/tree/.agent/.cache/mech/quarantine/x.json
+   ├─ refused by = rhx · this invocation never started
+   └─ lift it with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
+"
+`;

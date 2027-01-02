@@ -1,0 +1,20 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asCloneSerialOfFlag given: [case3] a slug that no clone here has when: [t0] it is read then: it is refused, with the flag, and a fix 1`] = `
+"✋ ConstraintError: no clone here is '@:driver'. \`rhx clone list\` shows each one
+
+{
+  "flag": "--clone",
+  "value": "@:driver",
+  "hint": "mend --clone, or leave it out"
+}"
+`;
+
+exports[`asCloneSerialOfFlag given: [case4] a word that is no clone address when: [t0] it is read then: it is refused, with the address it may have meant 1`] = `
+"✋ ConstraintError: 'driver' is not a clone address; clone addresses start with '@:'. did you mean '@:driver'?
+
+{
+  "raw": "driver",
+  "hint": "use '@:driver'"
+}"
+`;

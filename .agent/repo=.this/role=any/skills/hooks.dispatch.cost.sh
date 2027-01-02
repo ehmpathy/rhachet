@@ -92,7 +92,7 @@ if [[ "$BEFORE_SET" == 0 ]]; then
   if [[ -n "$manifests" ]]; then
     BEFORE="$DIR/settings.before.per-rule.json"
     while IFS= read -r m; do
-      [[ -f "$m" ]] || { echo "✋ ConstraintError: the after settings name a manifest that is absent: $m" >&2; echo "   └─ hint: run \`npx rhx init --hooks\`, or pass --before <settings>" >&2; exit 2; }
+      [[ -f "$m" ]] || { echo "✋ ConstraintError: the after settings name a manifest that is absent: $m" >&2; echo "   └─ hint: run \`npx rhx init\`, or pass --before <settings>" >&2; exit 2; }
       cat "$m"
     done <<< "$manifests" | jq -R -s '
       split("\n")
@@ -245,10 +245,10 @@ if [[ "$WHAT" == "verdicts" ]]; then
     [[ "$code" != 0 ]] && code_after="$code"
   done <<< "$(get_commands "$AFTER")"
 
-  # the dispatcher ends a block with one `🪝 hooks.dispatch … blocked by <rule>` line per blocker,
+  # the dispatcher ends a block with one `🪝 brain.hooks.dispatch … blocked by <rule>` line per blocker,
   #   since claude's label names only the dispatcher; the blockers' own bytes precede it
-  grep -v '^🪝 hooks.dispatch .* blocked by ' "$DIR/err.after" > "$DIR/err.after.rules" || :
-  tails=$(grep -c '^🪝 hooks.dispatch .* blocked by ' "$DIR/err.after" || :)
+  grep -v '^🪝 brain.hooks.dispatch .* blocked by ' "$DIR/err.after" > "$DIR/err.after.rules" || :
+  tails=$(grep -c '^🪝 brain.hooks.dispatch .* blocked by ' "$DIR/err.after" || :)
   same_err="no"
   [[ "$code_before" != 2 ]] && same_err="n/a (no block)"
   [[ "$code_before" == 2 ]] && cmp -s "$DIR/err.before" "$DIR/err.after.rules" && same_err="yes"

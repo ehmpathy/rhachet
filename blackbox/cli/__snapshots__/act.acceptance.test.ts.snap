@@ -1,5 +1,70 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`rhachet act given: [case0] --help is asked of act when: [t0] act --help then: the help matches its snapshot 1`] = `
+"Usage: rhachet act [options]
+
+invoke a rigid skill with brain
+
+Options:
+  -r, --role <slug>    role to invoke
+  -s, --skill <slug>   skill to invoke
+  -b, --brain <ref>    brain to use (format: repo/slug)
+  -i, --input <json>   input JSON for the skill
+  -o, --output <path>  output file path
+  --attempts <int>     number of independent outputs (requires -o/--output)
+  --concurrency <int>  parallel subthreads limit (default 3)
+  -h, --help           display help for command
+"
+`;
+
+exports[`rhachet act given: [case1] repo with registry but no brains when: [t0] act --role any --skill say-hello then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: no brains available. add getBrainRepls() to your rhachet.use.ts
+
+[args] act,--role,any,--skill,say-hello
+
+"
+`;
+
+exports[`rhachet act given: [case1] repo with registry but no brains when: [t1] act --role any --skill say-hello --attempts 3 (missing --output) then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: --attempts requires --output path
+
+[args] act,--role,any,--skill,say-hello,--attempts,3
+
+"
+`;
+
+exports[`rhachet act given: [case2] repo with skills (no registry) when: [t0] act without --role then: the refusal matches its snapshot 1`] = `
+"[commander error] error: required option '-r, --role <slug>' not specified
+
+"
+`;
+
+exports[`rhachet act given: [case2] repo with skills (no registry) when: [t1] act without --skill then: the refusal matches its snapshot 1`] = `
+"[commander error] error: required option '-s, --skill <slug>' not specified
+
+"
+`;
+
+exports[`rhachet act given: [case2] repo with skills (no registry) when: [t2] act --role any --skill nonexistent then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: no brains available. add getBrainRepls() to your rhachet.use.ts
+
+[args] act,--role,any,--skill,nonexistent
+
+"
+`;
+
+exports[`rhachet act given: [case2] repo with skills (no registry) when: [t3] act --role any --skill say-hello --attempts 3 (missing --output) then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: --attempts requires --output path
+
+[args] act,--role,any,--skill,say-hello,--attempts,3
+
+"
+`;
+
 exports[`rhachet act given: [case3] short flags on act (\`-r\`/\`-s\`) after the enroll \`-r\` fix when: [t0] \`act -r any -s say-hello\` (short-flag form) then: the short-flag stderr is locked to a snapshot 1`] = `
 "
 ✋ ConstraintError: no brains available. add getBrainRepls() to your rhachet.use.ts

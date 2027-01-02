@@ -1581,7 +1581,10 @@ describe('rhx enroll --roles (acceptance)', () => {
       then('the refusal names the absent manifest and the fix', () => {
         expect(scene.run.stderr).toContain('ConstraintError');
         expect(scene.run.stderr).toContain('actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest');
-        expect(scene.run.stderr).toContain('npx rhx init --hooks');
+        expect(scene.run.stderr).toContain(
+          'run `npx rhx init` to rewrite the manifest, then enroll again',
+        );
+        expect(scene.run.stderr).not.toContain('--hooks');
       });
 
       then('the refusal is locked to a snapshot', () => {

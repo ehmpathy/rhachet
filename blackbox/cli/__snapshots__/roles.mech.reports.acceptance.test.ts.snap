@@ -1,0 +1,247 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t0] each report is asked for then: each says there is none yet, and exits 0: cost 1`] = `
+"⚡ roles mech cost
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since __TIMESTAMP__
+   └─ no invocation is on record here in that span · --since P30D looks further back
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t0] each report is asked for then: each says there is none yet, and exits 0: ledger 1`] = `
+"⚡ roles mech ledger
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 1h, since __TIMESTAMP__
+   └─ no invocation is on record here in that span · --since P30D looks further back
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t0] each report is asked for then: each says there is none yet, and exits 0: statistics 1`] = `
+"⚡ roles mech statistics --by skill
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 24h, since __TIMESTAMP__
+   └─ no invocation is on record here in that span · --since P30D looks further back
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t1] skills are called, as one follows the ledger then: its head has the scope, and no span, as it looks at none 1`] = `
+"⚡ roles mech ledger --follow
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t2] cost is asked then: each skill has its figures beside its budget, or none 1`] = `
+"⚡ roles mech cost
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since __TIMESTAMP__
+   ├─ the ledger goes back to <day> alone, so this is a part of that span
+   ├─ skill://repo=.this/role=any/skill=nap.long · call · 1 invocation · 1 strike
+   │  ├─ time.wall     = budget PT0.5S · p95 <span> · max <span>
+   │  ├─ time.cpu      = no budget · p95 <span> · max <span>
+   │  ├─ iron.cpu.rate = no budget · p95 <quant> · max <quant>, at least
+   │  ├─ iron.ram.size = no budget · p95 <quant> · max <quant>
+   │  ├─ proc.width    = no budget · p95 <quant> · max <quant>
+   │  └─ proc.depth    = no budget · p95 <quant> · max <quant>
+   ├─ skill://repo=.this/role=any/skill=say.hello · call · 2 invocations · 0 strikes
+   │  ├─ time.wall     = budget PT30S · p95 <span> · max <span>
+   │  ├─ time.cpu      = budget PT20S · p95 <span> · max <span>
+   │  ├─ iron.cpu.rate = no budget · p95 <quant> · max <quant>, at least
+   │  ├─ iron.ram.size = no budget · p95 <quant> · max <quant>
+   │  ├─ proc.width    = no budget · p95 <quant> · max <quant>
+   │  └─ proc.depth    = no budget · p95 <quant> · max <quant>
+   ├─ skill://repo=.this/role=any/skill=wax.board · call · 1 invocation · no budget · 0 strikes
+   │  ├─ time.wall     = no budget · p95 <span> · max <span>
+   │  ├─ time.cpu      = no budget · p95 <span> · max <span>
+   │  ├─ iron.cpu.rate = no budget · p95 <quant> · max <quant>, at least
+   │  ├─ iron.ram.size = no budget · p95 <quant> · max <quant>
+   │  ├─ proc.width    = no budget · p95 <quant> · max <quant>
+   │  └─ proc.depth    = no budget · p95 <quant> · max <quant>
+   ├─ role .this/any, all of its skills at once
+   │  ├─ iron.cpu.rate  = no budget.sum · max <quant>, at least
+   │  ├─ iron.ram.size  = no budget.sum · max <quant> · file cache counted in
+   │  ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ proc.width     = no budget.sum · max <quant>
+   │  └─ counted in = what its invocations called, and what its keepers keep up
+   ├─ this repo, all at once
+   │  ├─ iron.cpu.rate  = no budget.sum · max <quant>, at least
+   │  ├─ iron.ram.size  = no budget.sum · max <quant> · file cache counted in
+   │  ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ proc.width     = no budget.sum · max <quant>
+   │  └─ counted in = what its invocations called, and what its keepers keep up
+   └─ no budget = no limit binds it. set one in its role's mech.yml, or in this repo's .agent/budget.mech.yml, from these figures
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t3] statistics is asked then: who used the most, and what the watch itself did 1`] = `
+"⚡ roles mech statistics --by skill
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 24h, since __TIMESTAMP__
+   ├─ the ledger goes back to <day> alone, so this is a part of that span
+   ├─ by skill, the most cpu first
+   │  ├─ skill://repo=.this/role=any/skill=nap.long · cpu <span> · wall <span> · 1 invocation · depth <quant> · 1 strike
+   │  │  └─ call
+   │  ├─ skill://repo=.this/role=any/skill=say.hello · cpu <span> · wall <span> · 2 invocations · depth <quant>
+   │  │  └─ call
+   │  └─ skill://repo=.this/role=any/skill=wax.board · cpu <span> · wall <span> · 1 invocation · depth <quant>
+   │     └─ call
+   ├─ in the sum of this repo, the most ram first
+   │  ├─ skill://repo=.this/role=any/skill=nap.long · ram <quant> at most · 1 invocation
+   │  ├─ skill://repo=.this/role=any/skill=say.hello · ram <quant> at most · 2 invocations
+   │  └─ skill://repo=.this/role=any/skill=wax.board · ram <quant> at most · 1 invocation
+   ├─ in the sum of role .this/any, the most ram first
+   │  ├─ skill://repo=.this/role=any/skill=nap.long · ram <quant> at most · 1 invocation
+   │  ├─ skill://repo=.this/role=any/skill=say.hello · ram <quant> at most · 2 invocations
+   │  └─ skill://repo=.this/role=any/skill=wax.board · ram <quant> at most · 1 invocation
+   └─ the watch itself · cpu <span> · <share> of this box's cpu · ram <quant> at most
+      ├─ invocations that ended well = <span> · 3 records
+      ├─ strikes, cuts, and hooks with no gate = <span> · 1 record
+      ├─ its own <task> = <span> · <records>
+      ├─ it ended 1 invocation, which had <quant>, ram <quant>, and depth <quant> in use
+      └─ had those gone on as they were, they would have burned that cpu again in <span>
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t4] the ledger is asked then: a line per call, and it is picked by skill 1`] = `
+"⚡ roles mech ledger
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 1h, since __TIMESTAMP__
+   ├─ <where the ledger starts, told where the span reaches past it>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=say.hello · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=say.hello · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wax.board · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=nap.long · call · cancelled, time.wall · struck, on time.wall · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   └─ 4 records
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t4] the ledger is asked then: one call by its name, and where its words went 1`] = `
+"⚡ roles mech ledger --invocation <slug>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=say.hello · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ tree = <tree>
+   ├─ invoked by = a person
+   └─ what it wrote = none to show
+      └─ its words went to whoever ran it, and no copy is kept of a call's or a hook's
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t5] it is asked what is there, and what sets it to work then: an address that is none is refused, with the way out 1`] = `
+"
+✋ ConstraintError: 'hourly' is no duration. write one as 'PT20M', 'PT1H', or 'P1D'
+
+{
+  "hint": "see each one here with: rhx roles triggs get",
+  "address": "cron://hourly"
+}
+
+[args] get,cron://hourly
+
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t5] it is asked what is there, and what sets it to work then: each skill, by its role 1`] = `
+"🔭 roles skills get
+   ├─ 3 skills
+   └─ repo=.this/role=any
+      ├─ nap.long
+      ├─ say.hello
+      └─ wax.board
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t5] it is asked what is there, and what sets it to work then: each trigg, by its address, or one kind alone 1`] = `
+"🔭 roles triggs get
+   ├─ hooks = as installed for this repo
+   ├─ hook://brain.onStop
+   │  ├─ shell://repo=.this/role=any/call=23af9c53
+   │  │  └─ its call = ./node_modules/.bin/rhachet roles cost --all --when hook.onStop
+   │  └─ skill://repo=.this/role=any/skill=say.hello
+   ├─ cron://PT1H
+   │  ├─ last tick = __TIMESTAMP__ · next tick = __TIMESTAMP__
+   │  └─ skill://repo=.this/role=any/skill=wax.board
+   └─ sock://tide.events
+      ├─ socket = .agent/.socks/tide.events.sock
+      ├─ on it = the tree
+      └─ skill://repo=.this/role=any/skill=say.hello · on high
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t5] it is asked what is there, and what sets it to work then: one trigg by its address, and one skill by its name: hook 1`] = `
+"🔭 get hook://brain.onStop
+   └─ runs
+      ├─ shell://repo=.this/role=any/call=23af9c53 · none on record in the last 7 days
+      │  └─ its call = ./node_modules/.bin/rhachet roles cost --all --when hook.onStop
+      └─ skill://repo=.this/role=any/skill=say.hello · none on record in the last 7 days
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t5] it is asked what is there, and what sets it to work then: one trigg by its address, and one skill by its name: skill 1`] = `
+"🔭 get skill://repo=.this/role=any/skill=say.hello
+   └─ triggs
+      ├─ hook://brain.onStop · none on record in the last 7 days
+      ├─ sock://tide.events · on high · none on record in the last 7 days
+      └─ call · last ended, <age> ago · wall <span>
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t6] a person slips at the command itself then: a quarantine with no --mode is a plan, so a lift finds none 1`] = `
+"
+✋ ConstraintError: no such quarantine is here to lift
+
+{
+  "hint": "see which there are: rhx roles mech quarantine get",
+  "asked": {
+    "skill": "skill://repo=.this/role=any/skill=wax.board",
+    "trigg": null,
+    "clone": null
+  },
+  "scope": "tree"
+}
+
+[args] roles,mech,quarantine,del,--skill,wax.board,--mode,apply
+
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t6] a person slips at the command itself then: a quarantine with no reason is refused, with the way out 1`] = `
+"
+✋ ConstraintError: a quarantine by hand needs a reason
+
+{
+  "hint": "whoever it stops will read it: --reason '<why>'"
+}
+
+[args] roles,mech,quarantine,set,--skill,wax.board,--mode,apply
+
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t6] a person slips at the command itself then: a skill with two letters swapped is refused, with the way out 1`] = `
+"
+✋ ConstraintError: no role here has a skill 'wax.baord'. did you mean wax.board?
+
+{
+  "hint": "mend --skill, or leave it out for each",
+  "flag": "--skill",
+  "value": "wax.baord"
+}
+
+[args] roles,mech,cost,--skill,wax.baord
+
+"
+`;
+
+exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill was called yet when: [t6] a person slips at the command itself then: a span that is none is refused, with the way out 1`] = `
+"
+✋ ConstraintError: --since takes a span, and "soon" is none
+
+{
+  "hint": "write it as --since PT1H",
+  "flag": "--since",
+  "value": "soon"
+}
+
+[args] roles,mech,ledger,--since,soon
+
+"
+`;

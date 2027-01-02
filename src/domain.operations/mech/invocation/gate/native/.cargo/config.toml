@@ -1,0 +1,6 @@
+# static, so a box with an older glibc runs it too
+[build]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+# out of src/, where jest, biome, and the build's own staleness check would walk it
+target-dir = "../../../../../../node_modules/.cache/mech.gate"

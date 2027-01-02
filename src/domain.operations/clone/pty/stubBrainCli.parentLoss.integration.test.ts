@@ -1,5 +1,7 @@
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
+
 import { type ChildProcess, spawn } from 'node:child_process';
 import { existsSync, readFileSync, readlinkSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -95,8 +97,7 @@ const endScene = (input: { parent: ChildProcess; stubPid: number }): void => {
   try {
     process.kill(input.stubPid, 'SIGKILL');
   } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ESRCH')
-      return;
+    if (asErrnoCode({ error }) === 'ESRCH') return;
     throw error;
   }
 };

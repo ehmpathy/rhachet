@@ -133,6 +133,16 @@ describe('test.under-unit-config', () => {
       });
     });
 
+    when('[t7] an --under leads out of the repo', () => {
+      const result = runSkill({ args: ['--under', '..'] });
+
+      then('it refuses, and looks at no file out there', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('--under leaves the repo: ..');
+        expect(result.stderr).toMatchSnapshot();
+      });
+    });
+
     when('[t4] a flag is handed where --file wants its value', () => {
       const result = runSkill({ args: ['--file', '--name', 'foo'] });
 
@@ -203,7 +213,7 @@ describe('test.under-unit-config', () => {
     });
   });
 
-  given('[case7] the repo has no installed deps', () => {
+  given('[case5] the repo has no installed deps', () => {
     when('[t0] the skill runs from a checkout with no node_modules', () => {
       const result = (() => {
         // a copy of the skill in a bare checkout, so it derives a root that holds no jest bin
@@ -228,7 +238,7 @@ describe('test.under-unit-config', () => {
     });
   });
 
-  given('[case5] a caller filters by test name', () => {
+  given('[case6] a caller filters by test name', () => {
     when('[t0] --name matches only some of the tests in the file', () => {
       const result = runSkill({
         args: ['--file', 'src/.test/assets/frozen-roster/frozen-roster.test.ts', '--name', 'alpha'],
@@ -247,7 +257,7 @@ describe('test.under-unit-config', () => {
     });
   });
 
-  given('[case6] a caller opts out of the open-handle wait', () => {
+  given('[case7] a caller opts out of the open-handle wait', () => {
     when('[t0] --force-exit is passed', () => {
       const result = runSkill({
         args: ['--file', 'src/.test/assets/frozen-roster/frozen-roster.test.ts', '--force-exit'],
@@ -264,7 +274,64 @@ describe('test.under-unit-config', () => {
     });
   });
 
-  given('[case8] a caller rewrites the snapshots of the files named', () => {
+  given('[case8] a caller names a dir by --under', () => {
+    when('[t0] some integration tests are below it', () => {
+      // the dir has one integration test and one unit test; only the first may run
+      const result = runSkill({ args: ['--under', 'src/.test/assets/under-mix'] });
+
+      then('the integration test runs, and the unit test does not', () => {
+        const envelope = asReportEnvelope({ stdout: result.stdout });
+        expect(result.status).toEqual(0);
+        expect(envelope).toContain('Test Suites: 1 passed, 1 total');
+        expect(envelope).toContain('Tests:       1 passed, 1 total');
+      });
+
+      then('the report envelope renders as snapshotted', () => {
+        expect(asReportEnvelope({ stdout: result.stdout })).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] it is no dir', () => {
+      const result = runSkill({ args: ['--under', 'src/absent'] });
+
+      then('it refuses with exit 2, the class, and a pointer to help', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toMatchSnapshot();
+      });
+    });
+
+    when('[t1b] --under is passed with no value', () => {
+      const result = runSkill({ args: ['--under'] });
+
+      then('it refuses with exit 2, the class, and a pointer to help', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('--under needs a value');
+        expect(result.stderr).toMatchSnapshot();
+      });
+    });
+
+    when('[t2] a dir with no integration test below it', () => {
+      const result = runSkill({ args: ['--under', 'src/.test/assets/frozen-roster'] });
+
+      then('it refuses with exit 2, as if no --file was passed', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('at least one --file is required, or an --under that has some');
+        expect(result.stderr).toMatchSnapshot();
+      });
+    });
+
+    when('[t3] the dir is an absolute path', () => {
+      const result = runSkill({ args: ['--under', join(REPO_ROOT, 'src', 'infra', 'host')] });
+
+      then('it refuses and names the repo-root-relative form it wants', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('--under takes a dir, relative to the repo root');
+        expect(result.stderr.split(REPO_ROOT).join('<repo>')).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case9] a caller rewrites the snapshots of the files named', () => {
     when('[t0] --resnap is passed', () => {
       const result = runSkill({
         args: ['--file', 'src/.test/assets/frozen-roster/frozen-roster.test.ts', '--resnap'],

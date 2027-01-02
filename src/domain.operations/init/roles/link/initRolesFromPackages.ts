@@ -42,10 +42,12 @@ export const initRolesFromPackages = async (
     context,
   );
 
-  // header: announce how many roles we are about to init (before the link trees)
+  // header: announce how many roles we are about to init (before the link trees), if any
   console.log('');
-  console.log(`🔧 init ${found.length} role(s)...`);
-  console.log('');
+  if (found.length > 0) {
+    console.log(`🔧 init ${found.length} role(s)...`);
+    console.log('');
+  }
 
   // report broken packages loud and proud (they lack a rhachet.repo.yml manifest)
   if (packageErrors.length > 0) {
@@ -67,7 +69,7 @@ export const initRolesFromPackages = async (
   }
   if (packageErrors.length > 0)
     console.log(`⚠️  ${packageErrors.length} error(s) occurred`);
-  console.log('');
+  if (found.length > 0 || packageErrors.length > 0) console.log('');
 
   // shape the package errors as discover-phase errors so the caller can exit
   return {

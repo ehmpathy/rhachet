@@ -1,23 +1,23 @@
 import { given, then, when } from 'test-fns';
 
-import { RoleSkillExecutable } from '@src/domain.objects/RoleSkillExecutable';
+import { genSampleRoleSkillFound } from '@src/.test/assets/genSampleRoleSkillFound';
 
 import { getSkillListTreestruct } from './getSkillListTreestruct';
 
 describe('getSkillListTreestruct', () => {
   given('[case1] single repo output', () => {
     const skills = [
-      new RoleSkillExecutable({
+      genSampleRoleSkillFound({
         slug: 'say-hello',
         path: '/path/to/say-hello.sh',
-        slugRepo: '.this',
-        slugRole: 'any',
+        repo: '.this',
+        role: 'any',
       }),
-      new RoleSkillExecutable({
+      genSampleRoleSkillFound({
         slug: 'echo-args',
         path: '/path/to/echo-args.sh',
-        slugRepo: '.this',
-        slugRole: 'any',
+        repo: '.this',
+        role: 'any',
       }),
     ];
 
@@ -48,23 +48,23 @@ describe('getSkillListTreestruct', () => {
 
   given('[case2] multi repo output', () => {
     const skills = [
-      new RoleSkillExecutable({
+      genSampleRoleSkillFound({
         slug: 'wireframe',
         path: '/path/to/wireframe.sh',
-        slugRepo: 'test',
-        slugRole: 'designer',
+        repo: 'test',
+        role: 'designer',
       }),
-      new RoleSkillExecutable({
+      genSampleRoleSkillFound({
         slug: 'git.commit',
         path: '/path/to/git.commit.sh',
-        slugRepo: 'test',
-        slugRole: 'mechanic',
+        repo: 'test',
+        role: 'mechanic',
       }),
-      new RoleSkillExecutable({
+      genSampleRoleSkillFound({
         slug: 'say-hello',
         path: '/path/to/say-hello.sh',
-        slugRepo: '.this',
-        slugRole: 'any',
+        repo: '.this',
+        role: 'any',
       }),
     ];
 
@@ -109,15 +109,13 @@ describe('getSkillListTreestruct', () => {
   });
 
   given('[case4] 10 skills (no truncation boundary)', () => {
-    const skills = Array.from(
-      { length: 10 },
-      (_, i) =>
-        new RoleSkillExecutable({
-          slug: `skill-${String(i).padStart(2, '0')}`,
-          path: `/path/to/skill-${i}.sh`,
-          slugRepo: 'test',
-          slugRole: 'mechanic',
-        }),
+    const skills = Array.from({ length: 10 }, (_, i) =>
+      genSampleRoleSkillFound({
+        slug: `skill-${String(i).padStart(2, '0')}`,
+        path: `/path/to/skill-${i}.sh`,
+        repo: 'test',
+        role: 'mechanic',
+      }),
     );
 
     when('[t0] truncate enabled', () => {
@@ -142,15 +140,13 @@ describe('getSkillListTreestruct', () => {
   });
 
   given('[case5] 12 skills (truncation)', () => {
-    const skills = Array.from(
-      { length: 12 },
-      (_, i) =>
-        new RoleSkillExecutable({
-          slug: `skill-${String(i).padStart(2, '0')}`,
-          path: `/path/to/skill-${i}.sh`,
-          slugRepo: 'test',
-          slugRole: 'mechanic',
-        }),
+    const skills = Array.from({ length: 12 }, (_, i) =>
+      genSampleRoleSkillFound({
+        slug: `skill-${String(i).padStart(2, '0')}`,
+        path: `/path/to/skill-${i}.sh`,
+        repo: 'test',
+        role: 'mechanic',
+      }),
     );
 
     when('[t0] truncate enabled', () => {
@@ -206,23 +202,23 @@ describe('getSkillListTreestruct', () => {
 
   given('[case6] glob pattern', () => {
     const skills = [
-      new RoleSkillExecutable({
+      genSampleRoleSkillFound({
         slug: 'git.commit.set',
         path: '/path/to/git.commit.set.sh',
-        slugRepo: 'test',
-        slugRole: 'mechanic',
+        repo: 'test',
+        role: 'mechanic',
       }),
-      new RoleSkillExecutable({
+      genSampleRoleSkillFound({
         slug: 'git.commit.push',
         path: '/path/to/git.commit.push.sh',
-        slugRepo: 'test',
-        slugRole: 'mechanic',
+        repo: 'test',
+        role: 'mechanic',
       }),
-      new RoleSkillExecutable({
+      genSampleRoleSkillFound({
         slug: 'radio.task.push',
         path: '/path/to/radio.task.push.sh',
-        slugRepo: 'test',
-        slugRole: 'mechanic',
+        repo: 'test',
+        role: 'mechanic',
       }),
     ];
 

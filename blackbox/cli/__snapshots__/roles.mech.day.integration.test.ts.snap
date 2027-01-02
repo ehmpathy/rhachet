@@ -1,0 +1,36 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.mech.day.integration given: [case1] a director with socks for its crews, and a pulse when: [t0] a crew waits on it, a crew dies, and a person texts then: it is told of each at once 1`] = `
+{
+  "replies": [
+    "{"kept":"crewB:deaf"}",
+    "{"kept":"crewC:dead"}",
+    "{"kept":"text:1"}",
+  ],
+  "wakes": [
+    "crewB awaits a permission",
+    "crewC is gone",
+    "a person asks how it goes",
+  ],
+}
+`;
+
+exports[`roles.mech.day.integration given: [case1] a director with socks for its crews, and a pulse when: [t2] its pulse comes then: it has one digest of both 1`] = `
+[
+  "digest of 2",
+]
+`;
+
+exports[`roles.mech.day.integration given: [case2] a director whose sock takes up to a thousand hits when: [t2] it is back, and one more hit comes then: the director is not woken again for the same fire 1`] = `
+{
+  "counts": "113 events, 0 kept, 0 failed",
+  "feed": [
+    "hits = 1 · crews = 1",
+    "hits = 99 · crews = 50",
+    "hits = 13 · crews = 13",
+  ],
+  "wakes": [
+    "fire in 50 crews",
+  ],
+}
+`;

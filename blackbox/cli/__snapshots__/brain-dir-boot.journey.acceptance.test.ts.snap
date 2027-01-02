@@ -2,8 +2,6 @@
 
 exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo with native roles shaper, glasser, sander and a package role waxer when: [t1.2] a human hand-edits the default AGENTS.md, then rhx init then: stdout names the reset, and that rhachet owns the file 1`] = `
 "🧠 brain://repo=ambient
-   ├─ boot.md
-   │  └─ upgraded — 4 roles
    └─ AGENTS.md
       └─ reset — hand edits dropped; rhachet owns this file
 
@@ -14,6 +12,8 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
 
 ✨ hooks
    └─ no changes needed
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 "
 `;
@@ -26,7 +26,7 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=surfshop/readme.md (updated)
+   │  ├─ ✓ .agent/repo=surfshop/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=surfshop/.gitignore (unchanged)
    │  ├─ + .agent/repo=surfshop/role=lifeguard/readme.md
    │  ├─ + .agent/repo=surfshop/role=lifeguard/briefs
@@ -42,7 +42,12 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
 `;
 
 exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo with native roles shaper, glasser, sander and a package role waxer when: [t1] rhx init --roles waxer --hooks then: init stdout is locked 1`] = `
-"
+"🧠 brain://repo=ambient
+   ├─ moved
+   │  └─ .claude/settings.of.repo.json → .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
 🔧 init 1 role(s)...
 
 📚 link role repo=surfshop/role=waxer
@@ -62,10 +67,6 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
 ✨ 1 role(s) initialized
 
 🧠 brain://repo=ambient
-   ├─ moved
-   │  └─ .claude/settings.of.repo.json → .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json
-   ├─ linked
-   │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 4 roles
 
@@ -77,14 +78,19 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
 
 🪝 hook dispatchers set
    └─ anthropic/claude/code
-      ├─ 1 rule → 1 dispatcher, one per event
-      │  └─ SessionStart = 1 rule
+      ├─ 1 rule → 4 dispatchers, one per event
+      │  ├─ SessionStart = 1 rule
+      │  ├─ PreToolUse = 0 rules
+      │  ├─ UserPromptSubmit = 0 rules
+      │  └─ Stop = 0 rules
       ├─ 1 role hook moved from the settings into the manifest
       └─ manifest = .claude/hooks.dispatch.manifest
 
 ✨ hooks
    ├─ 1 created
    └─ 1 deleted
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -137,19 +143,23 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
    ├─ boot.md
    │  └─ upgraded — 1 role
    └─ drift
-      └─ 2 clone drifts re-written; a live clone takes its own at its next compaction
+      └─ 2 clones had their drift file updated to this boot; each loads its file at its next compaction
 
 🔭 search for linked roles with hooks...
-   └─ surfshop/waxer
+   ├─ surfshop/waxer
+   └─ .this/any
 
 🪝 apply hooks to brains...
+   └─ .this/any → anthropic/claude/code: +1
 
 ✨ hooks
-   └─ no changes needed
+   └─ 1 created
 
 🧢 apply hooks to enrolled actors...
    ├─ hash=6fdfcc44
    └─ hash=fddbc072
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 "
 `;
@@ -170,7 +180,8 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
       └─ no change
 
 🔭 search for linked roles with hooks...
-   └─ surfshop/waxer
+   ├─ surfshop/waxer
+   └─ .this/any
 
 🪝 apply hooks to brains...
 
@@ -183,6 +194,9 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
    └─ ✗ hash=fddbc072: Error: EACCES: permission denied, open '/TMP_TEST_DIR/.agent/.actors/actor.via.hash=fddbc072/brain/.claude/.hooks.dispatch.manifest.__PID__.__HEX__.tmp'
 
 💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
 "
 `;
 
@@ -210,7 +224,8 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
       └─ no change
 
 🔭 search for linked roles with hooks...
-   └─ surfshop/waxer
+   ├─ surfshop/waxer
+   └─ .this/any
 
 🪝 apply hooks to brains...
 
@@ -221,6 +236,12 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
    ├─ hash=15cc47ca
    ├─ hash=6fdfcc44
    └─ hash=fddbc072
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
 
 "
 `;
@@ -235,6 +256,23 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
 }
 `;
 
+exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo with native roles shaper, glasser, sander and a package role waxer when: [t8.1] a git clone of the tree; claude -p; rhx init; claude -p then: the init stdout between the launches is locked as its own string 1`] = `
+"🧠 brain://repo=ambient
+   └─ boot.md
+      └─ created — 3 roles
+
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
+✨ hooks
+   └─ 2 orphans removed
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
+"
+`;
+
 exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo with native roles shaper, glasser, sander and a package role waxer when: [t8] the journey is complete then: the addable tree of the brain dirs is locked 1`] = `
 [
   ".agent/.actors/.gitignore",
@@ -243,6 +281,7 @@ exports[`brain dir boot journey (acceptance, real haiku) given: [case1] a repo w
   ".agent/.actors/actor.via.repo=ambient/brain/.claude/CLAUDE.md",
   ".agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest",
   ".agent/.actors/actor.via.repo=ambient/brain/.claude/settings.json",
+  ".agent/.actors/actor.via.repo=ambient/brain/.claude/settings.local.json",
   ".agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.grove.json",
   ".agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json",
   ".claude",

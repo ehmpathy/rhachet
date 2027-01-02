@@ -1,0 +1,50 @@
+# the partition of roles.mech into skills, triggs, and budget (F101): each old path, and its new one
+# the kinds: a trigg's sits under triggs
+roles.mech.hooks	roles.mech.triggs.hooks
+roles.mech.crons	roles.mech.triggs.crons
+roles.mech.socks	roles.mech.triggs.socks
+roles.mech.keeps	roles.mech.triggs.keeps
+# the cross-cuts: each is part of budget
+roles.mech.watch	roles.mech.budget.watch
+roles.mech.strike	roles.mech.budget.strike
+roles.mech.quarantine	roles.mech.budget.quarantine
+roles.mech.ledger	roles.mech.budget.ledger
+roles.mech.report	roles.mech.budget.report
+# constraints that change subdomain
+subdomain=roles.mech.case=i013	subdomain=roles.mech.triggs.case=i013
+subdomain=roles.mech.case=i014	subdomain=roles.mech.triggs.case=i014
+subdomain=roles.mech.case=a003	subdomain=roles.mech.triggs.case=a003
+subdomain=roles.mech.watch.case=i006	subdomain=roles.mech.triggs.hooks.case=i006
+subdomain=roles.mech.watch.case=a005	subdomain=roles.mech.triggs.hooks.case=a005
+# constraints named for an id, now an exid
+i019-an-id-is-a-repeat	i019-an-exid-is-a-repeat
+a010-a-publisher-reuses-an-id	a010-a-publisher-reuses-an-exid
+# briefs every trigg shares
+domain=roles.mech/howto.debounce-a-skill	domain=roles.mech.triggs/howto.debounce-a-skill
+domain=roles.mech/philosophy.rhachet-waits-so-role-code-does-not	domain=roles.mech.triggs/philosophy.rhachet-waits-so-role-code-does-not
+domain=roles.mech/rule.forbid.mech.daemons	domain=roles.mech.triggs/rule.forbid.mech.daemons
+domain=roles.mech/rule.forbid.mech.pollers	domain=roles.mech.triggs/rule.forbid.mech.pollers
+# the brief inventory
+subdomain=roles.mech.socks.case=howto-feed-a-sock	subdomain=triggs.socks.case=howto-feed-a-sock
+subdomain=mech.case=howto-debounce-a-skill	subdomain=triggs.case=howto-debounce-a-skill
+subdomain=mech.case=philosophy-rhachet-waits	subdomain=triggs.case=philosophy-rhachet-waits
+subdomain=mech.case=rule-forbid-mech-daemons	subdomain=triggs.case=rule-forbid-mech-daemons
+subdomain=mech.case=rule-forbid-mech-pollers	subdomain=triggs.case=rule-forbid-mech-pollers
+subdomain=mech.case=philosophy-a-budget	subdomain=budget.case=philosophy-a-budget
+subdomain=keep.case	subdomain=triggs.keeps.case
+subdomain=scheduler.case	subdomain=triggs.keeps.case
+subdomain=watch.case	subdomain=budget.watch.case
+subdomain=strike.case	subdomain=budget.strike.case
+subdomain=quarantine.case	subdomain=budget.quarantine.case
+subdomain=ledger.case	subdomain=budget.ledger.case
+subdomain=report.case	subdomain=budget.report.case
+# terms
+term=mech.sock	term=mech.trigg.sock
+term=mech.cron	term=mech.trigg.cron
+term=mech.spread	term=mech.budget.spread
+term=mech.strike	term=mech.budget.strike
+# the cli's nested alias
+rhx roles mech hooks	rhx roles mech triggs hooks
+rhx roles mech crons	rhx roles mech triggs crons
+rhx roles mech socks	rhx roles mech triggs socks
+rhx roles mech keeps	rhx roles mech triggs keeps

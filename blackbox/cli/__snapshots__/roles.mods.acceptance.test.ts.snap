@@ -9,6 +9,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case1] a 
 ✨ hooks
    └─ no changes needed
 
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
 "
 `;
 
@@ -33,18 +35,26 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case1] a 
       ├─ 4 brief(s)
       └─ 2 skill(s)
 
-✨ 1 role(s) linked
-✨ 1 role(s) initialized
-
 🧢 .agent/repo=.mods
    ├─ rendered
    │  └─ role=surfer
    │
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -210,6 +220,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case1] a 
            and those are yours to trim in .agent/repo=.mods/. a shadow with no \`.md.min\`
            beside it boots at full size. (1 of 1 linked here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -307,7 +319,7 @@ quant
 
 exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case2] a mod edited after the last render when: [t0.1] the sweep prices every role before a render then: the sweep stdout matches its snapshot 1`] = `
 "🧢 1 boot spec — none declare a budget
-   ├─ 541 tokens (no budget)  .agent/repo=test/role=surfer/boot.yml (linked)  [~] modded, view not current (rhx init --hooks)
+   ├─ 539 tokens (no budget)  .agent/repo=test/role=surfer/boot.yml (linked)  [~] modded, view not current (rhx init)
    │
    └─ swept
       ├─ .agent/repo=*/role=*/boot.yml
@@ -322,6 +334,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case2] a 
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -363,7 +377,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ RoleModViewStaleError: the modded view of role=surfer is stale: the mod or its published role changed after the last render
-fix = run rhx init --hooks, which re-renders every boot and the view from the mod
+solve = run rhx init, which re-renders every boot and the view from the mod
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -506,6 +520,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case3] a 
 
 🫧 no roles with hooks found
 
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
 ",
 }
 `;
@@ -618,7 +634,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case5.1] 
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ .agent/repo=.mods/notes.md
    │     ├─ ✋ ConstraintError: a mods dir holds an entry that names no role
-   │     └─ fix = rename .agent/repo=.mods/notes.md to .agent/repo=.mods/role=<slug>, or move it out of .agent/repo=.mods/
+   │     └─ solve = rename .agent/repo=.mods/notes.md to .agent/repo=.mods/role=<slug>, or move it out of .agent/repo=.mods/
    │
    └─ ask your human before you delete a mod
 
@@ -654,7 +670,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case5] a 
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
    │  ├─ + .agent/repo=test/role=lifeguard/readme.md
    │  ├─ + .agent/repo=test/role=lifeguard/boot.yml
@@ -670,11 +686,19 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case5] a 
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
-         └─ fix = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
+         └─ solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 2 roles
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -748,7 +772,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
-fix = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
+solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -813,7 +837,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case6.1] 
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ role=surfer
    │     ├─ ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.forbid.wipeouts.md\` matches no briefs file the role holds
-   │     └─ fix = point the not at a held path, or delete the line
+   │     └─ solve = point the not at a held path, or delete the line
    │
    └─ ask your human before you delete a mod
 
@@ -838,7 +862,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.forbid.wipeouts.md\` matches no briefs file the role holds
-fix = point the not at a held path, or delete the line
+solve = point the not at a held path, or delete the line
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -898,7 +922,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case6] a 
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ role=surfer
    │     ├─ ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wax.md, a path the role does not hold, and no say or ref names it
-   │     └─ fix = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wax.md])
+   │     └─ solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wax.md])
    │
    └─ ask your human before you delete a mod
 
@@ -923,7 +947,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wax.md, a path the role does not hold, and no say or ref names it
-fix = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wax.md])
+solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wax.md])
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -1077,11 +1101,19 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case8] a 
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.forbid.wipeoutz.md\` matches no briefs file the role holds
-         └─ fix = point the not at a held path, or delete the line (did you mean: briefs/rule.forbid.wipeouts.md)
+         └─ solve = point the not at a held path, or delete the line (did you mean: briefs/rule.forbid.wipeouts.md)
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -1107,7 +1139,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.forbid.wipeoutz.md\` matches no briefs file the role holds
-fix = point the not at a held path, or delete the line (did you mean: briefs/rule.forbid.wipeouts.md)
+solve = point the not at a held path, or delete the line (did you mean: briefs/rule.forbid.wipeouts.md)
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -1253,7 +1285,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.tide-charts.md.min, a minified brief with no .md beside it
-fix = add briefs/rule.require.tide-charts.md beside it, or remove the orphan with your human's ok
+solve = add briefs/rule.require.tide-charts.md beside it, or remove the orphan with your human's ok
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -1484,6 +1516,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case10] a
            and those are yours to trim in .agent/repo=.mods/. a shadow with no \`.md.min\`
            beside it boots at full size. (1 of 2 linked here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -1516,11 +1550,19 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.1]
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: its boot.yml declares a \`budget:\`
-         └─ fix = delete the \`budget:\` key — the role's own budget caps the modded payload
+         └─ solve = delete the \`budget:\` key — the role's own budget caps the modded payload
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -1546,7 +1588,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: its boot.yml declares a \`budget:\`
-fix = delete the \`budget:\` key — the role's own budget caps the modded payload
+solve = delete the \`budget:\` key — the role's own budget caps the modded payload
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -1622,6 +1664,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.1]
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -1654,11 +1698,19 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.2]
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: its \`of: test/surfer/extra\` is not a role spec
-         └─ fix = write \`of: <repo>/<role>\` or \`of: <repo>/<role>@<version>\`
+         └─ solve = write \`of: <repo>/<role>\` or \`of: <repo>/<role>@<version>\`
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -1684,7 +1736,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: its \`of: test/surfer/extra\` is not a role spec
-fix = write \`of: <repo>/<role>\` or \`of: <repo>/<role>@<version>\`
+solve = write \`of: <repo>/<role>\` or \`of: <repo>/<role>@<version>\`
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -1760,6 +1812,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.2]
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -1792,11 +1846,19 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.3]
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: its boot.yml is in subject mode, but the role's is in simple mode
-         └─ fix = write the mod with top-level \`briefs:\` / \`skills:\`, as the role does
+         └─ solve = write the mod with top-level \`briefs:\` / \`skills:\`, as the role does
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -1822,7 +1884,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: its boot.yml is in subject mode, but the role's is in simple mode
-fix = write the mod with top-level \`briefs:\` / \`skills:\`, as the role does
+solve = write the mod with top-level \`briefs:\` / \`skills:\`, as the role does
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -1898,6 +1960,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.3]
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -1930,11 +1994,19 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4]
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: it holds readme.md, a kind a mod cannot change
-         └─ fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
+         └─ solve = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -1960,7 +2032,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: it holds readme.md, a kind a mod cannot change
-fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
+solve = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -2038,6 +2110,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.4]
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 ",
 }
 `;
@@ -2071,11 +2145,19 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.5]
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: it holds inits/claude.hooks.sh, a kind a mod cannot change
-         └─ fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
+         └─ solve = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -2101,7 +2183,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: it holds inits/claude.hooks.sh, a kind a mod cannot change
-fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
+solve = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -2179,6 +2261,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.5]
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 ",
 }
 `;
@@ -2212,11 +2296,19 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6]
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: it holds keyrack.yml, a kind a mod cannot change
-         └─ fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
+         └─ solve = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -2242,7 +2334,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: it holds keyrack.yml, a kind a mod cannot change
-fix = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
+solve = a mod holds only briefs/ and skills/ files; for a readme, an init, or a keyrack.yml, use a .this role or an upstream pr
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -2320,6 +2412,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case11.6]
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 ",
 }
 `;
@@ -2360,6 +2454,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case12] a
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (1 of 1 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 ",
 }
 `;
@@ -2434,7 +2530,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case14] a
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
    │  ├─ + .agent/repo=test/role=lifeguard/readme.md
    │  ├─ + .agent/repo=test/role=lifeguard/boot.yml
@@ -2450,11 +2546,20 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case14] a
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=lifeguard — ✋ ConstraintError: the mod of role=lifeguard is refused: its not of skills/flags.raise.sh removes a skill one of the role's hooks invokes (\`rhx flags.raise\`)
-         └─ fix = shadow skills/flags.raise.sh rather than not it, so the hook still finds it
+         └─ solve = shadow skills/flags.raise.sh rather than not it, so the hook still finds it
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 2 roles
+
+🔭 search for linked roles with hooks...
+   ├─ test/lifeguard
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -2480,7 +2585,7 @@ quant
 role lifeguard boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=lifeguard/
 ✋ ConstraintError: the mod of role=lifeguard is refused: its not of skills/flags.raise.sh removes a skill one of the role's hooks invokes (\`rhx flags.raise\`)
-fix = shadow skills/flags.raise.sh rather than not it, so the hook still finds it
+solve = shadow skills/flags.raise.sh rather than not it, so the hook still finds it
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=lifeguard/readme.md">
@@ -2542,7 +2647,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.reef-etiquette.md, a path the role does not hold, and no say or ref names it
-fix = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.reef-etiquette.md])
+solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.reef-etiquette.md])
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -2625,6 +2730,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case16] a
    └─ an entry that names no role (rename it to role=<slug>, or move it out)
       └─ readme.md
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -2647,7 +2754,7 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case16] a
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ .agent/repo=.mods/readme.md
    │     ├─ ✋ ConstraintError: a mods dir holds an entry that names no role
-   │     └─ fix = rename .agent/repo=.mods/readme.md to .agent/repo=.mods/role=<slug>, or move it out of .agent/repo=.mods/
+   │     └─ solve = rename .agent/repo=.mods/readme.md to .agent/repo=.mods/role=<slug>, or move it out of .agent/repo=.mods/
    │
    └─ ask your human before you delete a mod
 
@@ -2680,6 +2787,8 @@ exports[`rhachet roles — a role modded via .agent/repo=.mods given: [case17] a
    └─ [~] modded, with no boot.yml to cost (rhx roles boot shows what its mod does)
       └─ test/lifeguard
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 
@@ -2698,7 +2807,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: it holds no boot.yml
-fix = add .agent/repo=.mods/role=surfer/boot.yml with \`of: <repo>/surfer\`
+solve = add .agent/repo=.mods/role=surfer/boot.yml with \`of: <repo>/surfer\`
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -2781,11 +2890,19 @@ quant
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: it holds no boot.yml
-         └─ fix = add .agent/repo=.mods/role=surfer/boot.yml with \`of: <repo>/surfer\`
+         └─ solve = add .agent/repo=.mods/role=surfer/boot.yml with \`of: <repo>/surfer\`
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -2796,7 +2913,7 @@ quant
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ role=surfer
    │     ├─ ✋ ConstraintError: the mod of role=surfer is refused: it holds no boot.yml
-   │     └─ fix = add .agent/repo=.mods/role=surfer/boot.yml with \`of: <repo>/surfer\`
+   │     └─ solve = add .agent/repo=.mods/role=surfer/boot.yml with \`of: <repo>/surfer\`
    │
    └─ ask your human before you delete a mod
 
@@ -2895,21 +3012,31 @@ quant
       ├─ 4 brief(s)
       └─ 2 skill(s)
 
+🧢 .agent/repo=.mods
+   ├─ rendered
+   │  └─ role=surfer
+   │
+   └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
+
 ✨ 1 role(s) linked
 ✨ 1 role(s) initialized
 
 🧢 .agent/repo=.mods
-   ├─ rendered
-   │  └─ role=surfer
-   ├─ refused, with no linked role to carry it
-   │  └─ role=lifeguard — ✋ ConstraintError: the mod of role=lifeguard is refused: its \`of: test/lifeguard\` names a role that is not linked
-   │     └─ fix = link it first (rhx init --roles test/lifeguard), or point \`of:\` at a linked role
-   │
-   └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
+   └─ refused, with no linked role to carry it
+      └─ role=lifeguard — ✋ ConstraintError: the mod of role=lifeguard is refused: its \`of: test/lifeguard\` names a role that is not linked
+         └─ solve = link it first (rhx init --roles test/lifeguard), or point \`of:\` at a linked role
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -2933,7 +3060,7 @@ quant
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ role=lifeguard
    │     ├─ ✋ ConstraintError: the mod of role=lifeguard is refused: its \`of: test/lifeguard\` names a role that is not linked
-   │     └─ fix = link it first (rhx init --roles test/lifeguard), or point \`of:\` at a linked role
+   │     └─ solve = link it first (rhx init --roles test/lifeguard), or point \`of:\` at a linked role
    │
    └─ ask your human before you delete a mod
 
@@ -2956,7 +3083,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.require.surf-wax.md\` removes briefs/rule.require.surf-wax.md, a path the mod also shadows
-fix = to shadow it, narrow the not so it leaves briefs/rule.require.surf-wax.md; to drop it, delete the mod file with your human's ok
+solve = to shadow it, narrow the not so it leaves briefs/rule.require.surf-wax.md; to drop it, delete the mod file with your human's ok
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -3039,11 +3166,19 @@ quant
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.require.surf-wax.md\` removes briefs/rule.require.surf-wax.md, a path the mod also shadows
-         └─ fix = to shadow it, narrow the not so it leaves briefs/rule.require.surf-wax.md; to drop it, delete the mod file with your human's ok
+         └─ solve = to shadow it, narrow the not so it leaves briefs/rule.require.surf-wax.md; to drop it, delete the mod file with your human's ok
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -3054,7 +3189,7 @@ quant
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ role=surfer
    │     ├─ ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.require.surf-wax.md\` removes briefs/rule.require.surf-wax.md, a path the mod also shadows
-   │     └─ fix = to shadow it, narrow the not so it leaves briefs/rule.require.surf-wax.md; to drop it, delete the mod file with your human's ok
+   │     └─ solve = to shadow it, narrow the not so it leaves briefs/rule.require.surf-wax.md; to drop it, delete the mod file with your human's ok
    │
    └─ ask your human before you delete a mod
 
@@ -3077,7 +3212,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 ✋ ConstraintError: a linked role dir holds a file no link made (.agent/repo=test/role=surfer/briefs/rule.require.hand-wax.md)
-fix = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init --hooks
+solve = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -3154,18 +3289,26 @@ quant
       ├─ 4 brief(s)
       └─ 2 skill(s)
 
-✨ 1 role(s) linked
-✨ 1 role(s) initialized
-
 🧢 .agent/repo=.mods
    ├─ rendered
    │  └─ role=surfer
    │
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -3189,7 +3332,7 @@ quant
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ role=surfer
    │     ├─ ✋ ConstraintError: a linked role dir holds a file no link made (.agent/repo=test/role=surfer/briefs/rule.require.hand-wax.md)
-   │     └─ fix = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init --hooks
+   │     └─ solve = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init
    │
    └─ ask your human before you delete a mod
 
@@ -3212,7 +3355,7 @@ quant
 role surfer boots as published in this repo — its mod is skipped until it is cured
 mod = .agent/repo=.mods/role=surfer/
 💥 MalfunctionError: the modded view record is unreadable
-fix = delete .agent/repo=test/role=surfer/.modded.json, then run rhx init --roles +test/surfer to re-link the role
+solve = delete .agent/repo=test/role=surfer/.modded.json, then run rhx init --roles +test/surfer to re-link the role
 </mod.skipped>
 
 <readme path=".agent/repo=test/role=surfer/readme.md">
@@ -3289,18 +3432,26 @@ quant
       ├─ 4 brief(s)
       └─ 2 skill(s)
 
-✨ 1 role(s) linked
-✨ 1 role(s) initialized
-
 🧢 .agent/repo=.mods
    ├─ rendered
    │  └─ role=surfer
    │
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
 
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -3311,7 +3462,7 @@ quant
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ role=surfer
    │     ├─ 💥 MalfunctionError: the modded view record is unreadable
-   │     └─ fix = delete .agent/repo=test/role=surfer/.modded.json, then run rhx init --roles +test/surfer to re-link the role
+   │     └─ solve = delete .agent/repo=test/role=surfer/.modded.json, then run rhx init --roles +test/surfer to re-link the role
    │
    └─ ask your human before you delete a mod
 
@@ -3410,11 +3561,19 @@ quant
 🧢 .agent/repo=.mods
    └─ refused, with no linked role to carry it
       └─ .agent/repo=.mods — ✋ ConstraintError: the mods path cannot be read
-         └─ fix = move the file aside, so .agent/repo=.mods is a dir or absent
+         └─ solve = move the file aside, so .agent/repo=.mods is a dir or absent
 
 🧠 brain://repo=ambient
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -3425,7 +3584,7 @@ quant
    ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
    │  └─ .agent/repo=.mods
    │     ├─ ✋ ConstraintError: the mods path cannot be read
-   │     └─ fix = move the file aside, so .agent/repo=.mods is a dir or absent
+   │     └─ solve = move the file aside, so .agent/repo=.mods is a dir or absent
    │
    └─ ask your human before you delete a mod
 

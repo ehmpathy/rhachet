@@ -1,0 +1,8 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechQuarantineReadout given: [case1] a marker whose name was too long for a path when: [t0] it is told then: it says that it binds, where its marker is, and where the lift is told 1`] = `
+"└─ one that names no one, and binds all the same
+   ├─ marker = /a/tree/.quarantine/x
+   ├─ its text cannot be read, and its name was too long for a path
+   └─ the next call it refuses prints the command that lifts it"
+`;

@@ -40,6 +40,7 @@ describe('asBootCostReadout', () => {
       //    readout that heads itself with it names a command the reader did not type
       then('it heads with the cost verb, never the boot verb', () => {
         const lines = asBootCostReadout({
+          command: 'roles cost',
           payload: asPayload({ batches: [] }),
           counted: { tokens: 10 },
           rows: [],
@@ -57,6 +58,7 @@ describe('asBootCostReadout', () => {
       // (`rule.forbid.snapshot-visual-blemishes`)
       then('every percent carries one decimal', () => {
         const lines = asBootCostReadout({
+          command: 'roles cost',
           payload: asPayload({ batches: [] }),
           counted: { tokens: 100 },
           rows: [
@@ -84,6 +86,7 @@ describe('asBootCostReadout', () => {
       // measured (`rule.forbid.failhide`)
       then('the tail is summed rather than dropped', () => {
         const lines = asBootCostReadout({
+          command: 'roles cost',
           payload: asPayload({ batches: [] }),
           counted: { tokens: 100 },
           rows,
@@ -96,6 +99,7 @@ describe('asBootCostReadout', () => {
 
       then('the capped rows do not appear by name', () => {
         const lines = asBootCostReadout({
+          command: 'roles cost',
           payload: asPayload({ batches: [] }),
           counted: { tokens: 100 },
           rows,
@@ -111,6 +115,7 @@ describe('asBootCostReadout', () => {
     when('[t0] the readout is rendered', () => {
       then('it says so rather than print a cap of zero', () => {
         const lines = asBootCostReadout({
+          command: 'roles cost',
           payload: asPayload({ batches: [] }),
           counted: { tokens: 10 },
           rows: [],
@@ -128,6 +133,7 @@ describe('asBootCostReadout', () => {
     when('[t0] the readout is rendered', () => {
       then('it names the cap and the share used', () => {
         const lines = asBootCostReadout({
+          command: 'roles cost',
           payload: asPayload({ batches: [], budget: { tokens: 1000 } }),
           counted: { tokens: 500 },
           rows: [],
@@ -143,6 +149,7 @@ describe('asBootCostReadout', () => {
     when('[t0] the readout is rendered', () => {
       then('the counts are reported per kind', () => {
         const lines = asBootCostReadout({
+          command: 'roles cost',
           payload: asPayload({
             batches: [
               { slug: 'a.md', kind: 'say', lines: ['a'] },
@@ -162,6 +169,7 @@ describe('asBootCostReadout', () => {
     when('[t1] a ref block and a say file are ranked', () => {
       // a bare `also` beside a column of paths reads as a file named `also`
       const lines = asBootCostReadout({
+        command: 'roles cost',
         payload: asPayload({ batches: [] }),
         counted: { tokens: 100 },
         rows: [
@@ -191,6 +199,7 @@ describe('asBootCostReadout', () => {
     when('[t0] the readout is rendered', () => {
       then('the residual is named as chrome, never left unaccounted', () => {
         const lines = asBootCostReadout({
+          command: 'roles cost',
           payload: asPayload({ batches: [] }),
           counted: { tokens: 100 },
           rows,
@@ -204,6 +213,7 @@ describe('asBootCostReadout', () => {
 
       then('the readout says the column plus chrome is the total', () => {
         const lines = asBootCostReadout({
+          command: 'roles cost',
           payload: asPayload({ batches: [] }),
           counted: { tokens: 100 },
           rows,
@@ -219,6 +229,7 @@ describe('asBootCostReadout', () => {
       // could cut would advise a trim that cannot be made
       then('chrome does not appear among the ranked rows', () => {
         const lines = asBootCostReadout({
+          command: 'roles cost',
           payload: asPayload({ batches: [] }),
           counted: { tokens: 100 },
           rows,

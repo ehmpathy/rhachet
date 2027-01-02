@@ -1,0 +1,45 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`the notices of an enroll given: [case1] a role whose hooks could not be read when: [t0] its lines are made then: it is named, with its cause, its fields, and the fix 1`] = `
+"✗ surfschool/surfer
+   ├─ ✋ ConstraintError: the hook has no command
+   ├─ role = surfschool/surfer
+   └─ hint = give it one"
+`;
+
+exports[`the notices of an enroll given: [case2] a clone that could not leave the skill that enrolled it when: [t0] the cause is an error then: it says when the clone ends, and why 1`] = `
+"👉 this clone is still part of the skill that enrolled it, so it ends when that skill does
+   └─ reason = no cgroup to move to
+"
+`;
+
+exports[`the notices of an enroll given: [case2] a clone that could not leave the skill that enrolled it when: [t1] the cause is a word then: it says the word as it is 1`] = `
+"👉 this clone is still part of the skill that enrolled it, so it ends when that skill does
+   └─ reason = no cgroup to move to
+"
+`;
+
+exports[`the notices of an enroll given: [case3] crons and socks that were not put in step when: [t0] they were not installed at the enroll then: it says so, with the fix 1`] = `
+"👉 the crons and socks of this clone's roles were not installed
+   ├─ reason = the user manager does not answer
+   └─ solve = rhx init"
+`;
+
+exports[`the notices of an enroll given: [case3] crons and socks that were not put in step when: [t1] they were not all taken away at the exit then: it says so, with the fix 1`] = `
+"👉 the crons and socks of this clone's roles were not all taken away
+   ├─ reason = one unit would not stop
+   └─ solve = rhx init"
+`;
+
+exports[`the notices of an enroll given: [case4] a fault that met the crons and socks on their way in when: [t0] the fault is a helpful error then: it is told whole, with its fields, and the fix 1`] = `
+"💥 MalfunctionError: the crons and socks of this clone's roles could not be put in step
+   ├─ 💥 MalfunctionError: systemd answered with no unit
+   ├─ unit = rhachet.clone.timer
+   └─ solve = rhx init, which does the same work, and says where it breaks"
+`;
+
+exports[`the notices of an enroll given: [case4] a fault that met the crons and socks on their way in when: [t1] the fault is a word then: it is told with its class tag, and the fix 1`] = `
+"💥 MalfunctionError: the crons and socks of this clone's roles could not be put in step
+   ├─ the bus is gone
+   └─ solve = rhx init, which does the same work, and says where it breaks"
+`;

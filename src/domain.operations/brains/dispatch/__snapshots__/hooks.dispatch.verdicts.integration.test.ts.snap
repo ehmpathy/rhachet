@@ -1,0 +1,48 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`hooks.dispatch/verdicts.sh given: [case3] a guard that is an rhx call, so its frame is printed when: [t2] it says no then: its frame, and its own words after 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=guard
+   └─ ✋ blocked by constraints
+
+✋ ConstraintError: not on main
+"
+`;
+
+exports[`hooks.dispatch/verdicts.sh given: [case4] what a settler said of it when: [t0] a budget cancelled a guard then: our denial comes first, and that is its detail 1`] = `
+"✋ ConstraintError: guard gave no verdict, so this call is denied (\`npx rhx guard\`)
+   └─ reason = it went past its budget, \`time.wall\`
+✋ ConstraintError: strike 1 of 3
+"
+`;
+
+exports[`hooks.dispatch/verdicts.sh given: [case4] what a settler said of it when: [t1] a budget cancelled a plain hook then: an rhx inside its shell line is named as such 1`] = `
+"🪝 brain.hooks.dispatch cancelled a skill that \`npx rhx guard\` calls on hook://brain.onStop, since it went past its budget, \`time.wall\`
+"
+`;
+
+exports[`hooks.dispatch/verdicts.sh given: [case6] a plain hook that was turned away when: [t6] by skill-full then: it is one line, and says that no one is struck 1`] = `
+"🪝 brain.hooks.dispatch skipped \`npx rhx guard\` on hook://brain.onStop, since its skill is full, and no room came up in time · no one is struck
+"
+`;
+
+exports[`hooks.dispatch/verdicts.sh given: [case6] a plain hook that was turned away when: [t7] by role-full then: it is one line, and says that no one is struck 1`] = `
+"🪝 brain.hooks.dispatch skipped \`npx rhx guard\` on hook://brain.onStop, since its role is full, and no room came up in time · no one is struck
+"
+`;
+
+exports[`hooks.dispatch/verdicts.sh given: [case6] a plain hook that was turned away when: [t8] by repo-full then: it is one line, and says that no one is struck 1`] = `
+"🪝 brain.hooks.dispatch skipped \`npx rhx guard\` on hook://brain.onStop, since this repo is full, and no room came up in time · no one is struck
+"
+`;
+
+exports[`hooks.dispatch/verdicts.sh given: [case6] a plain hook that was turned away when: [t9] it is turned away for a cause it has no words for then: it is one line, with the cause as it came 1`] = `
+"🪝 brain.hooks.dispatch skipped \`npx rhx guard\` on hook://brain.onStop, since it was turned away, \`tide-out\` · no one is struck
+"
+`;
+
+exports[`hooks.dispatch/verdicts.sh given: [case6] a plain hook that was turned away when: [t10] it is an rhx inside its shell line then: the line has its own words, and then the skip 1`] = `
+"the tide is out
+🪝 brain.hooks.dispatch skipped a skill that \`npx rhx guard\` calls on hook://brain.onStop, since it is quarantined · \`rhx roles mech quarantine get\` has the command that lifts it
+"
+`;

@@ -1,0 +1,8 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechTriggHashes is the same for the same declaration 1`] = `
+{
+  "call8": "2e1c1320",
+  "filter8": "e1c90318",
+}
+`;

@@ -1,0 +1,35 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRoleMechManifestCoherent each fault as its author reads it 1`] = `
+"lowered · mine.yml:5 · skills.a.budget.iron.ram.size
+  'MiB 4096' is above \`budget.iron.ram.size\`, 'GiB 2'. lower it to at most that, or raise the maximum, up to \`budget.sum.iron.ram.size\` ('GiB 4')
+  meanwhile: budget.iron.ram.size = 'GiB 2'
+
+lowered · mine.yml:3 · budget.per.default.time.wall
+  'PT9S' is above \`budget.time.wall\`, 'PT5S'. lower it to at most that, or raise the maximum
+  meanwhile: budget.time.wall = 'PT5S'
+
+lowered · mine.yml:2 · budget.proc.width
+  'TASK 9' is above \`budget.sum.proc.width\`, 'TASK 4'. lower it to at most that, or raise the sum
+  meanwhile: budget.sum.proc.width = 'TASK 4'
+
+lowered · mine.yml:2 · skills.a.budget.iron.cpu.rate
+  'CORE 3' is above \`budget.sum.iron.cpu.rate\`, 'CORE 2'. lower it to at most that, or raise the sum
+  meanwhile: budget.sum.iron.cpu.rate = 'CORE 2'
+
+lowered · mine.yml:2 · skills.a.budget.time.wall
+  'PT9S' is above \`budget.time.wall\`, 'PT5S'. lower it to at most that, or raise the maximum
+  meanwhile: budget.time.wall = 'PT5S'
+
+ignored · mine.yml:4 · skills.a.budget.iron.disk.size
+  keepers take no disk limit yet. take the key out, or the \`keeper\` word
+  meanwhile: each other key of it, as written
+
+ignored · mine.yml:2 · skills.a.budget.iron.disk.size
+  keepers take no disk limit yet. take the key out, or the \`keeper\` word
+  meanwhile: each other key of it, as written
+
+ignored · mine.yml:7 · triggs.cron[cron://PT1H · rhx a].budget.iron.ram.size
+  it goes into its keeper's box, which is one for every trigg, so that skill's own budget limits it. write it at the skill
+  meanwhile: each other key of it, as written"
+`;

@@ -1,0 +1,22 @@
+# rule.forbid.inline-interpreter-reads
+
+> **never reach for `node -e`, `python -c`, or any `-e` one-liner to read a file, count matches, or tally a table. the dedicated tool exists, and it is the one a human can review.**
+
+why: a one-liner is opaque to whoever approves it, leaves no artifact to audit, steps past the guards that bound reads to the repo, and gives a figure with no checkable source
+
+test: **would a dedicated tool answer this?** yes → use it
+
+| when… | then… |
+|---|---|
+| you would `node -e` to read a file | 🔴 the strongest cue. `Read` |
+| you would count matches, or find files by name | `Grep` with `output_mode: count`, or `Glob` |
+| you would tally a markdown table | `Read` it, and count by hand |
+| two tools don't compose, or the figure is owed every round | a **skill**, never a one-liner |
+| a tool refused you and the one-liner would work | the refusal is the signal: fix the call, or write the skill |
+
+the line: does the command inspect the repo (a tool owns it), or run the repo's own declared work (`npm run build`, `npx jest`, a committed tool by path)? a run stays
+
+blocker: a one-liner used to read, count, glob, or compute a figure a claim cites
+false positive: a declared command · a committed tool invoked by path · one a human asked for
+
+⇒ `rule.always.enskill-the-tactics-you-discover` (learner) · `rule.forbid.reads-outside-the-repo`

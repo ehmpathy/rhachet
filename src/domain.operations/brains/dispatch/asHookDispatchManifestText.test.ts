@@ -69,6 +69,37 @@ const ROUND_TRIP_CASES = [
     description: 'a command with a quote, a pipe, and an accent',
     rules: [genRule({ command: `echo "a b" | cat > /tmp/x && echo 'é'` })],
   },
+  {
+    description:
+      'a rule whose last arg is empty, and one with an empty arg alone',
+    rules: [
+      genRule({ kind: 'shell', path: 'x.sh', args: ['a', ''] }),
+      genRule({ kind: 'shell', path: 'x.sh', args: ['', 'b'] }),
+      genRule({ kind: 'shell', path: 'x.sh', args: [''] }),
+    ],
+  },
+  {
+    description: 'one from triggs beside one from hooks.onBrain',
+    rules: [
+      genRule({ form: 'triggs', command: 'rhx wax' }),
+      genRule({ form: 'onBrain', command: 'rhx wax --hot' }),
+    ],
+  },
+  {
+    description:
+      'a plain command, by its file and by its text, from each place',
+    rules: [
+      genRule({
+        command: 'bash inits/a · b.sh',
+        shell: 'shell://repo=demo/role=tester/file=inits/a · b.sh',
+      }),
+      genRule({
+        command: 'cat x | wc',
+        shell: 'shell://repo=demo/role=tester/call=0a1b2c3d',
+        form: 'triggs',
+      }),
+    ],
+  },
 ] as const;
 
 describe('asHookDispatchManifestText', () => {
@@ -115,6 +146,21 @@ describe('asHookDispatchManifestText', () => {
         '# PreToolUse · * · 30s · repo=demo/role=tester · two',
       );
       expect(lines[4]).toContain('two');
+    });
+
+    test('the line above a rule opens with where it was declared, then its address and the dir of its marker', () => {
+      const shell = 'shell://repo=demo/role=tester/file=inits/hooks/tide.sh';
+      const linesOf = (rule: Partial<HookDispatchRule>) =>
+        asHookDispatchManifestText({ rules: [genRule(rule)] }).split('\n')[1];
+      expect(linesOf({ form: 'triggs' })).toEqual(
+        '# triggs · PreToolUse · * · 30s · repo=demo/role=tester · echo hi',
+      );
+      expect(linesOf({ shell })).toEqual(
+        `# ${shell} · shell=inits%2Fhooks%2Ftide.sh · PreToolUse · * · 30s · repo=demo/role=tester · echo hi`,
+      );
+      expect(linesOf({ shell, form: 'triggs' })).toEqual(
+        `# triggs · ${shell} · shell=inits%2Fhooks%2Ftide.sh · PreToolUse · * · 30s · repo=demo/role=tester · echo hi`,
+      );
     });
 
     test('the manifest matches the snapshot, so a human can read it', () => {
@@ -259,7 +305,7 @@ describe('asHookDispatchRulesFromManifestText', () => {
       expect(error.message).toContain('malformed');
       expect((error as ConstraintError).metadata).toMatchObject({ path: PATH });
       expect(JSON.stringify((error as ConstraintError).metadata)).toContain(
-        'npx rhx init --hooks',
+        'run `npx rhx init` to rewrite the manifest',
       );
     }),
   );

@@ -4,7 +4,9 @@
 # .why = routes to bun (fast) or jit (flexible) dispatcher
 #
 # architecture:
-#   run, roles boot/cost → run.bun (bun compiled, reads the filesystem)
+#   run, mech            → run.bun (bun compiled, reads the filesystem)
+#   get, set, del        → run.bun
+#   roles <most verbs>   → run.bun
 #   boot/cost            → the same, via the short alias below
 #   *                    → run.jit (jit, imports from npm packages)
 #
@@ -38,7 +40,7 @@ case "$1" in
     ;;
   roles)
     case "$2" in
-      boot|cost)
+      boot|cost|skills|triggs|mech)
         # fast path: dispatch to bun, if allowlisted
         exec "$SCRIPT_DIR/run.bun" "$@"
         ;;
@@ -61,6 +63,10 @@ case "$1" in
     RHACHET_SUBCOMMAND="$1"
     shift
     exec "$SCRIPT_DIR/run.bun" roles "$RHACHET_SUBCOMMAND" "$@"
+    ;;
+  get|set|del|mech)
+    # `get` is asked at a prompt, and a publisher calls `set` per event; `mech` is rhachet's own steps, which a gate waits on: one start of a binary
+    exec "$SCRIPT_DIR/run.bun" "$@"
     ;;
   *)
     # else, use jit

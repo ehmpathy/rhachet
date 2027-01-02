@@ -1,4 +1,28 @@
 {
+  // each of these makes cgroups of its own, by the runner's user manager, and some burn a core or fill their ram.
+  //
+  // .why = they need a setup that no other test does, and a peer beside them would skew what they measure
+  "explicit": [
+    {
+      "patterns": [
+        "src/domain.operations/mech/invocation/",
+        "src/domain.operations/mech/budget/getAllMechKeysOfInvocation",
+        "src/domain.operations/mech/sum/",
+        "src/domain.operations/mech/keepers/",
+        "src/domain.operations/mech/triggs/",
+        "src/domain.operations/mech/sync/",
+        "src/domain.operations/mech/tree/",
+        "src/domain.operations/mech/notices/",
+        "src/contract/cli/invokeSet",
+        "src/domain.operations/brains/dispatch/hooks.dispatch.gates",
+        "src/infra/cgroup/",
+        "src/infra/socket/genLineConnOfStdin",
+        "src/infra/systemd/",
+        "blackbox/cli/enroll.from-skill.integration.test.ts",
+        "blackbox/cli/roles.mech.day.integration.test.ts"
+      ]
+    }
+  ],
   "dynamic": {
     "shards": 3
   }

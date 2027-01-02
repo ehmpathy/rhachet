@@ -61,7 +61,7 @@ export const getAllRoleViewSources = (input: {
       {
         kindDir,
         file: kindDir,
-        fix: 'move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init --hooks',
+        fix: 'move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init',
       },
     );
 
@@ -90,7 +90,7 @@ export const getAllRoleViewSources = (input: {
       {
         kindDir,
         record: asRoleModdedViewRecordPath({ roleDir: input.roleDir }),
-        fix: `remove ${kindDir}, then run rhx init --hooks to link the role again`,
+        fix: `remove ${kindDir}, then run rhx init to link the role again`,
       },
     );
   return [];

@@ -1,8 +1,8 @@
+import { asErrorHeadline } from '@src/infra/errors/asErrorHeadline';
 import { asTreeBranchLines } from '@src/utils/asTreeBranchLines';
 import { getOneTreeElbow } from '@src/utils/getOneTreeElbow';
 import { getOneTreeSpine } from '@src/utils/getOneTreeSpine';
 
-import { asErrorHeadline } from './asErrorHeadline';
 import { asRoleModFaultFix } from './asRoleModFaultFix';
 import { asRoleModFaultLabel } from './asRoleModFaultLabel';
 import { asRoleModFaultsSortedByRole } from './asRoleModFaultsSortedByRole';
@@ -149,6 +149,6 @@ const asFaultLines = (input: {
   const label = asRoleModFaultLabel(input.one);
   return [
     `${getOneTreeElbow(input.position)} ${label} — ${asErrorHeadline({ error: input.one.error })}`,
-    ...(fix ? [`${getOneTreeSpine(input.position)}└─ fix = ${fix}`] : []),
+    ...(fix ? [`${getOneTreeSpine(input.position)}└─ solve = ${fix}`] : []),
   ];
 };

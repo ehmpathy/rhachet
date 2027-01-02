@@ -1,10 +1,168 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`rhachet ask given: [case0] --help is asked of ask when: [t0] ask --help then: the help matches its snapshot 1`] = `
+"Usage: rhachet ask [options]
+
+start a fluid conversation with an actor
+
+Options:
+  -r, --role <slug>    role to invoke
+  -a, --ask <ask>      your ask or prompt
+  -c, --config <path>  where to find the rhachet.use.ts config
+  -h, --help           display help for command
+"
+`;
+
 exports[`rhachet ask given: [case1] short flags on ask (\`-r\`/\`-a\`) after the enroll \`-r\` fix when: [t0] \`ask -r any -a "hi"\` (short-flag form) then: the short-flag stderr is locked to a snapshot 1`] = `
 "
 ✋ ConstraintError: no brains available. add getBrainRepls() to your rhachet.use.ts
 
 [args] ask,-r,any,-a,hi
+
+"
+`;
+
+exports[`rhachet ask given: [case2] a repo with a registry, and an ask that is refused when: [t0] ask, over an option that ask once had, \`--skill\` then: the refusal matches its snapshot 1`] = `
+"[commander error] error: unknown option '--skill'
+
+"
+`;
+
+exports[`rhachet ask given: [case2] a repo with a registry, and an ask that is refused when: [t1] ask, over an option that ask once had, \`--attempts\` then: the refusal matches its snapshot 1`] = `
+"[commander error] error: unknown option '--attempts'
+
+"
+`;
+
+exports[`rhachet ask given: [case2] a repo with a registry, and an ask that is refused when: [t2] ask, over an option that ask once had, \`--concurrency\` then: the refusal matches its snapshot 1`] = `
+"[commander error] error: unknown option '--concurrency'
+
+"
+`;
+
+exports[`rhachet ask given: [case2] a repo with a registry, and an ask that is refused when: [t3] ask, over a role that is in no registry then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: no role named "badrole" found in any registry
+
+{
+  "hint": "use one of these roles",
+  "slug": "badrole",
+  "roles": [
+    "any"
+  ]
+}
+
+[args] ask,--role,badrole,--ask,hi
+
+"
+`;
+
+exports[`rhachet ask given: [case2] a repo with a registry, and an ask that is refused when: [t4] ask, over no \`--ask\` then: the refusal matches its snapshot 1`] = `
+"
+✋ ConstraintError: --ask is required (e.g., --ask "review my code")
+
+[args] ask,--role,any
+
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t0] list then: exits with status 0, and its text matches its snapshot 1`] = `
+"
+📖 repos
+   └─ .this
+      └─ any · applies to any agent
+
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t1] list --repo .this then: exits with status 0, and its text matches its snapshot 1`] = `
+"
+📖 .this
+   └─ any · applies to any agent
+
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t2] list --help then: exits with status 0, and its text matches its snapshot 1`] = `
+"Usage: rhachet list [options]
+
+list available roles or skills under a role
+
+Options:
+  --repo <slug>  list roles under this repo
+  --role <slug>  list skills under this role (repo optional)
+  -h, --help     display help for command
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t3] readme --role any then: exits with status 0, and its text matches its snapshot 1`] = `
+"
+📜 any.readme
+
+    # any role
+
+    this role applies to any agent in this repo.
+
+
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t4] readme --help then: exits with status 0, and its text matches its snapshot 1`] = `
+"Usage: rhachet readme [options]
+
+print documentation for the registry or a role
+
+Options:
+  --repo <slug>  which repo to inspect
+  --role <slug>  which role to inspect
+  -h, --help     display help for command
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t5] list --repo notreal then: it is refused, says why, and matches its snapshot 1`] = `
+"
+✋ ConstraintError: no repo named "notreal"
+
+{
+  "hint": "\`rhx list\` shows each repo, with its roles",
+  "repo": "notreal",
+  "repos": [
+    ".this"
+  ]
+}
+
+[args] list,--repo,notreal
+
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t6] readme --role any --skill echo then: it is refused, says why, and matches its snapshot 1`] = `
+"[commander error] error: unknown option '--skill'
+
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t7] list --role any then: exits with status 0, and its text matches its snapshot 1`] = `
+"
+📖 any
+   └─ no skill is declared by name · those in a dir that it links are in .agent/
+
+"
+`;
+
+exports[`rhachet list | readme given: [case1] a repo with a registry when: [t8] list --role notreal then: it is refused, says why, and matches its snapshot 1`] = `
+"
+✋ ConstraintError: no role named "notreal" found in any registry
+
+{
+  "hint": "use one of these roles",
+  "slug": "notreal",
+  "roles": [
+    "any"
+  ]
+}
+
+[args] list,--role,notreal
 
 "
 `;

@@ -140,14 +140,15 @@ exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case6] a nati
 `;
 
 exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case6] a native role whose small subject opts out of always when: [t1] the subject misspells the key as \`inherits\` (K2) then: the receipt matches its snapshot 1`] = `
-"👉 boot set aside 1 role content defect — the clone still boots; each row names how to solve it
+"👉 boot set aside 1 role content defect — the clone still boots; each line names how to solve it
    ├─ .agent/repo=.this/role=lean/boot.yml
-   │  ├─ refused as a boot spec, so the role boots refs-only — repair what the row below names
+   │  ├─ refused as a boot spec, so the role boots refs-only — repair what the line below names
    │  └─ boot.yml declares an \`always\` inheritance under a key no render reads — a render would ignore it, so the subject would boot \`always\` — rename \`inherits\` to \`inherit\`
-   └─ a stop holds this clone until each owned row is repaired
+   └─ a stop holds this clone until each owned one is repaired
 
 🧢 focus
    └─ lean focused at ::tiny, which takes effect once its boot.yml is repaired
+ℹ no claude login at /PATH_STRIPPED — run /login inside the clone, or set ANTHROPIC_API_KEY
 ℹ no grove at /PATH_STRIPPED — box defaults did not apply; create it to share them with every clone
 
 😶 clone enrolled
@@ -162,25 +163,27 @@ exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case7] the re
    └─ mechanic held at ::flow, from the repo's record (rhx init --roles +mechanic widens it)"
 `;
 
-exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case8] the repo record holds a focus mechanic no longer declares (U1 on enroll) when: [t0] a bare \`enroll claude\` inherits it then: the refusal matches its snapshot 1`] = `
-"
-✋ ConstraintError: role 'mechanic' declares no subject 'gone'
+exports[`rhx enroll --roles <role>::<subject> (acceptance) given: [case8] the repo record holds a focus mechanic no longer declares (U1 on enroll) when: [t0] a bare \`enroll claude\` inherits it then: what it says matches its snapshot 1`] = `
+"✋ ConstraintError: ehmpathy/mechanic is left out of boot.md
+   ├─ role 'mechanic' declares no subject 'gone'
+   ├─ role = mechanic
+   ├─ focus
+   │  └─ gone
+   ├─ declared
+   │  ├─ code.prod
+   │  ├─ code.test
+   │  ├─ arch
+   │  └─ flow
+   ├─ hint = the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), run \`rhx init --roles +mechanic::<one of code.prod, code.test, arch, flow>\`; for an actor that has it, end its live clones so the sweep skips it, then enroll at mechanic::<one of code.prod, code.test, arch, flow>
+   └─ the brain boots without it, in
+      └─ brain://repo=ambient
 
-{
-  "hint": "the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), run \`rhx init --roles +mechanic::<one of code.prod, code.test, arch, flow> --hooks\` — it re-records the focus and lands the hooks a halted upgrade skipped; for an actor that holds it, end its live clones so the sweep skips it, then enroll at mechanic::<one of code.prod, code.test, arch, flow>",
-  "role": "mechanic",
-  "focus": [
-    "gone"
-  ],
-  "declared": [
-    "code.prod",
-    "code.test",
-    "arch",
-    "flow"
-  ]
-}
+🧢 focus
+   └─ mechanic held at ::gone, from the repo's record (rhx init --roles +mechanic widens it), and not in effect, since boot.md leaves the role out
 
-[args] enroll,claude
+😶 clone enrolled
+   ├─ 🎙️ rhx clone say @:__SERIAL8__ --what "…"
+   └─ 🎧 rhx clone get @:__SERIAL8__ --tail 50
 
 "
 `;

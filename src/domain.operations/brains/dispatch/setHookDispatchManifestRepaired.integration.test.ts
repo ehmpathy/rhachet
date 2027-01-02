@@ -22,6 +22,7 @@ const genScene = async (input: { slug: string }) => {
     command: 'echo "bash guard ran"',
     timeout: 'PT5S',
     filter: { what: 'Bash' },
+    form: 'triggs',
   });
   await setHookDispatchManifest({
     path: manifestPath,
@@ -87,6 +88,15 @@ describe('setHookDispatchManifestRepaired', () => {
           'echo "bash guard ran"',
         ]);
       });
+
+      then(
+        'it is still of the place it was declared in, by its address',
+        () => {
+          const [rule] = result.manifest?.rules ?? [];
+          expect(rule?.form).toEqual('triggs');
+          expect(rule?.shell).toContain('shell://repo=test/role=tester/call=');
+        },
+      );
 
       then('the manifest is rewritten as a sync writes it', () => {
         expect(result.textAfter).toEqual(scene.textReadable);

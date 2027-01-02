@@ -47,8 +47,8 @@ describe('actorAct', () => {
     executable: {
       slug: 'summarize',
       path: '/fake/.agent/skills/summarize.sh',
-      slugRepo: '.this',
-      slugRole: 'tester',
+      repo: '.this',
+      role: 'tester',
     },
   });
 

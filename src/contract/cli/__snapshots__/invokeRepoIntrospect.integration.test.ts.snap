@@ -11,6 +11,7 @@ roles:
     skills:
       dirs: src/roles/mechanic/skills
     boot: src/roles/mechanic/boot.yml
+    mech: src/roles/mechanic/mech.yml
 "
 `;
 
@@ -30,7 +31,22 @@ roles:
     skills:
       dirs: src/roles/mechanic/skills
     boot: src/roles/mechanic/boot.yml
+    mech: src/roles/mechanic/mech.yml
 "
+`;
+
+exports[`invokeRepoIntrospect (integration) given: a CLI program with invokeRepoIntrospect registered when: [t11] skills dir with executable .sh files then: 🔴 with no boot.yml, it is refused before any write: no-boot-yml-error 1`] = `
+"✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
+   └─ mechanic
+      └─ boot.yml
+         └─ the build names one, and no such file is there. write it, as \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each
+
+{
+  "registry": "ehmpathy",
+  "roles": [
+    "mechanic"
+  ]
+}"
 `;
 
 exports[`invokeRepoIntrospect (integration) given: a CLI program with invokeRepoIntrospect registered when: [t12] skills dir with non-executable .sh file then: command fails with error that includes path: non-executable-error 1`] = `

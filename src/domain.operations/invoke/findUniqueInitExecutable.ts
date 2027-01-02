@@ -2,6 +2,7 @@ import { ConstraintError } from 'helpful-errors';
 
 import type { RoleInitExecutable } from '@src/domain.objects/RoleInitExecutable';
 
+import { RUN_LACK_OPENERS } from './constants';
 import { discoverInitExecutables } from './discoverInitExecutables';
 
 /**
@@ -31,8 +32,8 @@ export const findUniqueInitExecutable = (input: {
       .join(' ');
 
     const hint = filters
-      ? `no init "${input.slugInit}" found with ${filters}`
-      : `no init "${input.slugInit}" found in any linked role`;
+      ? `${RUN_LACK_OPENERS.init.none(input.slugInit)} with ${filters}`
+      : `${RUN_LACK_OPENERS.init.none(input.slugInit)} in any linked role`;
 
     // discover all available inits to show suggestions
     const allInits = discoverInitExecutables({
@@ -62,7 +63,7 @@ export const findUniqueInitExecutable = (input: {
       .join('\n');
 
     ConstraintError.throw(
-      `multiple inits found for "${input.slugInit}":\n${matchList}\n\nuse --repo and/or --role to disambiguate`,
+      `${RUN_LACK_OPENERS.init.many(input.slugInit)}:\n${matchList}\n\nuse --repo and/or --role to disambiguate`,
       { input, matches },
     );
   }

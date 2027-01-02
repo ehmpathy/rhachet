@@ -32,7 +32,7 @@ const NOTE_BY_KIND: {
     //   and a schema refusal, so the note names neither; the detail row names which. the focus
     //   receipt says when a focus on the role takes effect (`asRoleFocusReceiptLines`)
     setAside: 'refused as a boot spec, so the role boots refs-only',
-    solve: 'repair what the row below names',
+    solve: 'repair what the line below names',
     isModLever: false, // a mod's own boot.yml never shadows the published one
   },
 };
@@ -75,7 +75,7 @@ export const asRoleContentDefectNote = (input: {
   //   (`howto.mod-a-role`); a lone file is refused at the next birth
   const leverMod = note.isModLever
     ? [
-        `or mod via a write to ${asModPathForDefect({ defect: input.defect })} plus a .agent/repo=.mods/role=${input.defect.ref.role}/boot.yml with of: ${input.defect.ref.repo}/${input.defect.ref.role} that says the file, then rhx init --hooks`,
+        `or mod via a write to ${asModPathForDefect({ defect: input.defect })} plus a .agent/repo=.mods/role=${input.defect.ref.role}/boot.yml with of: ${input.defect.ref.repo}/${input.defect.ref.role} that says the file, then rhx init`,
       ]
     : [];
   // rhachet ships no reporter, and a supplier's skill may not be linked here, so the report names

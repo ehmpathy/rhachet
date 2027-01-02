@@ -1,0 +1,112 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechUnitTexts given: [case1] two crons on one address, and two socks on another when: [t1] they are written then: each file is as systemd reads it 1`] = `
+"# rhachet-1f0c9a2e-8e85686f.socket
+[Unit]
+Description=rhachet sock://github.events in /home/kai/git/surf 100%% "$up\\"
+
+[Socket]
+ListenStream=%t/rhachet-1f0c9a2e-8e85686f.sock
+SocketMode=0600
+RemoveOnStop=true
+Accept=yes
+MaxConnections=32
+TriggerLimitIntervalSec=0
+
+[Install]
+WantedBy=sockets.target
+
+[X-Rhachet]
+Tree=/home/kai/git/surf 100%25 "$up%5C"
+Path=/opt/my node/bin:/bin
+Address=sock://github.events
+Trigg=5c1f09aa	.this/any	skill://repo=.this/role=any/skill=say.hello	0e971895	a48196ad	tree
+Trigg=90be17c4	surfschool/foreman	skill://repo=.this/role=any/skill=say.hello	cbf29ce4	a48196ad	clone
+
+# rhachet-1f0c9a2e-8e85686f@.service
+[Unit]
+Description=rhachet sock://github.events in /home/kai/git/surf 100%% "$up\\"
+ConditionPathIsDirectory=/home/kai/git/surf 100%% "$up\\"
+CollectMode=inactive-or-failed
+
+[Service]
+Type=exec
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+WorkingDirectory=/home/kai/git/surf 100%% "$up\\"
+Environment="PATH=/opt/my node/bin:/bin"
+ExecStart="/home/kai/git/surf 100%% \\"$up\\\\\\"/node_modules/rhachet/bin/run.bun" mech wake --trigg sock://github.events --tree "/home/kai/git/surf 100%% \\"$$up\\\\\\""
+
+[X-Rhachet]
+Tree=/home/kai/git/surf 100%25 "$up%5C"
+
+# rhachet-1f0c9a2e-aaaaaaaa.timer
+[Unit]
+Description=rhachet cron://PT5H → say.hello in /home/kai/git/surf 100%% "$up\\"
+
+[Timer]
+OnCalendar=*-*-* *:00:00 UTC
+Persistent=true
+AccuracySec=1s
+RandomizedDelaySec=30s
+FixedRandomDelay=true
+
+[Install]
+WantedBy=timers.target
+
+[X-Rhachet]
+Tree=/home/kai/git/surf 100%25 "$up%5C"
+Path=/opt/my node/bin:/bin
+Address=cron://PT5H
+Trigg=aaaaaaaa	.this/any	skill://repo=.this/role=any/skill=say.hello	-	abcfdb3e	tree
+
+# rhachet-1f0c9a2e-aaaaaaaa.service
+[Unit]
+Description=rhachet cron://PT5H → say.hello in /home/kai/git/surf 100%% "$up\\"
+ConditionPathIsDirectory=/home/kai/git/surf 100%% "$up\\"
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/kai/git/surf 100%% "$up\\"
+Environment="PATH=/opt/my node/bin:/bin"
+ExecStart="/home/kai/git/surf 100%% \\"$up\\\\\\"/node_modules/rhachet/bin/run.bun" mech wake --trigg cron://PT5H --trigg8 aaaaaaaa --tree "/home/kai/git/surf 100%% \\"$$up\\\\\\""
+
+[X-Rhachet]
+Tree=/home/kai/git/surf 100%25 "$up%5C"
+
+# rhachet-1f0c9a2e-bbbbbbbb.timer
+[Unit]
+Description=rhachet cron://PT5H → say.hello in /home/kai/git/surf 100%% "$up\\"
+
+[Timer]
+OnCalendar=*-*-* *:00:00 UTC
+Persistent=true
+AccuracySec=1s
+RandomizedDelaySec=30s
+FixedRandomDelay=true
+
+[Install]
+WantedBy=timers.target
+
+[X-Rhachet]
+Tree=/home/kai/git/surf 100%25 "$up%5C"
+Path=/opt/my node/bin:/bin
+Address=cron://PT5H
+Trigg=bbbbbbbb	.this/any	skill://repo=.this/role=any/skill=say.hello	-	abcfdb3e	tree
+
+# rhachet-1f0c9a2e-bbbbbbbb.service
+[Unit]
+Description=rhachet cron://PT5H → say.hello in /home/kai/git/surf 100%% "$up\\"
+ConditionPathIsDirectory=/home/kai/git/surf 100%% "$up\\"
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/kai/git/surf 100%% "$up\\"
+Environment="PATH=/opt/my node/bin:/bin"
+ExecStart="/home/kai/git/surf 100%% \\"$up\\\\\\"/node_modules/rhachet/bin/run.bun" mech wake --trigg cron://PT5H --trigg8 bbbbbbbb --tree "/home/kai/git/surf 100%% \\"$$up\\\\\\""
+
+[X-Rhachet]
+Tree=/home/kai/git/surf 100%25 "$up%5C"
+"
+`;

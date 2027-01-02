@@ -36,7 +36,7 @@ exports[`rhachet init (full output) given: [case1] repo with multiple roles, ini
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
    │  ├─ + .agent/repo=test/role=reviewer/readme.md
    │  ├─ + .agent/repo=test/role=reviewer/briefs
@@ -71,6 +71,8 @@ exports[`rhachet init (full output) given: [case1] repo with multiple roles, ini
 
 ✨ hooks
    └─ 2 created
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them

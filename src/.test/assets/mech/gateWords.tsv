@@ -1,0 +1,27 @@
+# each word a gate has for how an invocation goes, and when it says it: `first`, where naught of it began; or `last`, past `began`
+# `words.rs` says these and no other, and `asMechInvocationOutcomeOfWords` knows each of them
+first	unable flags
+first	unable no-node
+first	unable no-runtime-dir
+first	unable no-start
+first	refused quarantined
+first	refused skill-full
+first	refused role-full
+first	refused repo-full
+first	refused keeper-in-fence
+last	ended
+last	cancelled time.wall
+last	cancelled time.cpu
+last	cancelled iron.cpu.rate
+last	cancelled iron.ram.size
+last	cancelled iron.disk.size
+last	cancelled iron.disk.rate
+last	cancelled proc.width
+last	cancelled proc.depth
+last	cancelled role-spent self
+last	cancelled role-spent peers
+last	cancelled repo-spent self
+last	cancelled repo-spent peers
+last	cancelled box-kill
+last	cancelled interrupted
+last	timedout

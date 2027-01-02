@@ -19,7 +19,7 @@ exports[`invokeInit (integration) given: [case2] init against the brain dirs whe
 }
 `;
 
-exports[`invokeInit (integration) given: [case2] init against the brain dirs when: [t0b] <repo>/.claude holds an UNTRACKED hand AGENTS.md then: it refuses with exit 2 and the hand file survives 1`] = `
+exports[`invokeInit (integration) given: [case2] init against the brain dirs when: [t0b] <repo>/.claude holds an UNTRACKED hand AGENTS.md then: it says so, goes on, and the hand file survives 1`] = `
 "✗ brain://repo=ambient not synced
    ├─ ✋ ConstraintError: <repo>/.claude holds boot files git could not hand back
    ├─ path = /TMP_REPO/.claude
@@ -28,9 +28,32 @@ exports[`invokeInit (integration) given: [case2] init against the brain dirs whe
    └─ hint = commit or discard each, then rerun \`rhx init\` — an untracked boot file is dropped by the migration and git could not restore it"
 `;
 
-exports[`invokeInit (integration) given: [case2] init against the brain dirs when: [t2] <repo>/.claude is a file then: it refuses with exit 2 and names the fix 1`] = `
+exports[`invokeInit (integration) given: [case2] init against the brain dirs when: [t2] <repo>/.claude is a file then: it goes on without a boot, and names the fix 1`] = `
 "✗ brain://repo=ambient not synced
    ├─ ✋ ConstraintError: <repo>/.claude is a file, not a dir
    ├─ path = /TMP_REPO/.claude
    └─ hint = move /TMP_REPO/.claude aside, then rerun \`rhx init\`"
+`;
+
+exports[`invokeInit (integration) given: [case2] init against the brain dirs when: [t4] the boots fail, since <repo>/.claude links elsewhere then: the init goes on, and writes no boot and no hook into that place 1`] = `
+"✗ brain://repo=ambient not synced
+   ├─ ✋ ConstraintError: <repo>/.claude is a symlink to another place
+   ├─ path = /TMP_REPO/.claude
+   ├─ found = a symlink to other
+   ├─ wanted = a symlink to .agent/.actors/actor.via.repo=ambient/brain/.claude
+   └─ hint = remove /TMP_REPO/.claude, then rerun \`rhx init\`"
+`;
+
+exports[`invokeInit (integration) given: [case2] init against the brain dirs when: [t5] the brain-cli sits below the version floor then: the init goes on, writes no boot for it, and has the next stop told [i020] 1`] = `
+"✋ ConstraintError: brain-cli 'claude' is 2.1.276 at /TMP_REPO/.stub-bin/claude, below the floor 2.1.280
+   ├─ init went on without the boots
+   ├─ bin = claude
+   ├─ version = 2.1.276
+   ├─ floor = 2.1.280
+   ├─ resolvedPath = /TMP_REPO/.stub-bin/claude
+   ├─ shadowed = []
+   └─ hint = upgrade it: pnpm add -g @anthropic-ai/claude-code@latest (or, without pnpm: claude update)
+
+[args] 
+"
 `;

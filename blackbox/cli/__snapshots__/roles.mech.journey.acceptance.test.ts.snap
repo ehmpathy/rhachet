@@ -1,0 +1,202 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t1] its author asks what it costs then: it reads "no budget", beside what it used 1`] = `
+"⚡ roles mech cost
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since __TIMESTAMP__
+   ├─ <where the ledger starts, told where the span reaches past it>
+   ├─ skill://repo=.this/role=any/skill=wave.count · call · 1 invocation · no budget · 0 strikes
+   │  ├─ time.wall     = no budget · p95 <span> · max <span>
+   │  ├─ time.cpu      = no budget · p95 <span> · max <span>
+   │  ├─ iron.cpu.rate = no budget · p95 <quant> · max <quant>, at least
+   │  ├─ iron.ram.size = no budget · p95 <quant> · max <quant>
+   │  ├─ proc.width    = no budget · p95 <quant> · max <quant>
+   │  └─ proc.depth    = no budget · p95 <quant> · max <quant>
+   ├─ role .this/any, all of its skills at once
+   │  ├─ iron.cpu.rate  = no budget.sum · max <quant>, at least
+   │  ├─ iron.ram.size  = no budget.sum · max <quant> · never past <quant> · file cache counted in
+   │  ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ proc.width     = no budget.sum · max <quant>
+   │  └─ counted in = what its invocations called, and what its keepers keep up
+   ├─ this repo, all at once
+   │  ├─ iron.cpu.rate  = no budget.sum · max <quant>, at least
+   │  ├─ iron.ram.size  = no budget.sum · max <quant> · never past <quant> · file cache counted in
+   │  ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ proc.width     = no budget.sum · max <quant>
+   │  └─ counted in = what its invocations called, and what its keepers keep up
+   └─ no budget = no limit binds it. set one in its role's mech.yml, or in this repo's .agent/budget.mech.yml, from these figures
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t2] they write a budget, with a typo in one unit then: an init names it, and exits 0; its peer key binds 1`] = `
+"🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   └─ 1 fault
+      └─ .agent/repo=.this/role=any/mech.yml:2
+         ├─ skills.wave.count.budget.time.cpu
+         ├─ "soon" is no duration. write one as 'PT15S'
+         └─ meanwhile, the repo's own, where .agent/budget.mech.yml has one
+
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t2] they write a budget, with a typo in one unit then: an init names it, and exits 0; its peer key binds 2`] = `
+"⚡ roles mech cost
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 7d, since __TIMESTAMP__
+   ├─ <where the ledger starts, told where the span reaches past it>
+   ├─ skill://repo=.this/role=any/skill=wave.count · call · 1 invocation · 0 strikes
+   │  ├─ time.wall     = budget PT3S · p95 <span> · max <span>
+   │  ├─ time.cpu      = no budget · p95 <span> · max <span>
+   │  ├─ iron.cpu.rate = no budget · p95 <quant> · max <quant>, at least
+   │  ├─ iron.ram.size = no budget · p95 <quant> · max <quant>
+   │  ├─ proc.width    = no budget · p95 <quant> · max <quant>
+   │  └─ proc.depth    = no budget · p95 <quant> · max <quant>
+   ├─ role .this/any, all of its skills at once
+   │  ├─ iron.cpu.rate  = no budget.sum · max <quant>, at least
+   │  ├─ iron.ram.size  = no budget.sum · max <quant> · never past <quant> · file cache counted in
+   │  ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+   │  ├─ proc.width     = no budget.sum · max <quant>
+   │  └─ counted in = what its invocations called, and what its keepers keep up
+   └─ this repo, all at once
+      ├─ iron.cpu.rate  = no budget.sum · max <quant>, at least
+      ├─ iron.ram.size  = no budget.sum · max <quant> · never past <quant> · file cache counted in
+      ├─ iron.disk.size = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+      ├─ iron.disk.rate = no budget.sum · not known, since no invocation here had a disk key, so no one counted what is written
+      ├─ proc.width     = no budget.sum · max <quant>
+      └─ counted in = what its invocations called, and what its keepers keep up
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t4] a change here has it loop, and a clone calls it then: it is ended, and its message leads with what it broke 1`] = `
+"✋ ConstraintError: wave.count was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=wave.count
+   ├─ trigg = call
+   ├─ key = time.wall PT3S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ solve = have it end sooner; see rhx roles mech cost --skill wave.count
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t5] the clone calls it twice more then: the third strike quarantines it, and says what lifts it 1`] = `
+"✋ ConstraintError: wave.count was cancelled at its budget, and is now quarantined
+   ├─ skill = skill://repo=.this/role=any/skill=wave.count
+   ├─ trigg = call
+   ├─ key = time.wall PT3S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 3 of 3 in 1h → quarantined by the roles mech quarantine
+   ├─ every call of it from this worktree is now refused by rhx; a peer worktree is untouched
+   ├─ cpu share = <how it was paced>
+   ├─ solve = have it end sooner; see rhx roles mech cost --skill wave.count
+   │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ once its reason is gone, lift it with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --mode apply
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t6] it calls it again then: it is refused, before a line of it runs 1`] = `
+"✋ ConstraintError: wave.count is quarantined
+   ├─ reason = 3 strikes in 1h
+   │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
+   │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
+   │  └─ __TIMESTAMP__ · <span> of time.wall PT3S
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ skill = skill://repo=.this/role=any/skill=wave.count
+   ├─ trigg = call
+   ├─ tree = <tree>
+   ├─ refused by = rhx · this invocation never started
+   ├─ solve = have it end sooner; see rhx roles mech cost --skill wave.count
+   │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ once its reason is gone, lift it with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --mode apply
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t8] the first clone ends its turn then: it is told once in that turn, and its peer never 1`] = `
+{
+  "later": "",
+  "peer": "",
+}
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t8] the first clone ends its turn then: it is told: which skill, why, how often, and the fix 1`] = `
+"⚡ 1 mech quarantined
+   └─ skill://repo=.this/role=any/skill=wave.count
+      ├─ reason = 3 strikes in 1h
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
+      │  └─ __TIMESTAMP__ · <span> of time.wall PT3S
+      ├─ on call · in <tree>
+      ├─ refused by = rhx
+      ├─ since __TIMESTAMP__ · <age> ago
+      ├─ refused = 1 call since
+      ├─ solve = have it end sooner; see rhx roles mech cost --skill wave.count
+      │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+      ├─ once its reason is gone, lift it with
+      │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --mode apply
+      └─ someone is on it? quiet this for a while
+         └─ rhx roles mech quarantine snooze --skill skill://repo=.this/role=any/skill=wave.count --trigg call --for PT15M --reason '<who is on it>'
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t9] it lifts it, with no --mode then: that is a plan, and the skill stays refused 1`] = `
+"⚡ roles mech quarantine del --mode plan
+   ├─ would lift 1, and clear the strikes
+   │  └─ skill://repo=.this/role=any/skill=wave.count
+   │     └─ on call · in <tree>
+   └─ to lift it, use --mode apply
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t10] it cures the loop, and lifts it then: it is lifted, with who did it 1`] = `
+"⚡ roles mech quarantine del --mode apply
+   ├─ lifted by = a person
+   └─ lifted 1, and cleared the strikes
+      └─ skill://repo=.this/role=any/skill=wave.count
+         └─ on call · in <tree>
+"
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t12] it ends its turn, and looks back then: it is told naught, and none is quarantined 1`] = `
+{
+  "get": "⚡ roles mech quarantine get
+   ├─ scope = tree, <tree>
+   └─ 0 quarantined
+",
+  "stop": "",
+}
+`;
+
+exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t12] it ends its turn, and looks back then: the ledger has each step of it, in order 1`] = `
+"⚡ roles mech ledger
+   ├─ scope = tree, <tree> · --scope grove reads every one on this box
+   ├─ span = 1h, since __TIMESTAMP__
+   ├─ <where the ledger starts, told where the span reaches past it>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wave.count · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wave.count · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wave.count · call · cancelled, time.wall · struck, on time.wall · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wave.count · call · cancelled, time.wall · struck, on time.wall · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wave.count · call · cancelled, time.wall · struck, on time.wall · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wave.count · call · quarantine set, by its strikes
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wave.count · call · refused, quarantined
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wave.count · call · refused, quarantined
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wave.count · call · quarantine lifted, by a person
+   ├─ __TIMESTAMP__ · skill://repo=.this/role=any/skill=wave.count · call · cpu <span> · wall <span> · ram <quant> · depth <quant>
+   └─ 10 records
+"
+`;

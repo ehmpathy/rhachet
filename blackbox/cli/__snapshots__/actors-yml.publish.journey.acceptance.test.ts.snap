@@ -10,18 +10,21 @@ roles:
       dirs: roles/coach/briefs
     skills:
       dirs: roles/coach/skills
+    boot: roles/coach/boot.yml
   - slug: lifeguard
     readme: roles/lifeguard/readme.md
     briefs:
       dirs: roles/lifeguard/briefs
     skills:
       dirs: roles/lifeguard/skills
+    boot: roles/lifeguard/boot.yml
   - slug: scholar
     readme: roles/scholar/readme.md
     briefs:
       dirs: roles/scholar/briefs
     skills:
       dirs: roles/scholar/skills
+    boot: roles/scholar/boot.yml
 actors:
   - slug: instructor
     brain: claude
@@ -77,7 +80,7 @@ exports[`actors.yml, published by a role package and adopted by a repo (journey)
 ✋ ConstraintError: published actor @surfschool/instructor names a role this package does not declare: 'surfschool/coahc'
 
 {
-  "hint": "check the role slug for a typo, or add the role to getRoleRegistry",
+  "hint": "did you mean 'surfschool/coach'? else add the role to getRoleRegistry",
   "path": "/TMP_TEST_DIR/pkg-typo/actors.yml",
   "roles": [
     "coach",
@@ -96,7 +99,7 @@ exports[`actors.yml, published by a role package and adopted by a repo (journey)
 ✋ ConstraintError: published actors yml has invalid yaml
 
 {
-  "hint": "fix the yaml at the line the error names; quote each value that opens with \`@\`",
+  "hint": "mend the line where it breaks; quote each value that opens with \`@\`",
   "path": "/TMP_TEST_DIR/pkg-yaml/actors.yml",
   "excerpt": [
     "Nested mappings are not allowed in compact mappings at line 2, column 11:",

@@ -1,0 +1,505 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: a hook that a hash names has its command beside it 1`] = `
+"🔭 get hook://brain.onStop
+   └─ runs
+      ├─ skill://repo=surfschool/role=surfer/skill=tide.guard · none on record in the last 7 days
+      ├─ shell://repo=surfschool/role=surfer/file=inits/tide.sh · none on record in the last 7 days
+      └─ shell://repo=surfschool/role=surfer/call=0a1b2c3d · quarantined · none on record in the last 7 days
+         ├─ its call = rhx roles cost --all
+         └─ its quarantine
+            ├─ reason = it thrashes the disk
+            ├─ quarantined by = a person, by hand
+            ├─ on hook://brain.onStop · in <tree>
+            ├─ since <time> · <age> ago
+            ├─ fix in = rhachet-roles-surfschool
+            └─ once its reason is gone, lift it with
+               └─ rhx roles mech quarantine del --skill shell://repo=surfschool/role=surfer/call=0a1b2c3d --trigg hook://brain.onStop --mode apply"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: a machine reads the same by field 1`] = `
+"{
+  "tree": "<tree>",
+  "actor": null,
+  "triggs": [
+    {
+      "invoke": "rhx tide.guard",
+      "skill": "skill://repo=surfschool/role=surfer/skill=tide.guard",
+      "lack": null,
+      "trigg": "sock://github.events",
+      "kind": "sock",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": {
+        "what": "review",
+        "when": null
+      },
+      "carrier": "tree"
+    }
+  ],
+  "bans": [],
+  "socks": [
+    {
+      "trigg": "sock://github.events",
+      "socket": null,
+      "on": {
+        "tree": "on",
+        "clones": []
+      }
+    }
+  ]
+}"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: each is there by its address, with what it runs and whose it is 1`] = `
+"🔭 roles triggs get
+   ├─ hooks = as installed for this repo
+   ├─ hook://brain.onTool
+   │  ├─ skill://repo=surfschool/role=surfer/skill=tide.guard · on Write|Edit, before
+   │  └─ rhx wax.bord · declared by surfschool/surfer
+   │     └─ no role here has a skill 'wax.bord'. did you mean 'wax.board'?
+   ├─ hook://brain.onStop
+   │  ├─ skill://repo=surfschool/role=surfer/skill=tide.guard
+   │  ├─ shell://repo=surfschool/role=surfer/file=inits/tide.sh
+   │  └─ shell://repo=surfschool/role=surfer/call=0a1b2c3d
+   │     └─ its call = rhx roles cost --all
+   ├─ cron://PT1H
+   │  ├─ no timer of it is installed here · rhx init installs it
+   │  ├─ skill://repo=.this/role=any/skill=say.hello
+   │  └─ skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ sock://github.events
+   │  ├─ its socket is not bound yet · rhx init binds it
+   │  ├─ on it = the tree
+   │  └─ skill://repo=surfschool/role=surfer/skill=tide.guard · on review
+   └─ hook://brain.onTalk · forbidden in this repo, since the lifecycle events do this"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: each kind gives the same by field, with its bans: crons get --output json 1`] = `
+"{
+  "tree": "<tree>",
+  "actor": null,
+  "triggs": [
+    {
+      "invoke": "rhx say.hello",
+      "skill": "skill://repo=.this/role=any/skill=say.hello",
+      "lack": null,
+      "trigg": "cron://PT1H",
+      "kind": "cron",
+      "role": {
+        "repo": ".this",
+        "role": "any"
+      },
+      "filter": null,
+      "carrier": "tree"
+    },
+    {
+      "invoke": "rhx wax.board --all",
+      "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+      "lack": null,
+      "trigg": "cron://PT1H",
+      "kind": "cron",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": null,
+      "carrier": "tree"
+    }
+  ],
+  "bans": [],
+  "socks": []
+}"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: each kind gives the same by field, with its bans: get --output json 1`] = `
+"{
+  "tree": "<tree>",
+  "actor": null,
+  "triggs": [
+    {
+      "invoke": "rhx tide.guard",
+      "skill": "skill://repo=surfschool/role=surfer/skill=tide.guard",
+      "lack": null,
+      "trigg": "hook://brain.onTool",
+      "kind": "hook",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": {
+        "what": "Write|Edit",
+        "when": "before"
+      },
+      "carrier": "tree"
+    },
+    {
+      "invoke": "rhx tide.guard --when stop",
+      "skill": "skill://repo=surfschool/role=surfer/skill=tide.guard",
+      "lack": null,
+      "trigg": "hook://brain.onStop",
+      "kind": "hook",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": null,
+      "carrier": "tree"
+    },
+    {
+      "invoke": "rhx wax.bord",
+      "skill": null,
+      "lack": "no role here has a skill 'wax.bord'. did you mean 'wax.board'?",
+      "trigg": "hook://brain.onTool",
+      "kind": "hook",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": null,
+      "carrier": "tree"
+    },
+    {
+      "invoke": "echo tide",
+      "skill": "shell://repo=surfschool/role=surfer/file=inits/tide.sh",
+      "lack": null,
+      "trigg": "hook://brain.onStop",
+      "kind": "hook",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": null,
+      "carrier": "tree"
+    },
+    {
+      "invoke": "rhx roles cost --all",
+      "skill": "shell://repo=surfschool/role=surfer/call=0a1b2c3d",
+      "lack": null,
+      "trigg": "hook://brain.onStop",
+      "kind": "hook",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": null,
+      "carrier": "tree"
+    },
+    {
+      "invoke": "rhx say.hello",
+      "skill": "skill://repo=.this/role=any/skill=say.hello",
+      "lack": null,
+      "trigg": "cron://PT1H",
+      "kind": "cron",
+      "role": {
+        "repo": ".this",
+        "role": "any"
+      },
+      "filter": null,
+      "carrier": "tree"
+    },
+    {
+      "invoke": "rhx wax.board --all",
+      "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+      "lack": null,
+      "trigg": "cron://PT1H",
+      "kind": "cron",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": null,
+      "carrier": "tree"
+    },
+    {
+      "invoke": "rhx tide.guard",
+      "skill": "skill://repo=surfschool/role=surfer/skill=tide.guard",
+      "lack": null,
+      "trigg": "sock://github.events",
+      "kind": "sock",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": {
+        "what": "review",
+        "when": null
+      },
+      "carrier": "tree"
+    }
+  ],
+  "bans": [
+    {
+      "source": "hook://brain.onTalk",
+      "reason": "the lifecycle events do this",
+      "leftOut": []
+    }
+  ],
+  "socks": [
+    {
+      "trigg": "sock://github.events",
+      "socket": null,
+      "on": {
+        "tree": "on",
+        "clones": []
+      }
+    }
+  ]
+}"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: each kind gives the same by field, with its bans: hooks get --output json 1`] = `
+"{
+  "tree": "<tree>",
+  "actor": null,
+  "triggs": [
+    {
+      "invoke": "rhx tide.guard",
+      "skill": "skill://repo=surfschool/role=surfer/skill=tide.guard",
+      "lack": null,
+      "trigg": "hook://brain.onTool",
+      "kind": "hook",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": {
+        "what": "Write|Edit",
+        "when": "before"
+      },
+      "carrier": "tree"
+    },
+    {
+      "invoke": "rhx tide.guard --when stop",
+      "skill": "skill://repo=surfschool/role=surfer/skill=tide.guard",
+      "lack": null,
+      "trigg": "hook://brain.onStop",
+      "kind": "hook",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": null,
+      "carrier": "tree"
+    },
+    {
+      "invoke": "rhx wax.bord",
+      "skill": null,
+      "lack": "no role here has a skill 'wax.bord'. did you mean 'wax.board'?",
+      "trigg": "hook://brain.onTool",
+      "kind": "hook",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": null,
+      "carrier": "tree"
+    },
+    {
+      "invoke": "echo tide",
+      "skill": "shell://repo=surfschool/role=surfer/file=inits/tide.sh",
+      "lack": null,
+      "trigg": "hook://brain.onStop",
+      "kind": "hook",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": null,
+      "carrier": "tree"
+    },
+    {
+      "invoke": "rhx roles cost --all",
+      "skill": "shell://repo=surfschool/role=surfer/call=0a1b2c3d",
+      "lack": null,
+      "trigg": "hook://brain.onStop",
+      "kind": "hook",
+      "role": {
+        "repo": "surfschool",
+        "role": "surfer"
+      },
+      "filter": null,
+      "carrier": "tree"
+    }
+  ],
+  "bans": [
+    {
+      "source": "hook://brain.onTalk",
+      "reason": "the lifecycle events do this",
+      "leftOut": []
+    }
+  ],
+  "socks": []
+}"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: one kind, or one role, narrows it 1`] = `
+"🔭 roles triggs crons get
+   └─ cron://PT1H
+      ├─ no timer of it is installed here · rhx init installs it
+      ├─ skill://repo=.this/role=any/skill=say.hello
+      └─ skill://repo=surfschool/role=surfer/skill=wax.board"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: one kind, or one role, narrows it 2`] = `
+"🔭 roles triggs get
+   ├─ hooks = as installed for this repo
+   ├─ cron://PT1H
+   │  ├─ no timer of it is installed here · rhx init installs it
+   │  └─ skill://repo=.this/role=any/skill=say.hello
+   └─ hook://brain.onTalk · forbidden in this repo, since the lifecycle events do this"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: the hooks alone, and the socks alone, are told as they are: hooks 1`] = `
+"🔭 roles triggs hooks get
+   ├─ hooks = as installed for this repo
+   ├─ hook://brain.onTool
+   │  ├─ skill://repo=surfschool/role=surfer/skill=tide.guard · on Write|Edit, before
+   │  └─ rhx wax.bord · declared by surfschool/surfer
+   │     └─ no role here has a skill 'wax.bord'. did you mean 'wax.board'?
+   ├─ hook://brain.onStop
+   │  ├─ skill://repo=surfschool/role=surfer/skill=tide.guard
+   │  ├─ shell://repo=surfschool/role=surfer/file=inits/tide.sh
+   │  └─ shell://repo=surfschool/role=surfer/call=0a1b2c3d
+   │     └─ its call = rhx roles cost --all
+   └─ hook://brain.onTalk · forbidden in this repo, since the lifecycle events do this"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t0] its triggs are asked for then: the hooks alone, and the socks alone, are told as they are: socks 1`] = `
+"🔭 roles triggs socks get
+   └─ sock://github.events
+      ├─ its socket is not bound yet · rhx init binds it
+      ├─ on it = the tree
+      └─ skill://repo=surfschool/role=surfer/skill=tide.guard · on review"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a keeper: why it lives on 1`] = `
+"🔭 get skill://repo=surfschool/role=surfer/skill=tide.guard
+   ├─ keeper = the tide is read all day
+   └─ triggs
+      ├─ hook://brain.onTool · on Write|Edit, before · none on record in the last 7 days
+      ├─ hook://brain.onStop · none on record in the last 7 days
+      ├─ sock://github.events · on review · none on record in the last 7 days
+      └─ call · none on record in the last 7 days"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a skill by its bare name: each trigg, and by hand 1`] = `
+"🔭 get skill://repo=surfschool/role=surfer/skill=wax.board
+   └─ triggs
+      ├─ cron://PT1H · quarantined · last ended, <age> ago · wall 2s
+      │  ├─ what it wrote = rhx roles mech ledger --invocation a
+      │  └─ its quarantine
+      │     ├─ reason = it thrashes the disk
+      │     ├─ quarantined by = a person, by hand
+      │     ├─ on cron://PT1H · in <tree>
+      │     ├─ since <time> · <age> ago
+      │     ├─ fix in = rhachet-roles-surfschool
+      │     └─ once its reason is gone, lift it with
+      │        └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg cron://PT1H --mode apply
+      └─ call · last exit 2, <age> ago · wall 2s"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a skill has no event to echo, so that is refused 1`] = `
+"
+✋ ConstraintError: --output echo is for a cron:// or a sock:// address
+
+{
+  "hint": "use --output tree, or --output json",
+  "address": "skill://repo=surfschool/role=surfer/skill=wax.board"
+}
+
+[args] node,rhachet,get,skill://repo=surfschool/role=surfer/skill=wax.board,--output,echo
+"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a trigg that the repo forbids: why 1`] = `
+"🔭 get hook://brain.onTalk
+   ├─ forbidden in this repo, since the lifecycle events do this
+   └─ naught here runs on it"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a trigg: each skill on it, how it went last, and what stops it 1`] = `
+"🔭 get cron://PT1H
+   ├─ no timer of it is installed here · rhx init installs it
+   └─ runs
+      ├─ skill://repo=.this/role=any/skill=say.hello · none on record in the last 7 days
+      └─ skill://repo=surfschool/role=surfer/skill=wax.board · quarantined · last ended, <age> ago · wall 2s
+         ├─ what it wrote = rhx roles mech ledger --invocation a
+         └─ its quarantine
+            ├─ reason = it thrashes the disk
+            ├─ quarantined by = a person, by hand
+            ├─ on cron://PT1H · in <tree>
+            ├─ since <time> · <age> ago
+            ├─ fix in = rhachet-roles-surfschool
+            └─ once its reason is gone, lift it with
+               └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg cron://PT1H --mode apply"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: one that is none is refused, with the way out 1`] = `
+"
+✋ ConstraintError: 'hourly' is no duration. write one as 'PT20M', 'PT1H', or 'P1D'
+
+{
+  "hint": "see each one here with: rhx roles triggs get",
+  "address": "cron://hourly"
+}
+
+[args] node,rhachet,get,cron://hourly
+"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t2] its skills are asked for then: each is there by its role, and a keeper says so 1`] = `
+"🔭 roles skills get
+   ├─ 4 skills
+   ├─ repo=.this/role=any
+   │  ├─ say.hello
+   │  └─ use.testdb
+   └─ repo=surfschool/role=surfer
+      ├─ tide.guard · keeper = the tide is read all day
+      └─ wax.board"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case2] a repo whose own actor lacks one of its roles when: [t0] its triggs are asked for then: those of that role say that naught sets them off, and that no hook is installed 1`] = `
+"🔭 roles triggs get
+   ├─ no hook is installed here · rhx init installs each
+   ├─ cron://PT1H
+   │  ├─ no timer of it is installed here · rhx init installs it
+   │  ├─ skill://repo=.this/role=any/skill=say.hello
+   │  └─ skill://repo=surfschool/role=surfer/skill=wax.board · not run, since neither this tree nor a clone alive here has its role
+   └─ sock://github.events
+      ├─ its socket is not bound yet · rhx init binds it
+      └─ skill://repo=surfschool/role=surfer/skill=tide.guard · on review · not run, since neither this tree nor a clone alive here has its role"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case2] a repo whose own actor lacks one of its roles when: [t1] a clone that has that role is alive then: they run for as long as it is, and none says not 1`] = `
+"🔭 get cron://PT1H
+   ├─ no timer of it is installed here · rhx init installs it
+   └─ runs
+      ├─ skill://repo=.this/role=any/skill=say.hello · none on record in the last 7 days
+      └─ skill://repo=surfschool/role=surfer/skill=wax.board · runs for as long as a clone with its role is alive here · none on record in the last 7 days"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case3] a repo whose actors.yml cannot be read when: [t0] its triggs are asked for then: each is there still, and says why it does not run 1`] = `
+"🔭 roles triggs get
+   ├─ no hook is installed here · rhx init installs each
+   └─ cron://PT1H
+      ├─ no timer of it is installed here · rhx init installs it
+      └─ skill://repo=.this/role=any/skill=say.hello · not run, since .agent/actors.yml cannot be read"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case4] a repo with no trigg at all when: [t0] its triggs are asked for, all of them and by kind then: each list says that there is none 1`] = `
+"🔭 roles triggs get
+   ├─ no hook is installed here · rhx init installs each
+   └─ no hook, no cron, no sock runs a skill here
+
+🔭 roles triggs hooks get
+   ├─ no hook is installed here · rhx init installs each
+   └─ no hook runs a skill here
+
+🔭 roles triggs crons get
+   └─ no cron runs a skill here
+
+🔭 roles triggs socks get
+   └─ no sock runs a skill here"
+`;

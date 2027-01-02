@@ -30,7 +30,17 @@ childProcess.spawn = (command, args, options) => {
     depth: env[KEY_DEPTH] ?? null,
     leaf: env[KEY_LEAF] ?? null,
   });
-  return spawnReal(command, args, options);
+  const child = spawnReal(command, args, options);
+  // a key with no credit is refused on each turn, and the sdk then asks again without end: say so
+  child.stdout?.on('data', (chunk) => {
+    if (!String(chunk).includes('"error":"billing_error"')) return;
+    console.error(
+      'the api refused the turn: the key it was handed is out of credit. top it up, then run this again',
+    );
+    child.kill('SIGKILL');
+    process.exit(1);
+  });
+  return child;
 };
 // the agent-sdk is esm and imports `spawn` by name; this pushes the wrap into the esm view
 syncBuiltinESMExports();

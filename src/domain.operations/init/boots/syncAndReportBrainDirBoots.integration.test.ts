@@ -140,7 +140,7 @@ describe('syncAndReportBrainDirBoots', () => {
     () => {
       when('[t0] a brief changes and the sweep runs', () => {
         then(
-          'the other clone takes the drift, and the exit code names the fault',
+          'the other clone takes the drift, the fault is told, and the exit is clean',
           async () => {
             // render once; a clone spawns on that boot; the brief changes; a second clone spawns
             const { repoPath, context } = genRepoWithRole({
@@ -172,16 +172,29 @@ describe('syncAndReportBrainDirBoots', () => {
             // the first clone boot cannot take a write; the brief changes again
             chmodSync(spawnedFaulted.dir, 0o500);
             writeFileSync(briefPath, 'any brief body, third\n');
+            /**
+             * .mock = `console.log`, as a pass-through observer (no `mockImplementation`: the real line still
+             *         prints), and no part of the subject under test
+             * .why = the sweep tells a drift it could not write on stdout, a process global, and that word is what
+             *        this case asserts. a spy that records it is the one way to read it from in-process. it fakes
+             *        no service: the real sweep runs, over a real disk that refuses the write
+             * .real = the same word is read out of process, from a real `rhx enroll`, in `blackbox/cli/enroll.acceptance.test.ts`
+             */
+            const logs = jest.spyOn(console, 'log');
             try {
               const result = await syncAndReportBrainDirBoots(
                 { repoPath, env },
                 context,
               );
-              expect(result.exitCode).toEqual(1);
+              expect(result.exitCode).toEqual(0);
+              expect(logs.mock.calls.flat().join('\n')).toContain(
+                'drift not written',
+              );
               expect(
                 readFileSync(join(spawnedOk.dir, 'CLAUDE.md'), 'utf8'),
               ).toContain('any brief body, third');
             } finally {
+              logs.mockRestore();
               chmodSync(spawnedFaulted.dir, 0o700);
             }
           },
@@ -250,6 +263,12 @@ describe('syncAndReportBrainDirBoots', () => {
 
       when('[t0] the sweep runs', () => {
         const stderr = useBeforeAll(async () => {
+          /**
+           * .mock = `console.error`, as a recorder that says naught to the terminal, and no part of the subject
+           * .why = the sweep tells a content defect on stderr, a process global, and that receipt is what this
+           *        case asserts. it fakes no service: the real sweep runs, over the real files of two actors
+           * .real = the same receipt is read out of process, from a real `rhx init`, in `blackbox/cli/init.hooks.boot-guard.acceptance.test.ts`
+           */
           const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
           await syncAndReportBrainDirBoots(
             {

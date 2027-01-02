@@ -12,6 +12,10 @@ import { join } from 'node:path';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
+import {
+  getAllHookDispatchManifestRows,
+  HOOK_DISPATCH_AUTHOR,
+} from '@/blackbox/.test/infra/getAllHookDispatchManifestRows';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
 /**
@@ -120,7 +124,7 @@ const getRepoSettings = (input: {
   repoPath: string;
 }): {
   permissions?: { allow?: string[] };
-  hooks?: Record<string, unknown[]>;
+  hooks?: Record<string, Array<{ hooks: Array<{ author?: string }> }>>;
 } =>
   JSON.parse(
     readFileSync(
@@ -131,7 +135,7 @@ const getRepoSettings = (input: {
 
 /**
  * .what = the `🧠` layout report block from a `roles init` stdout: its header, the `replaced`
- *   label, and the rows under it — never the init output that follows
+ *   label, and the lines under it — never the init output that follows
  */
 const asLayoutReportBlock = (input: { stdout: string }): string => {
   const lines = input.stdout.split('\n');
@@ -244,7 +248,7 @@ describe('role inits meet the split brain dir layout', () => {
     });
   });
 
-  given('[case2] a migrated repo with no hooked roles and no settings.of.repo.json', () => {
+  given('[case2] a migrated repo with no settings.of.repo.json', () => {
     const scene = useBeforeAll(async () => {
       const repo = await genTestTempRepo({ fixture: 'with-roles-full' });
       const home = genHomeWithGrove({ slug: 'role-inits-nohooks-home' });
@@ -261,7 +265,7 @@ describe('role inits meet the split brain dir layout', () => {
       return { repo, home };
     });
 
-    when('[t0] rhx init --roles reviewer, with no hook sync', () => {
+    when('[t0] rhx init --roles reviewer, with no --hooks', () => {
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
           args: ['init', '--roles', 'reviewer'],
@@ -275,21 +279,37 @@ describe('role inits meet the split brain dir layout', () => {
         expect(result.status).toEqual(0);
       });
 
-      then(
-        'settings.of.repo.json is a real file, findserted with only the claudeMdExcludes (case=29)',
-        () => {
-          const path = join(scene.repo.path, REPO_ACTOR_BRAIN_DIR, 'settings.of.repo.json');
-          expect(lstatSync(path).isFile()).toBe(true);
-          expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual({
-            claudeMdExcludes: [
-              '**/.claude/AGENTS.md',
-              '**/.claude/CLAUDE.md',
-              '**/CLAUDE.local.md',
-              '**/.claude/rules/**',
-            ],
-          });
-        },
-      );
+      then("settings.of.repo.json is a real file again, with rhachet's own wires and the claudeMdExcludes (case=29)", async () => {
+        const claudeDir = join(scene.repo.path, REPO_ACTOR_BRAIN_DIR);
+        expect(
+          lstatSync(join(claudeDir, 'settings.of.repo.json')).isFile(),
+        ).toBe(true);
+
+        // every init syncs hooks: one wire of ours per event here, and the role's own rule in the manifest
+        const { hooks, ...rest } = getRepoSettings({
+          repoPath: scene.repo.path,
+        });
+        expect(rest).toEqual({
+          claudeMdExcludes: [
+            '**/.claude/AGENTS.md',
+            '**/.claude/CLAUDE.md',
+            '**/CLAUDE.local.md',
+            '**/.claude/rules/**',
+          ],
+        });
+        const wired = Object.values(hooks ?? {})
+          .flat()
+          .flatMap((wire) => wire.hooks);
+        expect(wired.length).toBeGreaterThan(0);
+        for (const hook of wired)
+          expect(hook.author).toEqual(HOOK_DISPATCH_AUTHOR);
+        const rules = await getAllHookDispatchManifestRows({ claudeDir });
+        expect(rules).toHaveLength(1);
+        expect(rules[0]).toMatchObject({
+          author: 'repo=test/role=reviewer',
+          command: 'echo reviewer-boot',
+        });
+      });
     });
   });
 

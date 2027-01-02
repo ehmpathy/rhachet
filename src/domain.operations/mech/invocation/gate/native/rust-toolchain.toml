@@ -1,0 +1,5 @@
+# one compiler for every box and for ci, so one source gives one gate
+[toolchain]
+channel = "1.100.0"
+profile = "minimal"
+components = ["rustfmt"]

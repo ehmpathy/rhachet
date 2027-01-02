@@ -4,6 +4,7 @@ import { genTempDir, given, then, when } from 'test-fns';
 import { chmodSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getAllRoleModEntries } from './getAllRoleModEntries';
+import { isRoleModDirPresent } from './isRoleModDirPresent';
 
 /**
  * .what = a temp repo whose `.agent/repo=.mods/` holds the given entries
@@ -76,7 +77,36 @@ describe('getAllRoleModEntries', () => {
     });
   });
 
-  given('[case3] a file where the mods dir belongs (C13, ENOTDIR)', () => {
+  given('[case3] mods with a mech.yml, alone and beside a brief', () => {
+    const cwd = genRepoWithModsEntries({
+      slug: 'mod-entries-mech',
+      entries: [
+        'role=alone/',
+        'role=alone/briefs/',
+        'role=alone/mech.yml',
+        'role=alone/.DS_Store',
+        'role=both/briefs/',
+        'role=both/briefs/a.md',
+        'role=both/mech.yml',
+        'role=empty/',
+      ],
+    });
+
+    when('[t0] the entries are read', () => {
+      then(
+        'the one with a mech.yml alone mods no brief, so it is no entry',
+        () => {
+          const { slugs, strays } = getAllRoleModEntries({ cwd });
+          expect(slugs).toEqual(['both', 'empty']);
+          expect(strays).toEqual([]);
+          expect(isRoleModDirPresent({ cwd, role: 'alone' })).toEqual(false);
+          expect(isRoleModDirPresent({ cwd, role: 'both' })).toEqual(true);
+        },
+      );
+    });
+  });
+
+  given('[case4] a file where the mods dir belongs (C13, ENOTDIR)', () => {
     const cwd = realpathSync(genTempDir({ slug: 'mod-entries-enotdir' }));
     mkdirSync(join(cwd, '.agent'), { recursive: true });
     writeFileSync(join(cwd, '.agent', 'repo=.mods'), 'not a dir\n');
@@ -97,7 +127,7 @@ describe('getAllRoleModEntries', () => {
     });
   });
 
-  given('[case4] a mods dir with no read access (C13, EACCES)', () => {
+  given('[case5] a mods dir with no read access (C13, EACCES)', () => {
     const cwd = realpathSync(genTempDir({ slug: 'mod-entries-eacces' }));
     const modsDir = join(cwd, '.agent', 'repo=.mods');
     mkdirSync(join(modsDir, 'role=surfer'), { recursive: true });

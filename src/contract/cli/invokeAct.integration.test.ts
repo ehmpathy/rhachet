@@ -4,18 +4,23 @@ import { genBrainRepl as genBrainReplOpenAI } from 'rhachet-brains-openai';
 import { getError, given, then, when } from 'test-fns';
 import { z } from 'zod';
 
+import { TEST_FIXTURE_DIRECTORY } from '@src/.test/directory';
+import { EXAMPLE_BRAIN } from '@src/.test/example.use.repo/example.echoBrain';
+import { EXAMPLE_REGISTRY } from '@src/.test/example.use.repo/example.echoRegistry';
 import { genMockContextConfigOfUsage } from '@src/.test/genMockContextConfigOfUsage';
 import { describeBrainLiveOnDemand } from '@src/.test/infra/describeBrainLiveOnDemand';
 import type { BrainRepl } from '@src/domain.objects/BrainRepl';
 import { Role } from '@src/domain.objects/Role';
 import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
 
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { EXAMPLE_REPO_WITH_RIGID_SKILL } from '../../../.test/assets/example.repo/directory';
 import { testerRole } from '../../../.test/assets/example.repo/repo-with-role-with-rigid-skill/role';
 import { invokeAct } from './invokeAct';
 
 describe('invokeAct (integration)', () => {
-  given('a CLI program with invokeAct registered (error handling)', () => {
+  given('[case1] a CLI program with invokeAct registered', () => {
     // create test role with rigid skill schema
     const testRole = new Role({
       slug: 'summarizer',
@@ -55,7 +60,7 @@ describe('invokeAct (integration)', () => {
     });
     invokeAct({ program }, mockContext);
 
-    when('act command is invoked with no brains available', () => {
+    when('[t0] act command is invoked with no brains available', () => {
       then('it throws error about no brains', async () => {
         const args = [
           'act',
@@ -74,7 +79,7 @@ describe('invokeAct (integration)', () => {
       });
     });
 
-    when('act command is invoked with nonexistent role', () => {
+    when('[t1] act command is invoked with nonexistent role', () => {
       // need brains for this test to reach the role validation logic
       const programWithBrain = new Command();
       programWithBrain.exitOverride();
@@ -114,7 +119,7 @@ describe('invokeAct (integration)', () => {
       });
     });
 
-    when('act command is invoked with invalid brain format', () => {
+    when('[t2] act command is invoked with invalid brain format', () => {
       // need brains for this test to reach the brain validation logic
       const programWithBrain = new Command();
       programWithBrain.exitOverride(); // prevent process.exit in tests
@@ -157,7 +162,7 @@ describe('invokeAct (integration)', () => {
       });
     });
 
-    when('act command is invoked with --attempts but no --output', () => {
+    when('[t3] act command is invoked with --attempts but no --output', () => {
       // need brains for this test
       const programWithBrain = new Command();
       programWithBrain.exitOverride(); // prevent process.exit in tests
@@ -196,6 +201,101 @@ describe('invokeAct (integration)', () => {
         );
 
         expect(error?.message).toContain('--attempts requires --output');
+      });
+    });
+  });
+
+  given('[case2] the example repo, whose brain echoes', () => {
+    const exampleRepo = path.join(TEST_FIXTURE_DIRECTORY, 'example.use.repo');
+    const outputDir = path.join(exampleRepo, '.temp', 'invokeAct');
+
+    // the skill's file is looked up from the cwd, by the parent and by each attempt
+    const originalCwd = process.cwd();
+    beforeAll(() => process.chdir(exampleRepo));
+    afterAll(() => process.chdir(originalCwd));
+
+    // the attempts set the exit code of this process; keep it jest's own
+    const exitCodeBefore = process.exitCode;
+    afterEach(() => {
+      process.exitCode = exitCodeBefore;
+    });
+
+    const genProgram = (): Command => {
+      const program = new Command().name('rhachet');
+      invokeAct(
+        { program },
+        genMockContextConfigOfUsage({
+          isExplicit: true,
+          explicitPath: path.join(exampleRepo, 'example.rhachet.use.ts'),
+          registries: [EXAMPLE_REGISTRY],
+          brains: [EXAMPLE_BRAIN],
+          hooks: null,
+        }),
+      );
+      return program;
+    };
+
+    when('[t0] a rigid skill is asked for with --attempts 3', () => {
+      then('each attempt writes an output of its own', async () => {
+        const slug = `${Date.now()}.attempts`;
+        await genProgram().parseAsync(
+          [
+            'act',
+            '--role',
+            'echoer',
+            '--skill',
+            'echo',
+            '--attempts',
+            '3',
+            '--output',
+            path.join(outputDir, `${slug}.md`),
+            '--input',
+            '{"ask":"hello"}',
+          ],
+          { from: 'user' },
+        );
+        expect(process.exitCode).toEqual(0);
+        for (const attempt of [1, 2, 3])
+          expect(
+            readFileSync(
+              path.join(outputDir, `${slug}.i${attempt}.md`),
+              'utf-8',
+            ),
+          ).toEqual('hello');
+      });
+    });
+
+    when('[t1] a skill the role does not have is asked for', () => {
+      then('it is refused, by name, before any attempt runs', async () => {
+        const error = await getError(() =>
+          genProgram().parseAsync(
+            [
+              'act',
+              '--role',
+              'echoer',
+              '--skill',
+              'notreal',
+              '--attempts',
+              '3',
+              '--output',
+              path.join(outputDir, 'never.md'),
+            ],
+            { from: 'user' },
+          ),
+        );
+        expect(error?.message).toContain('notreal');
+        expect(existsSync(path.join(outputDir, 'never.i1.md'))).toEqual(false);
+        expect(error?.message).toMatchSnapshot();
+      });
+    });
+
+    when('[t2] its help is asked', () => {
+      then('it lists what act takes', () => {
+        const help = genProgram()
+          .commands.find((command) => command.name() === 'act')!
+          .helpInformation();
+        expect(help).toContain('--attempts');
+        expect(help).toMatchSnapshot();
       });
     });
   });

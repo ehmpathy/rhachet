@@ -45,7 +45,7 @@ opposite kind of value:
 
 | surface | sense | authored by | shape |
 |---|---|---|---|
-| `omitted[].reason`, `CloneSocketOmissionReason`, `enweaveOneCycle`'s halt reason | **classification** | the system | a closed union |
+| `omitted[].reason`, `CloneSocketOmissionReason` | **classification** | the system | a closed union |
 | `rhx enroll --reason <text>`, `findsertActorOndisk({ reason })`, `setActorOndiskRolesLog` | **justification** | a human | free text |
 
 🔴 **that is `rule.forbid.domain-term-ambiguity`, and it is why this cluster is boundary-qualified
@@ -80,7 +80,6 @@ carry its boundary: `socketOmissionReason`, never `socketReason`.
 - `src/domain.operations/clone/computeCloneSocketOmissionReason.ts`   # the declared type + dop
 - `src/domain.operations/clone/asCloneSocketOmissionReasonError.ts`   # the reason → party split
 - `src/domain.operations/keyrack/session/unlockKeyrackKeys.ts`        # `omitted[].reason` — the published pair
-- `src/domain.operations/weave/enweaveOneCycle.ts`                    # `'DECIDED' | 'BREACHED'` — the same sense
 
 ## .reason
 see the ref-level cluster beside this choice:

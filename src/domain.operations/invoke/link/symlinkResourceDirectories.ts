@@ -1,155 +1,125 @@
 import type { ContextCli } from '@src/domain.objects/ContextCli';
+import { delRoleKindDir } from '@src/domain.operations/mods/delRoleKindDir';
+import { setRoleKindDirSwapped } from '@src/domain.operations/mods/setRoleKindDirSwapped';
 import { getOneFileNotLinkUnder } from '@src/infra/filesystem/getOneFileNotLinkUnder';
+import { setLinkInPlace } from '@src/infra/filesystem/setLinkInPlace';
 
-import {
-  chmodSync,
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  symlinkSync,
-  unlinkSync,
-} from 'node:fs';
-import { basename, relative, resolve } from 'node:path';
+import { existsSync, lstatSync, mkdirSync, readdirSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import type { LinkResult } from './findsertFile';
+import { getFileCountOfDir } from './getFileCountOfDir';
 import { isPathWithinGitroot } from './isPathWithinGitroot';
-
-/**
- * .what = recursively counts all leaf files in a directory
- * .why = to provide accurate file counts when linking directories
- */
-const countFilesInDirectory = (input: { dirPath: string }): number => {
-  const { dirPath } = input;
-  let count = 0;
-  const entries = readdirSync(dirPath);
-
-  for (const entry of entries) {
-    const fullPath = resolve(dirPath, entry);
-    const stats = statSync(fullPath);
-
-    if (stats.isDirectory()) {
-      count += countFilesInDirectory({ dirPath: fullPath });
-    } else if (stats.isFile()) {
-      count++;
-    }
-  }
-
-  return count;
-};
-
-/**
- * .what = recursively sets all files and directories to readonly and executable
- * .why = prevents agents from accidentally or maliciously overwriting linked resources from node_modules, while allowing skills to be executed
- */
-const setDirectoryReadonlyExecutable = (input: { dirPath: string }): void => {
-  const { dirPath } = input;
-  const entries = readdirSync(dirPath);
-
-  for (const entry of entries) {
-    const fullPath = resolve(dirPath, entry);
-    const lstats = lstatSync(fullPath);
-
-    // skip nested symlinks to avoid infinite loops
-    if (lstats.isSymbolicLink()) continue;
-
-    if (lstats.isDirectory()) {
-      // recurse first, then set directory permissions
-      setDirectoryReadonlyExecutable({ dirPath: fullPath });
-      // r-x for directories (need execute to traverse)
-      chmodSync(fullPath, 0o555);
-    } else if (lstats.isFile()) {
-      // r-x for files (readonly + executable for skills)
-      chmodSync(fullPath, 0o555);
-    }
-  }
-
-  // set the root directory itself to readonly after processing contents
-  chmodSync(dirPath, 0o555);
-};
-
-/**
- * .what = remove path if it exists (a symlink, or a dir of links), else keep it
- * .why = upsert semantics - always succeed even if target already exists, a broken symlink too
- *
- * 🔴 .note = a regular file at or under the path is content no link made, which a human placed;
- *   it is kept, never removed. the render then names it as a fault of the view, with its fix
- */
-const clearPath = (input: {
-  targetPath: string;
-}): 'updated' | 'created' | 'kept' => {
-  const { targetPath } = input;
-  const lstats = (() => {
-    try {
-      return lstatSync(targetPath);
-    } catch (error: any) {
-      if (error.code === 'ENOENT') return null;
-      throw error;
-    }
-  })();
-
-  if (!lstats) return 'created';
-  if (getOneFileNotLinkUnder({ path: targetPath })) return 'kept';
-
-  try {
-    unlinkSync(targetPath);
-  } catch {
-    rmSync(targetPath, { recursive: true, force: true });
-  }
-  return 'updated';
-};
-
-/**
- * .what = create a symlink from targetPath to sourcePath, clear existing
- * .why = shared logic for both single-dir and array-dir modes
- */
-const linkSourceToTarget = (
-  input: {
-    sourcePath: string;
-    targetPath: string;
-  },
-  context: ContextCli,
-): { fileCount: number; result: LinkResult } => {
-  const { sourcePath, targetPath } = input;
-  const relativeTargetPath = relative(process.cwd(), targetPath);
-  const action = clearPath({ targetPath });
-
-  // a kept path holds a human's file; it is left as is, and no link replaces it
-  if (action === 'kept')
-    return {
-      fileCount: 0,
-      result: { path: relativeTargetPath, status: 'unchanged' },
-    };
-
-  // create parent directory if needed
-  const targetParent = resolve(targetPath, '..');
-  mkdirSync(targetParent, { recursive: true });
-
-  // create relative symlink
-  const relativeSource = relative(targetParent, sourcePath);
-  symlinkSync(relativeSource, targetPath, 'dir');
-
-  // skip readonly for sources within gitroot (e.g., self-referenced via file:.)
-  const sourceIsWithinRepo = isPathWithinGitroot({ path: sourcePath }, context);
-  if (!sourceIsWithinRepo) {
-    setDirectoryReadonlyExecutable({ dirPath: sourcePath });
-  }
-
-  const fileCount = countFilesInDirectory({ dirPath: sourcePath });
-
-  return {
-    fileCount,
-    result: {
-      path: relativeTargetPath,
-      status: action === 'updated' ? 'updated' : 'created',
-    },
-  };
-};
+import { setDirReadonlyExecutable } from './setDirReadonlyExecutable';
 
 export type SymlinkResourceResult = {
   fileCount: number;
   results: LinkResult[];
+};
+
+/**
+ * .what = whether a path is a dir itself, and no link to one
+ */
+const isDirItself = (input: { path: string }): boolean =>
+  lstatSync(input.path, { throwIfNoEntry: false })?.isDirectory() === true;
+
+/**
+ * .what = one source dir, linked at its place
+ * .why = the two forms below, one source and many, make each link the same way
+ *
+ * 🔴 .note = a regular file at or under the place is content no link made, which a human placed;
+ *   it is kept, never removed. the render then names it as a fault of the view, with its fix
+ * .note = a link that leads there already is left as it is, its source's modes too
+ */
+const linkSourceToTarget = (
+  input: { source: string; path: string },
+  context: ContextCli,
+): { fileCount: number; result: LinkResult } => {
+  const { source, path } = input;
+  const pathRel = relative(context.cwd, path);
+  if (getOneFileNotLinkUnder({ path }))
+    return { fileCount: 0, result: { path: pathRel, status: 'unchanged' } };
+
+  // a dir of links gives way by a swap; aught else by a rename
+  mkdirSync(dirname(path), { recursive: true });
+  const target = relative(dirname(path), source);
+  const status = ((): LinkResult['status'] => {
+    if (!isDirItself({ path })) return setLinkInPlace({ path, target }).status;
+    setRoleKindDirSwapped({
+      kindDir: path,
+      build: ({ dir }) => {
+        setLinkInPlace({ path: dir, target });
+      },
+    });
+    return 'updated';
+  })();
+
+  // a source within the git root stays writable, such as one of a repo that links itself
+  if (status !== 'unchanged' && !isPathWithinGitroot({ path: source }, context))
+    setDirReadonlyExecutable({ dir: source });
+
+  return {
+    fileCount: getFileCountOfDir({ dir: source }),
+    result: { path: pathRel, status },
+  };
+};
+
+/**
+ * .what = many source dirs, each linked by its name within one dir
+ */
+const linkSourcesWithinTarget = (
+  input: { sources: string[]; names: string[]; targetDir: string },
+  context: ContextCli,
+): SymlinkResourceResult => {
+  const { sources, names, targetDir } = input;
+
+  // the place is one link so far, to the lone dir a role had: a dir of links takes it whole.
+  //   to link within it would write into the package that it leads to
+  const isLinkSoFar = lstatSync(targetDir, {
+    throwIfNoEntry: false,
+  })?.isSymbolicLink();
+  if (isLinkSoFar && sources.length > 0)
+    setRoleKindDirSwapped({
+      kindDir: targetDir,
+      build: ({ dir }) => {
+        mkdirSync(dir, { recursive: true });
+        for (const source of sources)
+          setLinkInPlace({
+            path: join(dir, basename(source)),
+            target: relative(targetDir, source),
+          });
+      },
+    });
+
+  // a link the role names no more leaves; a file a human placed stays
+  const removed = isDirItself({ path: targetDir })
+    ? readdirSync(targetDir).flatMap((entry): LinkResult[] => {
+        const path = join(targetDir, entry);
+        if (names.includes(entry) || getOneFileNotLinkUnder({ path }))
+          return [];
+        delRoleKindDir({ kindDir: path });
+        return [{ path: relative(context.cwd, path), status: 'removed' }];
+      })
+    : [];
+
+  // each source, by its name; those the swap just made are new, though they lead there already
+  const linked = sources.flatMap((source) => {
+    const { fileCount, result } = linkSourceToTarget(
+      { source, path: join(targetDir, basename(source)) },
+      context,
+    );
+    return [
+      {
+        fileCount,
+        result: isLinkSoFar
+          ? { path: result.path, status: 'created' as const }
+          : result,
+      },
+    ];
+  });
+  return {
+    fileCount: linked.reduce((sum, one) => sum + one.fileCount, 0),
+    results: [...removed, ...linked.flatMap((one) => [one.result])],
+  };
 };
 
 /**
@@ -159,62 +129,35 @@ export type SymlinkResourceResult = {
  *   - single { uri: string }: symlinks the source dir directly as the target dir
  *   - array { uri: string }[]: removes deprecated symlinks, then symlinks each dir within target
  *   - returns count of leaf files and link results
+ *
+ * .note = never called on a modded role's kind dir, which is no place of a link (`execRoleLink`)
  */
 export const symlinkResourceDirectories = (
-  options: {
+  input: {
     sourceDirs: { uri: string } | Array<{ uri: string }>;
     targetDir: string;
-    resourceName: string; // e.g., 'briefs', 'skills'
   },
   context: ContextCli,
 ): SymlinkResourceResult => {
-  const { sourceDirs, targetDir } = options;
-  const results: LinkResult[] = [];
+  const { sourceDirs, targetDir } = input;
 
-  // single-dir mode: symlink source dir directly as target dir
+  // one source: the link is the target dir itself
   if (!Array.isArray(sourceDirs)) {
-    const sourcePath = resolve(process.cwd(), sourceDirs.uri);
-    if (!existsSync(sourcePath)) return { fileCount: 0, results: [] };
-    const { fileCount, result } = linkSourceToTarget(
-      {
-        sourcePath,
-        targetPath: targetDir,
-      },
-      context,
-    );
-    return { fileCount, results: [result] };
+    const source = resolve(context.cwd, sourceDirs.uri);
+    if (!existsSync(source)) return { fileCount: 0, results: [] };
+    const linked = linkSourceToTarget({ source, path: targetDir }, context);
+    return { fileCount: linked.fileCount, results: [linked.result] };
   }
 
-  // array-dir mode: symlink each source dir within target dir
-  // remove deprecated symlinks (ones that exist but are no longer in the config)
-  const expectedNames = new Set(sourceDirs.map((dir) => basename(dir.uri)));
-  if (existsSync(targetDir)) {
-    for (const entry of readdirSync(targetDir)) {
-      if (expectedNames.has(entry)) continue;
-      const entryPath = resolve(targetDir, entry);
-      if (clearPath({ targetPath: entryPath }) === 'kept') continue;
-      results.push({
-        path: relative(process.cwd(), entryPath),
-        status: 'removed',
-      });
-    }
-  }
-
-  // create symlinks for each source dir
-  let totalFileCount = 0;
-  for (const sourceDir of sourceDirs) {
-    const sourcePath = resolve(process.cwd(), sourceDir.uri);
-    if (!existsSync(sourcePath)) continue;
-    const targetPath = resolve(targetDir, basename(sourcePath));
-    const { fileCount, result } = linkSourceToTarget(
-      {
-        sourcePath,
-        targetPath,
-      },
-      context,
-    );
-    totalFileCount += fileCount;
-    results.push(result);
-  }
-  return { fileCount: totalFileCount, results };
+  // many: each is an entry of it
+  return linkSourcesWithinTarget(
+    {
+      sources: sourceDirs
+        .flatMap(({ uri }) => [resolve(context.cwd, uri)])
+        .filter((source) => existsSync(source)),
+      names: sourceDirs.flatMap(({ uri }) => [basename(uri)]),
+      targetDir,
+    },
+    context,
+  );
 };

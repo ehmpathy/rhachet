@@ -1,4 +1,5 @@
-import { asErrorHeadline } from './asErrorHeadline';
+import { asErrorHeadline } from '@src/infra/errors/asErrorHeadline';
+
 import { asRoleModFaultFix } from './asRoleModFaultFix';
 
 /**
@@ -22,7 +23,7 @@ export const asRoleModSkippedNoticeLines = (input: {
     `role ${input.role} boots as published in this repo — its mod is skipped until it is cured`,
     `mod = .agent/repo=.mods/role=${input.role}/`,
     asErrorHeadline({ error: input.error }),
-    ...(fix ? [`fix = ${fix}`] : []),
+    ...(fix ? [`solve = ${fix}`] : []),
     '</mod.skipped>',
     '',
   ];

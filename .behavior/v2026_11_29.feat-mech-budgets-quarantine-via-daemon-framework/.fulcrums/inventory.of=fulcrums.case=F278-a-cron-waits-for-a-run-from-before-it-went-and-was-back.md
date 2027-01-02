@@ -1,0 +1,21 @@
+# F278 — a cron waits for a run from before it went and was back
+
+- **amended by F301**: an event behind an older run leaves its entry's name at the width that run counts in, so that run's end wakes the sock; no extra line is sent to each sock
+- **amended by F282**: the address is no part of what is asked
+- **fork**: F177 leaves "one run at a time" to systemd, which knows a unit by its name. F276 gives an entry that went and is back a new id, so a new name. the run of the old one goes on, and the next tick starts a second beside it, against `[g006]`
+  - (a) the sync gives a declared entry the id of a run still alive with the same call: it misses one whose call was edited
+  - (b) the sync ends that run: it may be the very one that called `rhx init`
+  - (c) a cron's wake looks for a run alive of its skill on its address, whose entry no unit names, and skips
+- **taken**: (c). recorded `last-run-alive`, as any other
+  - a sock's entry the same, per recipient (`[i005]`): the event stays `kept`, and the older run's wake sends the sock an empty line as it ends
+- **the rung**: reuse, of `getAllMechRunsAlive`, which the notices and `rhx get` read already
+- **what it costs**
+  - a few file reads per tick
+  - a run has no role on it. so where two roles have one skill on one period, and one of them went and was back mid-run, both skip till that run ends. to know whose it was would need one more field, for a case that no one is in
+  - such a run with no wall that hangs blocks the new one. it is told of, and ended by a wall and an init, as any that hangs
+- **no lock**: an install writes the latest tick as met, so the new unit's first run is a tick later at the soonest, and the old run's file is there by then
+- **amends**: F177, F218, F258, F276
+- **rework**: clean · **revoke**: two-way
+- **confidence**: 94%
+- **where**: blueprint, contracts 13, 16 and 19, codepath d; usecase 9; matrix 8; `[g006]`
+- **verdict**: best-guessed 2026-12-30, from a peer review

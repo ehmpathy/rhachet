@@ -1,0 +1,565 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`rhx roles mech quarantine given: [case1] a skill that strikes quarantined on call when: [t0] it is asked which there are then: a machine reads the same by field 1`] = `
+"{
+  "scope": {
+    "kind": "tree",
+    "tree": "<tree>",
+    "tree8": "<tree8>"
+  },
+  "quarantined": [
+    {
+      "kind": "named",
+      "reach": {
+        "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+        "trigg": "call",
+        "tree": "<tree>",
+        "clone": null
+      },
+      "call": null,
+      "place": "tree",
+      "marker": "<tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine/repo=surfschool/role=surfer/skill=wax.board/trigg=call/clone=all.json",
+      "order": {
+        "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+        "trigg": "call",
+        "tree": "<tree>",
+        "clone": null,
+        "set": {
+          "occurredAt": "<time>",
+          "by": {
+            "actor": null,
+            "clone": "0c1d2e3f-0000-4000-8000-000000000001"
+          }
+        },
+        "grounds": {
+          "strikes": [
+            {
+              "occurredAt": "<time>",
+              "by": {
+                "actor": null,
+                "clone": null
+              },
+              "record": "0a1b2c3d-1400-1",
+              "kind": "invocation",
+              "key": "time.cpu",
+              "used": "PT1.18S",
+              "limit": {
+                "value": "PT1S",
+                "from": "skill"
+              },
+              "also": [],
+              "slowed": {
+                "byBudget": {},
+                "byBox": "PT0S"
+              }
+            },
+            {
+              "occurredAt": "<time>",
+              "by": {
+                "actor": null,
+                "clone": null
+              },
+              "record": "0a1b2c3d-1401-1",
+              "kind": "invocation",
+              "key": "time.cpu",
+              "used": "PT1.18S",
+              "limit": {
+                "value": "PT1S",
+                "from": "skill"
+              },
+              "also": [],
+              "slowed": {
+                "byBudget": {},
+                "byBox": "PT0S"
+              }
+            },
+            {
+              "occurredAt": "<time>",
+              "by": {
+                "actor": null,
+                "clone": null
+              },
+              "record": "0a1b2c3d-1402-1",
+              "kind": "invocation",
+              "key": "time.cpu",
+              "used": "PT3S",
+              "limit": {
+                "value": "PT1S",
+                "from": "skill"
+              },
+              "also": [],
+              "slowed": {
+                "byBudget": {},
+                "byBox": "PT0S"
+              }
+            }
+          ]
+        },
+        "liftedBefore": null
+      },
+      "refused": {
+        "count": 2,
+        "past": null
+      },
+      "liftedBefore": null,
+      "snooze": null,
+      "home": {
+        "kind": "package",
+        "from": "rhachet-roles-surfschool"
+      }
+    }
+  ]
+}"
+`;
+
+exports[`rhx roles mech quarantine given: [case1] a skill that strikes quarantined on call when: [t0] it is asked which there are then: it says why, since when, and how to lift it 1`] = `
+"⚡ roles mech quarantine get
+   ├─ scope = tree, <tree>
+   ├─ 1 quarantined
+   └─ skill://repo=surfschool/role=surfer/skill=wax.board
+      ├─ reason = 3 strikes in 1h
+      │  ├─ <time> · 1.18s of time.cpu PT1S
+      │  ├─ <time> · 1.18s of time.cpu PT1S
+      │  └─ <time> · 3s of time.cpu PT1S
+      ├─ on call · in <tree>
+      ├─ since <time> · <age> ago
+      ├─ refused = 2 calls since
+      ├─ fix in = rhachet-roles-surfschool
+      └─ once its reason is gone, lift it with
+         └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg call --mode apply"
+`;
+
+exports[`rhx roles mech quarantine given: [case1] a skill that strikes quarantined on call when: [t1] a clone snoozes it then: a machine reads the snooze by field 1`] = `
+"{
+  "snooze": {
+    "range": {
+      "since": "<time>",
+      "until": "<time>"
+    },
+    "by": {
+      "actor": null,
+      "clone": "0c1d2e3f-0000-4000-8000-000000000001"
+    },
+    "reason": "a cache is due"
+  },
+  "snoozed": [
+    {
+      "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+      "trigg": "call",
+      "tree": "<tree>",
+      "clone": null
+    }
+  ]
+}"
+`;
+
+exports[`rhx roles mech quarantine given: [case1] a skill that strikes quarantined on call when: [t1] a clone snoozes it then: it stays quarantined, and get says who is on it 1`] = `
+"⚡ roles mech quarantine snooze
+   ├─ snoozed till <time>, by @:0c1d2e3f
+   │  └─ reason = a cache is due
+   └─ quiet at each stop in this worktree, and still refused
+      └─ skill://repo=surfschool/role=surfer/skill=wax.board
+         └─ on call · in <tree>"
+`;
+
+exports[`rhx roles mech quarantine given: [case1] a skill that strikes quarantined on call when: [t1] a clone snoozes it then: one that is too long, or with no reason, is refused 1`] = `
+"
+✋ ConstraintError: a snooze has a span, of 30m at the most
+
+{
+  "hint": "--for PT30M, and snooze it again later",
+  "for": "PT2H"
+}
+
+[args] node,rhachet,mech,quarantine,snooze,--for,PT2H,--reason,x
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case1] a skill that strikes quarantined on call when: [t1] a clone snoozes it then: one that is too long, or with no reason, is refused 2`] = `
+"
+✋ ConstraintError: a snooze needs a reason
+
+{
+  "hint": "say who is on it: --reason '<who is on it>'"
+}
+
+[args] node,rhachet,mech,quarantine,snooze
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case1] a skill that strikes quarantined on call when: [t1] a clone snoozes it then: one that is too long, or with no reason, is refused 3`] = `
+"
+✋ ConstraintError: --for takes a span, and "an hour" is none
+
+{
+  "hint": "write it as --for PT15M",
+  "flag": "--for",
+  "value": "an hour"
+}
+
+[args] node,rhachet,mech,quarantine,snooze,--for,an hour
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case1] a skill that strikes quarantined on call when: [t2] a clone plans its lift, then does it then: a machine reads the plan by field 1`] = `
+"{
+  "mode": "plan",
+  "lifted": [
+    {
+      "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+      "trigg": "call",
+      "tree": "<tree>",
+      "clone": null
+    }
+  ],
+  "wider": []
+}"
+`;
+
+exports[`rhx roles mech quarantine given: [case1] a skill that strikes quarantined on call when: [t2] a clone plans its lift, then does it then: a second lift says there is none 1`] = `
+"
+✋ ConstraintError: no such quarantine is here to lift
+
+{
+  "hint": "see which there are: rhx roles mech quarantine get",
+  "asked": {
+    "skill": "skill://repo=surfschool/role=surfer/skill=wax.board",
+    "trigg": null,
+    "clone": null
+  },
+  "scope": "tree"
+}
+
+[args] node,rhachet,mech,quarantine,del,--skill,wax.board,--mode,apply
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case1] a skill that strikes quarantined on call when: [t2] a clone plans its lift, then does it then: the act lifts it, and says who did 1`] = `
+"⚡ roles mech quarantine del --mode apply
+   ├─ lifted by = @:0c1d2e3f
+   └─ lifted 1, and cleared the strikes
+      └─ skill://repo=surfschool/role=surfer/skill=wax.board
+         └─ on call · in <tree>"
+`;
+
+exports[`rhx roles mech quarantine given: [case1] a skill that strikes quarantined on call when: [t2] a clone plans its lift, then does it then: the act lifts it, and says who did 2`] = `
+"⚡ roles mech quarantine get
+   ├─ scope = tree, <tree>
+   └─ 0 quarantined"
+`;
+
+exports[`rhx roles mech quarantine given: [case1] a skill that strikes quarantined on call when: [t2] a clone plans its lift, then does it then: the plan changes naught 1`] = `
+"⚡ roles mech quarantine del --mode plan
+   ├─ would lift 1, and clear the strikes
+   │  └─ skill://repo=surfschool/role=surfer/skill=wax.board
+   │     └─ on call · in <tree>
+   └─ to lift it, use --mode apply"
+`;
+
+exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thrash when: [t0] they set one by hand then: a machine reads the plan and the act by field too 1`] = `
+"{
+  "mode": "plan",
+  "reach": {
+    "skill": "skill://repo=.this/role=any/skill=say.hello",
+    "trigg": "cron://PT1H",
+    "clone": null,
+    "tree": "<tree>"
+  },
+  "reason": "it thrashes the disk",
+  "order": null,
+  "keepersEnded": []
+}"
+`;
+
+exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thrash when: [t0] they set one by hand then: a machine reads the plan and the act by field too 2`] = `
+"{
+  "mode": "apply",
+  "reach": {
+    "skill": "skill://repo=.this/role=any/skill=say.hello",
+    "trigg": "cron://PT1H",
+    "clone": null,
+    "tree": "<tree>"
+  },
+  "reason": "it thrashes the disk",
+  "order": {
+    "skill": "skill://repo=.this/role=any/skill=say.hello",
+    "trigg": "cron://PT1H",
+    "clone": null,
+    "tree": "<tree>",
+    "set": {
+      "occurredAt": "<time>",
+      "by": {
+        "actor": null,
+        "clone": null
+      }
+    },
+    "grounds": {
+      "reason": "it thrashes the disk"
+    },
+    "liftedBefore": null
+  },
+  "keepersEnded": []
+}"
+`;
+
+exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thrash when: [t0] they set one by hand then: the plan changes naught, and the act does it 1`] = `
+"⚡ roles mech quarantine set --mode plan
+   ├─ would quarantine skill://repo=.this/role=any/skill=say.hello
+   │  ├─ on cron://PT1H · in <tree>
+   │  └─ reason = it thrashes the disk
+   └─ to set it, use --mode apply"
+`;
+
+exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thrash when: [t0] they set one by hand then: the plan changes naught, and the act does it 2`] = `
+"⚡ roles mech quarantine set --mode apply
+   └─ skill://repo=.this/role=any/skill=say.hello
+      ├─ reason = it thrashes the disk
+      ├─ quarantined by = a person, by hand
+      ├─ on cron://PT1H · in <tree>
+      ├─ since <time> · <age> ago
+      └─ once its reason is gone, lift it with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg cron://PT1H --mode apply"
+`;
+
+exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thrash when: [t1] what they ask makes no sense then: exit 2 for a clone that is not here, with the way out 1`] = `
+"
+✋ ConstraintError: no clone here is '@:nobody'. \`rhx clone list\` shows each one
+
+{
+  "hint": "mend --clone, or leave it out",
+  "flag": "--clone",
+  "value": "@:nobody"
+}
+
+[args] node,rhachet,mech,quarantine,get,--clone,@:nobody
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thrash when: [t1] what they ask makes no sense then: exit 2 for a cron for one clone, with the way out 1`] = `
+"
+✋ ConstraintError: a cron serves no one clone
+
+{
+  "hint": "leave --clone out: that quarantine would refuse naught",
+  "trigg": "cron://PT1H",
+  "clone": "0c1d2e3f-0000-4000-8000-000000000001"
+}
+
+[args] node,rhachet,mech,quarantine,set,--skill,say.hello,--trigg,cron://PT1H,--reason,it thrashes the disk,--clone,@:0c1d2e3f-0000-4000-8000-000000000001
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thrash when: [t1] what they ask makes no sense then: exit 2 for a mode there is none of, with the way out 1`] = `
+"
+✋ ConstraintError: unknown --mode "go"
+
+{
+  "hint": "use --mode plan, the default, which changes naught, or --mode apply",
+  "mode": "go"
+}
+
+[args] node,rhachet,mech,quarantine,set,--skill,say.hello,--trigg,cron://PT1H,--reason,it thrashes the disk,--mode,go
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thrash when: [t1] what they ask makes no sense then: exit 2 for a scope there is none of, with the way out 1`] = `
+"
+✋ ConstraintError: unknown --scope "global"
+
+{
+  "hint": "use --scope tree, this worktree and the default, or --scope grove, every one on this box",
+  "scope": "global"
+}
+
+[args] node,rhachet,mech,quarantine,get,--scope,global
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thrash when: [t1] what they ask makes no sense then: exit 2 for a skill by a name with a typo, with the way out 1`] = `
+"
+✋ ConstraintError: no role here has a skill 'say.helo'. did you mean say.hello?
+
+{
+  "hint": "mend --skill, or leave it out for each",
+  "flag": "--skill",
+  "value": "say.helo"
+}
+
+[args] node,rhachet,mech,quarantine,set,--skill,say.helo,--reason,x
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thrash when: [t1] what they ask makes no sense then: exit 2 for a whole address with a typo, with the way out 1`] = `
+"
+✋ ConstraintError: no role here has that skill
+
+{
+  "hint": "\`rhx list\` shows each one, and --scope grove takes one of another worktree",
+  "skill": "skill://repo=.this/role=any/skill=say.helloo",
+  "near": [
+    "skill://repo=.this/role=any/skill=say.hello",
+    "skill://repo=.this/role=any/skill=use.testdb"
+  ]
+}
+
+[args] node,rhachet,mech,quarantine,set,--skill,skill://repo=.this/role=any/skill=say.helloo,--reason,x
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thrash when: [t1] what they ask makes no sense then: exit 2 for no reason, in a plan too, with the way out 1`] = `
+"
+✋ ConstraintError: a quarantine by hand needs a reason
+
+{
+  "hint": "whoever it stops will read it: --reason '<why>'"
+}
+
+[args] node,rhachet,mech,quarantine,set,--skill,say.hello
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thrash when: [t1] what they ask makes no sense then: exit 2 for no skill and no trigg, with the way out 1`] = `
+"
+✋ ConstraintError: a quarantine is of a skill, a trigg, or both
+
+{
+  "hint": "name one: --skill <skill>, --trigg <trigg>"
+}
+
+[args] node,rhachet,mech,quarantine,set,--reason,x
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case3] a hook that its address names by a hash alone when: [t0] it is asked which there are then: the command is beside the hash 1`] = `
+"⚡ roles mech quarantine get
+   ├─ scope = tree, <tree>
+   ├─ 1 quarantined
+   └─ shell://repo=.this/role=any/call=0a1b2c3d
+      ├─ reason = it thrashes the disk
+      ├─ quarantined by = a person, by hand
+      ├─ on hook://brain.onStop · in <tree>
+      ├─ its call = rhx roles cost --all
+      ├─ since <time> · <age> ago
+      └─ once its reason is gone, lift it with
+         └─ rhx roles mech quarantine del --skill shell://repo=.this/role=any/call=0a1b2c3d --trigg hook://brain.onStop --mode apply"
+`;
+
+exports[`rhx roles mech quarantine given: [case4] a skill quarantined across the grove when: [t0] one worktree lifts its own part then: exit 2, and the wider one is named with its command 1`] = `
+"
+✋ ConstraintError: naught lifted here, since a wider quarantine refuses it
+
+{
+  "hint": "lift the wider one with: rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply",
+  "asked": {
+    "skill": "skill://repo=.this/role=any/skill=say.hello",
+    "trigg": "call",
+    "clone": null
+  },
+  "wider": [
+    {
+      "skill": "skill://repo=.this/role=any/skill=say.hello",
+      "trigg": null,
+      "tree": null,
+      "clone": null
+    }
+  ]
+}
+
+[args] node,rhachet,mech,quarantine,del,--skill,say.hello,--trigg,call,--mode,apply
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case4] a skill quarantined across the grove when: [t1] both are there, and its own is lifted then: exit 0, and it says that the wider one still refuses 1`] = `
+"⚡ roles mech quarantine del --mode apply
+   ├─ lifted by = a person
+   ├─ lifted 1, and cleared the strikes
+   │  └─ skill://repo=.this/role=any/skill=say.hello
+   │     └─ on call · in <tree>
+   └─ still refused, by a wider one
+      └─ skill://repo=.this/role=any/skill=say.hello
+         ├─ on every trigg · across the grove
+         ├─ reason = it fills the disk
+         └─ once its reason is gone, lift it with
+            └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply"
+`;
+
+exports[`rhx roles mech quarantine given: [case4] a skill quarantined across the grove when: [t2] it is asked outside every repo then: with no scope: exit 2, and the flag is named 1`] = `
+"
+✋ ConstraintError: there is no repo here, so no worktree to read
+
+{
+  "hint": "run it in one. where a verb takes --scope, --scope grove reads every worktree on this box",
+  "cwd": "<tree>"
+}
+
+[args] node,rhachet,mech,quarantine,get
+"
+`;
+
+exports[`rhx roles mech quarantine given: [case4] a skill quarantined across the grove when: [t2] it is asked outside every repo then: with the grove asked for, it lists the same one 1`] = `
+"⚡ roles mech quarantine get
+   ├─ scope = grove, every worktree on this box
+   ├─ 2 quarantined
+   ├─ skill://repo=.this/role=any/skill=say.hello
+   │  ├─ reason = it fills the disk
+   │  ├─ quarantined by = a person, by hand
+   │  ├─ on every trigg · across the grove
+   │  ├─ since <time> · <age> ago
+   │  └─ once its reason is gone, lift it with
+   │     └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply
+   └─ skill://repo=.this/role=any/skill=say.hello
+      ├─ reason = it thrashes the disk
+      ├─ quarantined by = a person, by hand
+      ├─ on cron://PT1H · in <peer>
+      ├─ since <time> · <age> ago
+      └─ in that worktree, once its reason is gone, lift it with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg cron://PT1H --mode apply"
+`;
+
+exports[`rhx roles mech quarantine given: [case4] a skill quarantined across the grove when: [t3] one worktree sees what binds a peer alone then: its lift says where to run it, and works there 1`] = `
+"
+      ├─ since <time> · <age> ago
+      └─ in that worktree, once its reason is gone, lift it with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg cron://PT1H --mode apply"
+`;
+
+exports[`rhx roles mech quarantine given: [case5] a shell with no runtime dir, where a marker refuses when: [t0] one is set there by hand then: it is set on disk, and a shell with one sees it too 1`] = `
+"⚡ roles mech quarantine set --mode apply
+   └─ skill://repo=.this/role=any/skill=say.hello
+      ├─ reason = it thrashes the disk
+      ├─ quarantined by = @:0c1d2e3f, by hand
+      ├─ on call · in <tree>
+      ├─ since <time> · <age> ago
+      └─ once its reason is gone, lift it with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply"
+`;
+
+exports[`rhx roles mech quarantine given: [case5] a shell with no runtime dir, where a marker refuses when: [t1] it is asked for there then: get says why, and the command that lifts it 1`] = `
+"⚡ roles mech quarantine get
+   ├─ scope = tree, <tree>
+   ├─ 1 quarantined
+   └─ skill://repo=.this/role=any/skill=say.hello
+      ├─ reason = it thrashes the disk
+      ├─ quarantined by = @:0c1d2e3f, by hand
+      ├─ on call · in <tree>
+      ├─ since <time> · <age> ago
+      └─ once its reason is gone, lift it with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply"
+`;
+
+exports[`rhx roles mech quarantine given: [case5] a shell with no runtime dir, where a marker refuses when: [t2] someone there is on it then: snooze quiets it 1`] = `
+"⚡ roles mech quarantine snooze
+   ├─ snoozed till <time>, by @:0c1d2e3f
+   │  └─ reason = me
+   └─ quiet at each stop in this worktree, and still refused
+      └─ skill://repo=.this/role=any/skill=say.hello
+         └─ on call · in <tree>"
+`;
+
+exports[`rhx roles mech quarantine given: [case5] a shell with no runtime dir, where a marker refuses when: [t3] it is lifted there then: del lifts it, with no human and no login 1`] = `
+"⚡ roles mech quarantine del --mode apply
+   ├─ lifted by = @:0c1d2e3f
+   └─ lifted 1, and cleared the strikes
+      └─ skill://repo=.this/role=any/skill=say.hello
+         └─ on call · in <tree>"
+`;

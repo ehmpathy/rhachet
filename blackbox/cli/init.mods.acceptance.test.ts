@@ -202,7 +202,7 @@ describe('rhx init — a repo with .agent/repo=.mods', () => {
         expect(result.stdout).toContain('skipped, booted as published until cured');
         expect(result.stdout).toContain('the mod of role=surfer is refused');
         expect(result.stdout).toContain('briefs/rule.forbid.wipeoutz.md');
-        expect(result.stdout).toContain('fix = point the not at a held path, or delete the line');
+        expect(result.stdout).toContain('solve = point the not at a held path, or delete the line');
       });
 
       const actor = useThen('the repo actor boot is read', async () => ({
@@ -235,7 +235,7 @@ describe('rhx init — a repo with .agent/repo=.mods', () => {
       then('the stop sweep holds, exit 2, and names the skipped mod with its fix (F02)', () => {
         expect(sweep.status).toEqual(2);
         expect(sweep.stderr).toContain('held at the first stop of each turn until cured');
-        expect(sweep.stderr).toContain('fix = point the not at a held path, or delete the line');
+        expect(sweep.stderr).toContain('solve = point the not at a held path, or delete the line');
       });
 
       then('the role no mod names is still linked', async () => {

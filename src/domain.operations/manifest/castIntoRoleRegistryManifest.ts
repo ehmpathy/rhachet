@@ -2,6 +2,7 @@ import { stringify } from 'yaml';
 
 import type { Role, RoleRegistry } from '@src/domain.objects';
 import type { ActorDeclared } from '@src/domain.objects/ActorDeclared';
+import { asMechFilePathOfRole } from '@src/domain.operations/mech/manifest/asMechFilePathOfRole';
 
 import { relative } from 'node:path';
 
@@ -20,6 +21,7 @@ interface RoleManifestSerializable {
   };
   boot?: string;
   keyrack?: string;
+  mech?: string;
 }
 
 /**
@@ -128,6 +130,11 @@ const castIntoRoleManifestSerializable = (input: {
       packageRoot,
     });
   }
+
+  // add mech if present
+  const mechFilePath = asMechFilePathOfRole({ role });
+  if (mechFilePath)
+    manifest.mech = makeRelative({ absolutePath: mechFilePath, packageRoot });
 
   return manifest;
 };

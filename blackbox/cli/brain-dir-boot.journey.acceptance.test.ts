@@ -308,8 +308,15 @@ describeBrainLiveOnDemand('brain dir boot journey (acceptance, real haiku)', () 
           'utf-8',
         );
         expect(settings).not.toContain(ROLES_BOOT_COMMAND_WAXER);
-        expect(settings).toContain('echo adhoc-waxer');
         expect(settings).toContain('echo human-hook');
+
+        // a role's own hook runs by the dispatcher, so it is read from the manifest
+        const manifest = readFileSync(
+          join(scene.dir, '.claude', 'hooks.dispatch.manifest'),
+          'utf-8',
+        );
+        expect(manifest).toContain('echo adhoc-waxer');
+        expect(manifest).not.toContain(ROLES_BOOT_COMMAND_WAXER);
       });
 
       then('init stdout is locked', () => {
@@ -1401,9 +1408,10 @@ describeBrainLiveOnDemand('brain dir boot journey (acceptance, real haiku)', () 
         return { init, actorName };
       });
 
-      then('exits 2 — a constraint', () => {
+      then('exits 0 — [i020] no fault of a role blocks an init; stderr names it', () => {
         expect({ status: run.init.status, stderr: run.init.stderr }).toMatchObject({
-          status: 2,
+          status: 0,
+          stderr: expect.stringMatching(/ConstraintError/),
         });
       });
 
@@ -1467,10 +1475,12 @@ describeBrainLiveOnDemand('brain dir boot journey (acceptance, real haiku)', () 
         expect(run.link.status).toEqual(0);
       });
 
-      then('exits 1 — a malfunction, not a constraint', () => {
+      then('exits 0 — [i020]; stderr names it as a malfunction, not a constraint', () => {
         expect({ status: run.init.status, stderr: run.init.stderr }).toMatchObject({
-          status: 1,
+          status: 0,
+          stderr: expect.stringContaining('MalfunctionError'),
         });
+        expect(run.init.stderr).not.toContain('ConstraintError');
       });
 
       then('the lifeguard actor re-renders', () => {

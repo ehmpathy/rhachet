@@ -1,18 +1,20 @@
-# requirement: a refused mod fails only the actors that carry its role
+# requirement: a refused mod is skipped, and fails no actor
 
 part of the [requirements inventory](./inventory.of=requirements._.md).
 
 ## .the requirement
 
-- `rhx init` renders every actor, then exits 2 and names each refused mod; a role no mod names stays
-  linked and boots
-- a boot of the modded role raises the refusal again (exit 2)
-- `rhx enroll` of an actor that carries the role is refused; an enroll without the role succeeds
+- a refused mod is skipped whole: its role boots as published, and every sound mod still applies
+- `rhx init`, `rhx enroll`, and the boot each exit 0, and name the skipped mod with its fix
+- the stop names it until it's fixed, per requirement 39, in the [inventory](./inventory.of=requirements._.md)
+
+.amended 2026-12-29 by the wisher (seed S142): no mod blocks an init, an enroll, or a boot. #846 (v1.55.1) shipped
+it. until then, all three exited 2 for each actor that carried the role.
 
 ## .clamp
 
 - `src/domain.operations/mods/syncRoleModdedViews.ts` — a refusal is returned per role, never thrown
-- `src/contract/cli/invokeInit.ts`, `src/contract/cli/invokeEnroll.ts` — the render raises it per actor
+- `src/domain.operations/mods/getOneRoleModVerdict.ts`, on main — a boot reads `skipped`, never a throw
 
 ## .proof
 

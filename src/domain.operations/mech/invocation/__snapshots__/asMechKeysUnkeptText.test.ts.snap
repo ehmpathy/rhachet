@@ -1,0 +1,35 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechKeysUnkeptText a limit that systemd was slow to set: which, and what to do 1`] = `
+"👉 rhx wax.board ran without iron.ram.size, since this box did not keep it
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ iron.ram.size · not set by systemd, or what is up here is past it already
+   │  └─ solve = run it again, since each start asks anew. where that says the same, see systemctl --user status
+   └─ its other limits bind as ever
+"
+`;
+
+exports[`asMechKeysUnkeptText a disk key, on a kernel too old for it: which, and what to do 1`] = `
+"👉 rhx wax.board ran without iron.disk.size, since this box did not keep it
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ iron.disk.size · kept only by a kernel that can fence and count what a skill writes
+   │  ├─ kernel = 5.15.0-91-generic
+   │  └─ solve = run it on linux 6.2 or later, on x64
+   └─ its other limits bind as ever
+"
+`;
+
+exports[`asMechKeysUnkeptText some of each, and one said twice: which, and what to do 1`] = `
+"👉 rhx wax.board ran without 3 of its limits, since this box did not keep them
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ iron.disk.size, iron.disk.rate · kept only by a kernel that can fence and count what a skill writes
+   │  ├─ kernel = 5.15.0-91-generic
+   │  └─ solve = run it on linux 6.2 or later, on x64
+   ├─ proc.depth · not set by systemd, or what is up here is past it already
+   │  └─ solve = run it again, since each start asks anew. where that says the same, see systemctl --user status
+   └─ its other limits bind as ever
+"
+`;

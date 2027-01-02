@@ -1,9 +1,9 @@
 import { ConstraintError } from 'helpful-errors';
 
+import { asErrorHeadline } from '@src/infra/errors/asErrorHeadline';
 import { getOneTreeElbow } from '@src/utils/getOneTreeElbow';
 import { getOneTreeSpine } from '@src/utils/getOneTreeSpine';
 
-import { asErrorHeadline } from './asErrorHeadline';
 import { asRoleModFaultFix } from './asRoleModFaultFix';
 import { asRoleModFaultLabel } from './asRoleModFaultLabel';
 import { asRoleModFaultsSortedByRole } from './asRoleModFaultsSortedByRole';
@@ -34,7 +34,7 @@ export const asRoleModFaultsHookReadout = (input: {
       ...(index > 0 ? ['   │  │'] : []),
       `   │  ${getOneTreeElbow(position)} ${asRoleModFaultLabel(one)}`,
       `${spine}${fix ? '├─' : '└─'} ${asErrorHeadline({ error: one.error })}`,
-      ...(fix ? [`${spine}└─ fix = ${fix}`] : []),
+      ...(fix ? [`${spine}└─ solve = ${fix}`] : []),
     ];
   });
 

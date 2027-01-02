@@ -109,7 +109,7 @@ describe('asRoleModViewsChangedReadout', () => {
               '   └─ refused, with no linked role to carry it',
               '      ├─ role=divr — ✋ ConstraintError: the mod names no linked role',
               '      └─ role=surfr — ✋ ConstraintError: the mod names no linked role',
-              '         └─ fix = rhx init --roles test/surfr, or delete the mod',
+              '         └─ solve = rhx init --roles test/surfr, or delete the mod',
             ]);
           },
         );
@@ -170,7 +170,7 @@ describe('asRoleModViewsChangedReadout', () => {
             '🧢 .agent/repo=.mods',
             '   └─ refused, with no linked role to carry it',
             '      └─ .agent/repo=.mods/readme.md — ✋ ConstraintError: a mods dir holds an entry that names no role',
-            '         └─ fix = rename .agent/repo=.mods/readme.md to .agent/repo=.mods/role=<slug>, or move it out of .agent/repo=.mods/',
+            '         └─ solve = rename .agent/repo=.mods/readme.md to .agent/repo=.mods/role=<slug>, or move it out of .agent/repo=.mods/',
           ]);
         },
       );
@@ -198,7 +198,7 @@ describe('asRoleModViewsChangedReadout', () => {
           '🧢 .agent/repo=.mods',
           '   └─ skipped, booted as published until cured',
           '      └─ role=surfer — ✋ ConstraintError: the mod names another version',
-          '         └─ fix = set of: to test/surfer@1.0.0',
+          '         └─ solve = set of: to test/surfer@1.0.0',
         ]);
       });
 

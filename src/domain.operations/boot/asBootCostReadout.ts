@@ -111,6 +111,8 @@ const asRankLines = (input: {
  *   agree by luck.
  */
 export const asBootCostReadout = (input: {
+  /** which of the two was asked, so its head says that one back */
+  command: 'roles cost' | 'roles boot cost';
   payload: BootPayload;
   counted: { tokens: number };
   rows: BootCostRow[];
@@ -127,7 +129,7 @@ export const asBootCostReadout = (input: {
 
   return [
     // the COST verb, never the source's `invocation`, which names the boot
-    `🧢 roles cost ${input.source.coordinates}`,
+    `🧢 ${input.command} ${input.source.coordinates}`,
     `   ├─ tokens  = ${formatTokens({ tokens: counted.tokens })} (full emitted payload, o200k_base)`,
     payload.budget
       ? `   ├─ budget  = ${formatTokens({ tokens: payload.budget.tokens })} tokens (${calcBudgetPercentUsed(

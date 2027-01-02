@@ -433,4 +433,26 @@ describe('getLinkedRolesWithHooks (integration)', () => {
       });
     });
   });
+
+  given('[case9] a linked role its registry names no more', () => {
+    when('[t0] the registry was read, and names another role', () => {
+      const scene = useBeforeAll(async () => {
+        mockImportPackageExports.mockResolvedValue(
+          asHealthyRegistryModule({ slug: 'goodpkg', role: 'surfer' }),
+        );
+        const gitroot = genRepoWithLinkedRoles({
+          slug: 'getLinkedRoles-dropped',
+          linked: { goodpkg: ['surfer', 'diver'] },
+        });
+        const context = new ContextCli({ cwd: gitroot, gitroot });
+        return getLinkedRolesWithHooks({ rolesHeld: null }, context);
+      });
+
+      then('it is a FIND-phase fault, apart from a registry unread', () => {
+        expect(scene.errors).toHaveLength(1);
+        expect(scene.errors[0]?.roleSlug).toEqual('diver');
+        expect(scene.errors[0]?.phase).toEqual('find');
+      });
+    });
+  });
 });

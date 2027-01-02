@@ -317,12 +317,12 @@ describe('rhx', () => {
   });
 
   // the `rhx init` bare-sigil alias: a front `+role`/`-role` on `rhx init`
-  // expands to `run init --keys --hooks --roles <tokens>`, so a bare sigil
+  // expands to `run init --keys --roles <tokens>`, so a bare sigil
   // enrolls a ready-to-use role (symlink + keyrack manifest + brain hooks) in
   // one command. explicit flags, bare absolute names, and help must NOT expand.
   //
   // .markers = stdout `🔑 keyrack init` proves --keys was injected; stdout
-  //   `🔭 search for linked roles with hooks` proves --hooks was injected.
+  //   `🔭 search for linked roles with hooks` proves the hook sync ran, as by every init.
   given('[case5] rhx init bare-sigil alias', () => {
     when('[t0] `rhx init +architect` (x1 fresh bare add)', () => {
       const testDir = genTempDir({ slug: 'rhx-init-alias-add' });
@@ -345,7 +345,7 @@ describe('rhx', () => {
         expect(run.stdout).toContain('🔑 keyrack init');
       });
 
-      then('--hooks was injected (hook sync ran)', () => {
+      then('the hooks were synced, as by every init', () => {
         expect(run.stdout).toContain('search for linked roles with hooks');
       });
 
@@ -380,15 +380,16 @@ describe('rhx', () => {
         expect(run.stdout).not.toContain('🔑 keyrack init');
       });
 
-      then('--hooks was NOT injected (no hook sync)', () => {
-        expect(run.stdout).not.toContain('search for linked roles with hooks');
+      then('its hooks are synced all the same, as by every init', () => {
+        expect(run.stdout).toContain('search for linked roles with hooks');
+        expect(run.stdout).not.toContain('`--hooks` is no longer needed');
       });
     });
 
-    // .note = the alias auto-injects --hooks, which errors when a linked role
-    //   declares hooks for a brain the fixture has no adapter for. so these
-    //   remove/multi cases use stub roles (architect, ergonomist) that declare
-    //   no hooks — the alias route is what's under test, not brain adapters.
+    // .note = every init syncs hooks, which is told of a linked role that declares
+    //   hooks for a brain the fixture has no adapter for. so these remove/multi
+    //   cases use stub roles (architect, ergonomist) that declare no hooks — the
+    //   alias route is what's under test, not brain adapters.
     when('[t2] `rhx init -ergonomist` (x3 remove bare sigil)', () => {
       const testDir = genTempDir({ slug: 'rhx-init-alias-remove' });
       beforeAll(() => {
@@ -490,7 +491,7 @@ describe('rhx', () => {
         );
       });
 
-      then('--keys and --hooks were injected once', () => {
+      then('--keys was injected once, and the hooks were synced', () => {
         expect(run.stdout).toContain('🔑 keyrack init');
         expect(run.stdout).toContain('search for linked roles with hooks');
       });
@@ -501,7 +502,7 @@ describe('rhx', () => {
       beforeAll(() => setupRoleFixtureRepo({ dir: testDir }));
 
       // bare absolute names carry no recognized flag, so the alias expands them
-      // to `run init --keys --hooks --roles architect ergonomist` — the absolute
+      // to `run init --keys --roles architect ergonomist` — the absolute
       // form that replaces the set. mode select is flag-driven: tokens-only tail
       // (bare names or sigils) => alias mode; a recognized flag => passthrough.
       const run = useThen('exits 0', () =>
@@ -520,7 +521,7 @@ describe('rhx', () => {
         );
       });
 
-      then('--keys and --hooks were injected (ready-to-use)', () => {
+      then('--keys was injected, and the hooks were synced (ready-to-use)', () => {
         expect(run.stdout).toContain('🔑 keyrack init');
         expect(run.stdout).toContain('search for linked roles with hooks');
       });

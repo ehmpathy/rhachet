@@ -12,6 +12,8 @@ exports[`rhachet init --hooks given: [case7] a repo with an enrolled actor on di
 🧢 apply hooks to enrolled actors...
    └─ hash=deadbeef: +3
 
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
 "
 `;
 
@@ -65,6 +67,8 @@ exports[`rhachet init --hooks given: [case8] a role that declares a role boot ho
 ✨ hooks
    ├─ 1 created
    └─ 1 deleted
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
 
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
@@ -134,7 +138,7 @@ exports[`rhachet init --hooks given: [case10] a role hook whose matcher the disp
    └─ links
       ├─ ✓ .agent/readme.md (unchanged)
       ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-      ├─ ↻ .agent/repo=test/readme.md (updated)
+      ├─ ✓ .agent/repo=test/readme.md (unchanged)
       ├─ ✓ .agent/repo=test/.gitignore (unchanged)
       └─ + .agent/repo=test/role=reviewer/readme.md
 
@@ -170,5 +174,12 @@ exports[`rhachet init --hooks given: [case10] a role hook whose matcher the disp
    └─ 1 created
 
 💥 MalfunctionError: 1 hook sync error — role hooks may be uninstalled
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
 "
 `;

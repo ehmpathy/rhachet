@@ -12,11 +12,12 @@ import { isRoleModFileLitter } from './isRoleModFileLitter';
 import { parseRoleModBootYaml } from './parseRoleModBootYaml';
 
 /**
- * .what = whether a mod-relative path is the mod's own spec
- * .why = the spec names the role the mod is over; it ships no resource
+ * .what = whether a mod-relative path is the mod's own spec, or its `mech.yml`
+ * .why = the spec names the role the mod is over, and the `mech.yml` what its skills may cost; neither
+ *   is a brief or a skill to put in a view
  */
 const isSpecPath = (input: { path: string }): boolean =>
-  input.path === 'boot.yml';
+  input.path === 'boot.yml' || input.path === 'mech.yml';
 
 /**
  * .what = each linked package repo that holds a role of the given slug, by repo slug

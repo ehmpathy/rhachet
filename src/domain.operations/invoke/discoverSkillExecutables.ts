@@ -1,4 +1,4 @@
-import { RoleSkillExecutable } from '@src/domain.objects/RoleSkillExecutable';
+import type { RoleSkillFound } from '@src/domain.objects/RoleSkill';
 import { getAllRepoDirsOfKind } from '@src/domain.operations/role/getAllRepoDirsOfKind';
 import { getAllFilesFromDir } from '@src/infra/filesystem/getAllFilesFromDir';
 
@@ -26,7 +26,7 @@ export const discoverSkillExecutables = (input: {
   slugRole?: string;
   slugSkill?: string;
   repoPath: string | null;
-}): RoleSkillExecutable[] => {
+}): RoleSkillFound[] => {
   const agentDir = resolve(input.repoPath ?? process.cwd(), '.agent');
 
   // skip if .agent directory does not exist
@@ -40,7 +40,7 @@ export const discoverSkillExecutables = (input: {
     kinds: ['native', 'package'],
   });
 
-  const skills: RoleSkillExecutable[] = [];
+  const skills: RoleSkillFound[] = [];
 
   for (const repoEntry of repoEntries) {
     const slugRepo = repoEntry.replace('repo=', '');
@@ -73,14 +73,12 @@ export const discoverSkillExecutables = (input: {
         // filter by slugSkill if specified
         if (input.slugSkill && slug !== input.slugSkill) continue;
 
-        skills.push(
-          new RoleSkillExecutable({
-            slug,
-            path: skillPath,
-            slugRepo,
-            slugRole,
-          }),
-        );
+        skills.push({
+          repo: slugRepo,
+          role: slugRole,
+          slug,
+          path: skillPath,
+        });
       }
     }
   }

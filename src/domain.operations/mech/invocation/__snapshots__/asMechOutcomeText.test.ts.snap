@@ -1,0 +1,141 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t0] it is lost then: it says so, and that it strikes no one 1`] = `
+"💥 MalfunctionError: wax.board is lost: its watch ended before it did
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ strike = none
+   └─ solve = run it again
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t1] it is timedout then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board ran past the time this hook has
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = hook://brain.onTool
+   ├─ strike = none, since it broke no budget
+   └─ solve = have it end sooner, or give it a time.wall of its own in .agent/repo=.mods/role=surfer/mech.yml
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t2] it is cancelled interrupted then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board was interrupted
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   └─ strike = none
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t3] it is cancelled box-kill then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board stopped, since the box of what it keeps up broke its budget
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ strike = none here, since the box has its own
+   └─ solve = see what is up, and how near its limits, with rhx roles skills keepers get
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t4] it is cancelled role-spent self then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board had more than half of the ram that the role surfschool/surfer's live invocations may have together, so it was stopped
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ budget = the role surfschool/surfer's budget.sum of iron.ram.size · the most it ever had at once MiB 512
+   ├─ of that, this invocation had MiB 40
+   ├─ strike = none, since it broke no budget of its own
+   └─ solve = have less in memory at once, or read rhx roles mech statistics --by skill to see which fill it
+      └─ and give it an iron.ram.size of its own in .agent/repo=.mods/role=surfer/mech.yml, so that it ends by that and not by the sum
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t5] it is cancelled repo-spent peers then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: this repo's live invocations passed their ram budget, so this invocation stopped
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ budget = this repo's budget.sum of iron.ram.size · the most it ever had at once GiB 2
+   ├─ of that, this invocation had MiB 40
+   ├─ 5 have that room, the oldest first
+   │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 00], 3h 12m
+   │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 01], 3h 11m
+   │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 02], 3h 10m
+   │  └─ and 2 more, by rhx roles mech statistics --by skill
+   ├─ strike = none, since this repo's share of the box was full; this skill was not at fault
+   └─ solve = retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t6] it is refused skill-full then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board has as many invocations live as its budget allows, so this one never started
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ 5 have that room, the oldest first
+   │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 00], 3h 12m
+   │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 01], 3h 11m
+   │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 02], 3h 10m
+   │  └─ and 2 more, by rhx roles mech statistics --by skill
+   ├─ strike = none, since it is not at fault
+   └─ solve = retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t7] it is refused role-full then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: the role surfschool/surfer has as many invocations live as its budget allows, so this one never started
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ 5 have that room, the oldest first
+   │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 00], 3h 12m
+   │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 01], 3h 11m
+   │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 02], 3h 10m
+   │  └─ and 2 more, by rhx roles mech statistics --by skill
+   ├─ strike = none, since it is not at fault
+   └─ solve = retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t8] it is refused repo-full then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: this repo has as many invocations live as its budget allows, so this one never started
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ 5 have that room, the oldest first
+   │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 00], 3h 12m
+   │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 01], 3h 11m
+   │  ├─ skill://repo=surfschool/role=surfer/skill=wait.tide · call · alive since 2026-12-29T[time, minute 02], 3h 10m
+   │  └─ and 2 more, by rhx roles mech statistics --by skill
+   ├─ strike = none, since it is not at fault
+   └─ solve = retry once fewer run, or read rhx roles mech statistics --by skill to see which fill it
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t9] it is refused keeper-in-fence then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board keeps a process up, so it can't be called from inside a disk budget
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ strike = none
+   └─ solve = start it ahead of that, by a call of its own
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t10] it is refused unknown then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board was refused, and this rhachet has no word for why: its gate is of another version
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ strike = none
+   └─ solve = run it again. where that says the same, install rhachet anew
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t11] it is cancelled time.wall then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board was cancelled at its budget
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   ├─ key = time.wall
+   └─ solve = cut its cost; see rhx roles mech cost
+"
+`;
+
+exports[`asMechOutcomeText given: [case2] an end that was no fault of its own when: [t12] it is refused quarantined then: it says so, and that it strikes no one 1`] = `
+"✋ ConstraintError: wax.board was refused by a quarantine that is lifted by now
+   ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
+   ├─ trigg = call
+   └─ solve = run it again, since no quarantine reaches it now
+"
+`;

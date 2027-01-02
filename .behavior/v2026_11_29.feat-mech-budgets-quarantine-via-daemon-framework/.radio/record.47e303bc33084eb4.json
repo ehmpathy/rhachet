@@ -1,0 +1,20 @@
+{
+  "key": "47e303bc33084eb4",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "rhachet-roles-ehmpathy"
+  },
+  "exid": null,
+  "title": "rule(mechanic): rule.prefer.began-ended, whenever either is in use",
+  "description": "add one brief to the mechanic, beside `rule.prefer.occurred-observed` and `rule.prefer.converge-contrast`:\n\n`src/domain.roles/mechanic/briefs/practices/lang.terms/rule.prefer.began-ended.md`\n\n---\n\n# rule.prefer.began-ended\n\n## .what\n\nwhen a name marks where a span of work starts or stops, use the pair **began** / **ended**. whenever either is in use, its partner is the other.\n\n- `began`: the work is underway from here\n- `ended`: the work is over, however it went\n\n## .why\n\n- **the pair is symmetric**: one tense, one length (5 / 5), two exact opposites (`rule.prefer.symmetric-term-pairs`, architect)\n- **a lone half hides its partner.** a reader who sees `ended` looks for `began`. a `go`, a `start`, or an `init` in its place reads as a word of some other list\n- **neither word gives a verdict.** `ended` is true of a success, a failure, and a cancel alike. how it went is a field of its own\n- **the rivals overload:**\n  - `go`: an order, where the others are reports\n  - `finished`, `completed`, `done`: read as success\n  - `stopped`: reads as someone's act\n  - `opened` / `closed`: collide with files, sockets, and issues\n\n## .how\n\n| where | names |\n|---|---|\n| time stamps | `beganAt` / `endedAt` |\n| log lines | `<operation>.began` / `<operation>.ended` |\n| words of a protocol, or statuses | `began` / `ended` |\n\n- how it ended goes beside `ended`, never in place of it: `{ how: 'ended', exit: 1 }`\n- an order is no part of the pair. a signal that lets work start may be a `go`; the report that it started is `began`\n\n## .examples\n\na protocol between a gate and its invoker:\n\n```\n👎  go     → …  → ended      an order, then a report\n👍  began  → …  → ended      two reports, one pair\n```\n\n```ts\n// 👎 two shapes, and one of them claims success\ninterface SurfLessonSession {\n  startTime: IsoTimeStamp;\n  completedAt: IsoTimeStamp | null;\n}\n\n// 👍\ninterface SurfLessonSession {\n  beganAt: IsoTimeStamp;\n  endedAt: IsoTimeStamp | null;\n}\n```\n\n## .scope\n\ntime stamps, log lines, statuses, and protocol words that mark the two ends of a span of work.\n\ndoes not apply to:\n- the bounds of a time range: that pair is `since` / `until` (`iso-time`)\n- one fact seen by two clocks: that pair is `occurred` / `observed`\n- a name an outside api chose, at the boundary where it is cast\n- commands: `start` / `stop` are orders, not reports\n\n## .enforcement\n\n- `ended` with any partner but `began`, or `began` with any but `ended` = **nitpick**\n- `started`, `finished`, or `completed` as one end of a span, where the pair fits = **nitpick**\n\n## .see also\n\n- `rule.prefer.occurred-observed`: a peer pair, for one fact and two clocks\n- `rule.prefer.symmetric-term-pairs` (architect): the shape this pair has\n\n---\n\n## where it came from\n\nthe budget gate of rhachet told its invoker `go` as an invocation started, and `ended` as it was over. `go` was at once the order to a blocked shell and the report to the invoker. with `began` / `ended` as the report, `go` kept one sense, and it came out that the two are different moments whose order matters.\n\n## done when\n\n- the brief is there, with its `.min` peer where its neighbours have one, and is in the mechanic's boot as its neighbours are",
+  "status": null,
+  "via": "gh.issues",
+  "auth": null,
+  "idem": null,
+  "promise": "task-to-public-repo-is-anonymized",
+  "heldSeq": 16,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "1955"
+}

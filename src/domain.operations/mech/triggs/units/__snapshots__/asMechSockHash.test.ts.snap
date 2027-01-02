@@ -1,0 +1,3 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechSockHash is what the sockets already on a box are named by 1`] = `"5709f803"`;

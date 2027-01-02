@@ -1,23 +1,23 @@
 import { given, then, when } from 'test-fns';
 
-import { RoleSkillExecutable } from '@src/domain.objects/RoleSkillExecutable';
+import { genSampleRoleSkillFound } from '@src/.test/assets/genSampleRoleSkillFound';
 
 import { getGroupedSkillsByRepoAndRole } from './getGroupedSkillsByRepoAndRole';
 
 describe('getGroupedSkillsByRepoAndRole', () => {
   given('[case1] single repo, single role', () => {
     const skills = [
-      new RoleSkillExecutable({
+      genSampleRoleSkillFound({
         slug: 'say-hello',
         path: '/path/to/say-hello.sh',
-        slugRepo: '.this',
-        slugRole: 'any',
+        repo: '.this',
+        role: 'any',
       }),
-      new RoleSkillExecutable({
+      genSampleRoleSkillFound({
         slug: 'echo-args',
         path: '/path/to/echo-args.sh',
-        slugRepo: '.this',
-        slugRole: 'any',
+        repo: '.this',
+        role: 'any',
       }),
     ];
 
@@ -41,23 +41,23 @@ describe('getGroupedSkillsByRepoAndRole', () => {
 
   given('[case2] multi repo, multi role', () => {
     const skills = [
-      new RoleSkillExecutable({
+      genSampleRoleSkillFound({
         slug: 'wireframe',
         path: '/path/to/wireframe.sh',
-        slugRepo: 'test',
-        slugRole: 'designer',
+        repo: 'test',
+        role: 'designer',
       }),
-      new RoleSkillExecutable({
+      genSampleRoleSkillFound({
         slug: 'git.commit',
         path: '/path/to/git.commit.sh',
-        slugRepo: 'test',
-        slugRole: 'mechanic',
+        repo: 'test',
+        role: 'mechanic',
       }),
-      new RoleSkillExecutable({
+      genSampleRoleSkillFound({
         slug: 'say-hello',
         path: '/path/to/say-hello.sh',
-        slugRepo: '.this',
-        slugRole: 'any',
+        repo: '.this',
+        role: 'any',
       }),
     ];
 

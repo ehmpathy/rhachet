@@ -1,0 +1,32 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`execMechKeeperRelay given: [case2] an engine whose processes can go in the box when: [t0] what it was asked for was up from before then: its calls go by the stand-in, and that one is told of 1`] = `
+"⚡ use.testdb uses a vat outside its box, so no limit binds it
+   ├─ vat = testdb-postgres
+   └─ to limit it, remove it and start it again
+      ├─ boat rm testdb-postgres
+      └─ rhx use.testdb
+"
+`;
+
+exports[`execMechKeeperRelay given: [case2] an engine whose processes can go in the box when: [t1] it had two of them, and then none then: both are told of, and then the notice goes 1`] = `
+"⚡ use.testdb uses 2 vats outside its box, so no limit binds them
+   ├─ vat = testdb-postgres
+   ├─ vat = testdb-redis
+   └─ to limit them, remove them and start them again
+      ├─ boat rm testdb-postgres
+      ├─ boat rm testdb-redis
+      └─ rhx use.testdb
+"
+`;
+
+exports[`execMechKeeperRelay given: [case3] engines that are of no use to the box when: [t0] two never answer then: each is one line, for the wait of one 1`] = `
+"👉 what use.testdb starts by boat has no limit, since boat gave no answer
+👉 what use.testdb starts by raft has no limit, since raft gave no answer
+"
+`;
+
+exports[`execMechKeeperRelay given: [case3] engines that are of no use to the box when: [t1] one is not this person’s own then: it is one line, and no stand-in 1`] = `
+"👉 what use.testdb starts by boat has no limit, since boat here runs outside your own processes
+"
+`;

@@ -98,6 +98,30 @@ describe('withRoleModReadConfirmed', () => {
         expect(error.message).toContain('is stale');
       });
     });
+
+    when('[t1] one process reads it many times at once', () => {
+      then('each is refused, and none is said to wait on a peer', async () => {
+        const said: string[] = [];
+        const spy = jest
+          .spyOn(process.stderr, 'write')
+          .mockImplementation((chunk) => said.push(String(chunk)) > 0);
+
+        // each read is a slow one, as on a busy box, so the others are due while the lock is taken
+        const clock = new Int32Array(new SharedArrayBuffer(4));
+        const readSlowly = (): never => {
+          Atomics.wait(clock, 0, 0, 25);
+          throw new RoleModViewStaleError('a stale view');
+        };
+        const errors = await Promise.all(
+          Array.from({ length: 24 }, () =>
+            getError(withRoleModReadConfirmed({ cwd: scene.repo }, readSlowly)),
+          ),
+        ).finally(() => spy.mockRestore());
+        for (const error of errors)
+          expect(error).toBeInstanceOf(RoleModViewStaleError);
+        expect(said).toEqual([]);
+      });
+    });
   });
 
   given('[case3] a read whose dir no mod can reach', () => {

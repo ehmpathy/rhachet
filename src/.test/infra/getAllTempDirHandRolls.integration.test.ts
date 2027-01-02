@@ -17,6 +17,9 @@ import { TEST_REPO_ROOT } from './genTempDirPhysical';
 const getAllRepoFilePaths = (): string[] =>
   execSync('git ls-files --cached --others --exclude-standard', {
     cwd: TEST_REPO_ROOT,
+
+    // the names of all files here are more than the 1 MiB that node takes by itself
+    maxBuffer: 64 * 1024 * 1024,
     encoding: 'utf-8',
   })
     .split('\n')

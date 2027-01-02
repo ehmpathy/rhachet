@@ -1518,7 +1518,7 @@ describe('rhx enroll — a role modded via .agent/repo=.mods', () => {
       then('each role section carries its own skip notice and fix, and no file of its mod', () => {
         expect(result.boot).toContain('<mod.skipped of="surfer">');
         expect(result.boot).toContain('<mod.skipped of="lifeguard">');
-        expect(result.boot.split('fix = ').length - 1).toBeGreaterThanOrEqual(2);
+        expect(result.boot.split('solve = ').length - 1).toBeGreaterThanOrEqual(2);
         for (const text of [
           'a typo of a held path',
           'an orphan minification',

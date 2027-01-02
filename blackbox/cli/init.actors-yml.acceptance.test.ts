@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 
+import { getAllHookDispatchManifestRows } from '@/blackbox/.test/infra/getAllHookDispatchManifestRows';
 import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
@@ -708,11 +709,11 @@ describe('rhx init under .agent/actors.yml (acceptance)', () => {
 
   given('[case10] a manifest, linked, then `init --hooks` — the `prepare:rhachet` journey', () => {
     const testDir = genTempDir({ slug: 'init-actors-yml-hooks' });
-    beforeAll(() => {
+    const first = useBeforeAll(async () => {
       setupRoleFixtureRepo({ dir: testDir });
       setPackageBrainAnthropicDeclared({ dir: testDir });
       setActorsYml({ dir: testDir, lines: ACTORS_YML_CREW });
-      invokeRhachetCliBinary({ args: ['init'], cwd: testDir });
+      return invokeRhachetCliBinary({ args: ['init'], cwd: testDir });
     });
 
     when('[t0] `init --hooks`, as `prepare:rhachet` runs it', () => {
@@ -729,41 +730,22 @@ describe('rhx init under .agent/actors.yml (acceptance)', () => {
         expect(block).toContain('slug=crew');
         expect(block).not.toContain('actor.via.slug=crew');
       });
-      then('the actor row adds exactly the hooks `settings.of.repo.json` now holds', () => {
-        // the count belongs to the installed role packages, so it is derived from the file the
-        //   init wrote rather than pinned. a `+0`, or a count that disagrees with the file, fails
-        const settings = JSON.parse(
-          readFileSync(
-            join(
-              testDir,
-              '.agent',
-              '.actors',
-              'actor.via.slug=crew',
-              'brain',
-              '.claude',
-              'settings.of.repo.json',
-            ),
-            'utf8',
-          ),
-        ) as { hooks?: Record<string, Array<{ hooks?: unknown[] }>> };
-        const hooksHeld = Object.values(settings.hooks ?? {}).reduce(
-          (sum, entries) =>
-            sum + entries.reduce((sumInner, entry) => sumInner + (entry.hooks?.length ?? 0), 0),
-          0,
-        );
-        const block = asStdoutBlock({ stdout: run.stdout, header: '🧢' });
+      then('the bare init before it added exactly the hooks the actor manifest now has', async () => {
+        // the count belongs to the installed role packages, so it is read from the manifest the
+        //   init wrote rather than pinned. a `+0`, or a count that disagrees with it, fails
+        const rules = await getAllHookDispatchManifestRows({
+          claudeDir: join(testDir, '.agent', '.actors', 'actor.via.slug=crew', 'brain', '.claude'),
+        });
+        const block = asStdoutBlock({ stdout: first.stdout, header: '🧢' });
         const addedMatch = block.match(/slug=crew: \+(\d+)/);
-        expect(hooksHeld).toBeGreaterThan(0);
-        expect(Number(addedMatch?.[1])).toEqual(hooksHeld);
+        expect(rules.length).toBeGreaterThan(0);
+        expect(Number(addedMatch?.[1])).toEqual(rules.length);
       });
       then('the hook sync segment holds its shape, `🔭` through `🧢`', () => {
-        // .note = the count is asserted against the file in the then above; here it is masked, so a
-        //   routine bump of a role package does not turn this snapshot red
+        // .note = the bare init before it installed the hooks, so this one adds none, and the line has no
+        //   count. the count of that first init is asserted against the file in the then above
         expect(
-          asStdoutSegment({ stdout: run.stdout, from: '🔭', through: '🧢' }).replace(
-            /(slug=crew: )\+\d+/g,
-            '$1+<N>',
-          ),
+          asStdoutSegment({ stdout: run.stdout, from: '🔭', through: '🧢' }),
         ).toMatchSnapshot();
       });
       then('the repo actor `settings.of.repo.json` carries the `@crew` roles hooks', () => {

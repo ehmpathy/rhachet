@@ -1,7 +1,7 @@
 import { given, then, when } from 'test-fns';
 
+import { genSampleRoleSkillFound } from '@src/.test/assets/genSampleRoleSkillFound';
 import { genTestTempDir, setTestTempAsset } from '@src/.test/infra';
-import { RoleSkillExecutable } from '@src/domain.objects/RoleSkillExecutable';
 
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -72,11 +72,11 @@ echo "$@" > ${outputFile}
 `,
         });
 
-        const skill = new RoleSkillExecutable({
+        const skill = genSampleRoleSkillFound({
           slug: 'echo-args',
           path,
-          slugRepo: '.this',
-          slugRole: 'test',
+          repo: '.this',
+          role: 'test',
         });
 
         executeSkill({ skill, args: ['--foo', 'bar', '--baz', 'qux'] });
@@ -97,11 +97,11 @@ echo '${JSON.stringify(jsonData)}'
 `,
         });
 
-        const skill = new RoleSkillExecutable({
+        const skill = genSampleRoleSkillFound({
           slug: 'json-output',
           path,
-          slugRepo: '.this',
-          slugRole: 'test',
+          repo: '.this',
+          role: 'test',
         });
 
         const result = executeSkill({ skill, args: [], stream: false });
@@ -121,11 +121,11 @@ exit 7
 `,
         });
 
-        const skill = new RoleSkillExecutable({
+        const skill = genSampleRoleSkillFound({
           slug: 'fail-stream',
           path,
-          slugRepo: '.this',
-          slugRole: 'test',
+          repo: '.this',
+          role: 'test',
         });
 
         expect(() => executeSkill({ skill, args: [], stream: true })).toThrow(
@@ -142,11 +142,11 @@ exit 7
 `,
         });
 
-        const skill = new RoleSkillExecutable({
+        const skill = genSampleRoleSkillFound({
           slug: 'fail-stream-code7',
           path,
-          slugRepo: '.this',
-          slugRole: 'test',
+          repo: '.this',
+          role: 'test',
         });
 
         try {
@@ -169,11 +169,11 @@ exit 2
 `,
         });
 
-        const skill = new RoleSkillExecutable({
+        const skill = genSampleRoleSkillFound({
           slug: 'fail-stream-code2',
           path,
-          slugRepo: '.this',
-          slugRole: 'test',
+          repo: '.this',
+          role: 'test',
         });
 
         try {
@@ -195,11 +195,11 @@ exit 2
 `,
         });
 
-        const skill = new RoleSkillExecutable({
+        const skill = genSampleRoleSkillFound({
           slug: 'fail-stream-code2-stderr',
           path,
-          slugRepo: '.this',
-          slugRole: 'test',
+          repo: '.this',
+          role: 'test',
         });
 
         try {
@@ -226,11 +226,11 @@ exit 1
 `,
         });
 
-        const skill = new RoleSkillExecutable({
+        const skill = genSampleRoleSkillFound({
           slug: 'fail-stream-code1-stderr',
           path,
-          slugRepo: '.this',
-          slugRole: 'test',
+          repo: '.this',
+          role: 'test',
         });
 
         try {
@@ -257,11 +257,11 @@ echo "$@" > ${outputFile}
 `,
         });
 
-        const skill = new RoleSkillExecutable({
+        const skill = genSampleRoleSkillFound({
           slug: 'echo-metachar-pipe',
           path,
-          slugRepo: '.this',
-          slugRole: 'test',
+          repo: '.this',
+          role: 'test',
         });
 
         executeSkill({ skill, args: ['--pattern', 'hello|world'] });
@@ -280,11 +280,11 @@ echo "$@" > ${outputFile}
 `,
         });
 
-        const skill = new RoleSkillExecutable({
+        const skill = genSampleRoleSkillFound({
           slug: 'echo-metachar-semi',
           path,
-          slugRepo: '.this',
-          slugRole: 'test',
+          repo: '.this',
+          role: 'test',
         });
 
         executeSkill({ skill, args: ['--cmd', 'foo;bar'] });
@@ -303,11 +303,11 @@ echo "$@" > ${outputFile}
 `,
         });
 
-        const skill = new RoleSkillExecutable({
+        const skill = genSampleRoleSkillFound({
           slug: 'echo-metachar-dollar',
           path,
-          slugRepo: '.this',
-          slugRole: 'test',
+          repo: '.this',
+          role: 'test',
         });
 
         executeSkill({ skill, args: ['--text', 'price$100'] });
@@ -326,11 +326,11 @@ echo "$@" > ${outputFile}
 `,
         });
 
-        const skill = new RoleSkillExecutable({
+        const skill = genSampleRoleSkillFound({
           slug: 'echo-metachar-backtick',
           path,
-          slugRepo: '.this',
-          slugRole: 'test',
+          repo: '.this',
+          role: 'test',
         });
 
         executeSkill({ skill, args: ['--code', '`echo hi`'] });
@@ -351,11 +351,11 @@ exit 3
 `,
         });
 
-        const skill = new RoleSkillExecutable({
+        const skill = genSampleRoleSkillFound({
           slug: 'fail-capture',
           path,
-          slugRepo: '.this',
-          slugRole: 'test',
+          repo: '.this',
+          role: 'test',
         });
 
         expect(() => executeSkill({ skill, args: [], stream: false })).toThrow(
@@ -372,11 +372,11 @@ exit 3
 `,
         });
 
-        const skill = new RoleSkillExecutable({
+        const skill = genSampleRoleSkillFound({
           slug: 'fail-capture-code3',
           path,
-          slugRepo: '.this',
-          slugRole: 'test',
+          repo: '.this',
+          role: 'test',
         });
 
         try {

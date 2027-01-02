@@ -1,0 +1,90 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`invokeList (integration) given: [case1] a role with solid and rigid skills when: [t0] list --role is asked then: it lists both kinds, solid first 1`] = `
+"
+📖 surfer
+   ├─ paddle
+   └─ wave.pick
+"
+`;
+
+exports[`invokeList (integration) given: [case1] a role with solid and rigid skills when: [t1] list --role names a role that is not there then: it is refused, by name 1`] = `
+"✋ ConstraintError: no role named "notreal" found in any registry
+
+{
+  "slug": "notreal",
+  "roles": [
+    "surfer"
+  ],
+  "hint": "use one of these roles"
+}"
+`;
+
+exports[`invokeList (integration) given: [case2] the example registry when: [t0] list --role echoer is asked then: it lists its rigid skill 1`] = `
+"
+📖 echoer
+   └─ echo
+"
+`;
+
+exports[`invokeList (integration) given: [case2] the example registry when: [t1] list --repo is asked then: a repo that is not there is refused, by name 1`] = `
+"✋ ConstraintError: no repo named "notreal"
+
+{
+  "repo": "notreal",
+  "repos": [
+    "echo"
+  ],
+  "hint": "\`rhx list\` shows each repo, with its roles"
+}"
+`;
+
+exports[`invokeList (integration) given: [case2] the example registry when: [t1] list --repo is asked then: it lists the roles of that repo, each with its purpose 1`] = `
+"
+📖 echo
+   └─ echoer · repeat things
+"
+`;
+
+exports[`invokeList (integration) given: [case2] the example registry when: [t2] list is asked of neither then: it lists each repo, with its roles below it 1`] = `
+"
+📖 repos
+   └─ echo
+      └─ echoer · repeat things
+"
+`;
+
+exports[`invokeList (integration) given: [case3] two repos that each have a role of one slug when: [t0] list --role asks for that slug then: it is refused, and names both repos 1`] = `
+"✋ ConstraintError: multiple roles named "echoer" found across registries
+
+{
+  "slug": "echoer",
+  "repos": [
+    "surfschool",
+    "sailschool"
+  ],
+  "hint": "a role is found by its slug alone here, so return only one of these repos from getRoleRegistries()"
+}"
+`;
+
+exports[`invokeList (integration) given: [case3] two repos that each have a role of one slug when: [t1] list --role asks for another then: the slug they share is listed once 1`] = `
+"✋ ConstraintError: no role named "notreal" found in any registry
+
+{
+  "slug": "notreal",
+  "roles": [
+    "echoer"
+  ],
+  "hint": "use one of these roles"
+}"
+`;
+
+exports[`invokeList (integration) given: [case4] no role at all when: [t0] list --role asks for one then: it is refused, and says where to declare one 1`] = `
+"✋ ConstraintError: no role named "surfer" found in any registry
+
+{
+  "slug": "surfer",
+  "roles": [],
+  "hint": "no role is declared yet; return one from getRoleRegistries() in the file that --config names, which is rhachet.use.ts unless you name another"
+}"
+`;

@@ -3,29 +3,29 @@ import type { ContextCli } from '@src/domain.objects/ContextCli';
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
 import { getOneRepoActorOndiskDir } from '@src/domain.operations/actor/enrolled/getOneRepoActorOndiskDir';
 import { getActorsManifestPath } from '@src/domain.operations/actor/manifest/getActorsManifest';
-import { asBootDriftFaultsOfSync } from '@src/domain.operations/boot/asBootDriftFaultsOfSync';
 import { asBrainDirBootFailureLines } from '@src/domain.operations/boot/asBrainDirBootFailureLines';
+import { asBrainDirBootScopeLabel } from '@src/domain.operations/boot/asBrainDirBootScopeLabel';
 import { asBrainDirSyncReportLines } from '@src/domain.operations/boot/asBrainDirSyncReportLines';
+import { asRoleBootsSkippedLines } from '@src/domain.operations/boot/asRoleBootsSkippedLines';
 import { asRoleContentDefectReceiptLines } from '@src/domain.operations/boot/asRoleContentDefectReceiptLines';
 import { asRoleContentDefectsUnique } from '@src/domain.operations/boot/asRoleContentDefectsUnique';
 import { getSupportedBrainCommand } from '@src/domain.operations/brain/getSupportedBrainCommand';
 import { isRepoStopSweepArmed } from '@src/domain.operations/brains/isRepoStopSweepArmed';
 import { assertBrainCliVersionFloor } from '@src/domain.operations/enroll/assertBrainCliVersionFloor';
+import type { InitStepFault } from '@src/domain.operations/init/InitStepFault';
 import { asRoleModViewsChangedReadout } from '@src/domain.operations/mods/asRoleModViewsChangedReadout';
-import { asTreeBranchLines } from '@src/utils/asTreeBranchLines';
 
 import { existsSync } from 'node:fs';
 import { relative } from 'node:path';
 import { asBootGuardReportLines } from './asBootGuardReportLines';
 import { asExitCodeForBrainDirSyncFailures } from './asExitCodeForBrainDirSyncFailures';
-import { asExitCodeWithDriftFaults } from './asExitCodeWithDriftFaults';
-import { findsertRepoThisRoleAnyBootGuard } from './findsertRepoThisRoleAnyBootGuard';
+import { findsertRepoThisRolesBootGuard } from './findsertRepoThisRolesBootGuard';
 import { syncBootsForBrainDirs } from './syncBootsForBrainDirs';
 
 /**
  * .what = the brain whose cli reads `<repo>/.claude`
  * .why = the repo brain dir is the config dir an UNENROLLED cli loads, and that cli is
- *   the reader of every corpus this sweep writes. so the floor this sweep holds is that
+ *   the reader of every corpus this sweep writes. so the floor this sweep keeps is that
  *   reader's floor — a distinct fact from the brain an `enroll` falls back to, which is
  *   the enrolled clone's (`define.brain-dir-repo-vs-actor`)
  */
@@ -41,8 +41,8 @@ const REPO_BRAIN_DIR_READER: BrainSlug = 'claude';
  *   or it is silent — and every line here sits between two adjacent treestructs, so a
  *   census nobody acts on reads as debug chatter (`rule.require.treestruct-output`)
  *
- * .note = `repoActorRendered` gates the hook sync: a repo whose repo actor render failed keeps
- *         its role boot hooks, so it never holds neither
+ * .note = `repoActorRendered` gates the hook sync of an upgrade. an init syncs its hooks either way
+ * .note = `broke`: each boot not written, told here already, for the next stop to tell too
  */
 export const syncAndReportBrainDirBoots = async (
   input: {
@@ -50,7 +50,11 @@ export const syncAndReportBrainDirBoots = async (
     env: NodeJS.ProcessEnv;
   },
   context: ContextCli,
-): Promise<{ exitCode: 0 | 1 | 2; repoActorRendered: boolean }> => {
+): Promise<{
+  exitCode: 0 | 1 | 2;
+  repoActorRendered: boolean;
+  broke: InitStepFault[];
+}> => {
   // a cli below the floor lacks the claudeMdExcludes and dynamic-section flags the boot
   // rests on, so it would load the WRONG corpus in silence. refuse before the write, in
   // the same shape an enroll refuses before the spawn (F2)
@@ -65,16 +69,12 @@ export const syncAndReportBrainDirBoots = async (
   });
 
   // findsert the repo's own boot guards BEFORE the render, so the render reads the budget.
-  //   one treestruct, printed only where a guard was created
-  const guard = findsertRepoThisRoleAnyBootGuard({ repoPath: input.repoPath });
-  const linesGuard = asBootGuardReportLines({ guard });
-  if (linesGuard.length > 0) {
-    console.log('🧢 .agent/repo=.this/role=any');
-    asTreeBranchLines({ rows: linesGuard, indent: '   ' }).forEach((line) =>
-      console.log(line),
-    );
-    console.log('');
-  }
+  //   one treestruct per role whose guard was created
+  const guardsCreated = await findsertRepoThisRolesBootGuard({
+    repoPath: input.repoPath,
+  });
+  for (const created of guardsCreated)
+    console.log([...asBootGuardReportLines({ created }), ''].join('\n'));
 
   const {
     renders,
@@ -157,15 +157,20 @@ export const syncAndReportBrainDirBoots = async (
     for (const line of asBrainDirBootFailureLines({ failure }))
       console.error(line);
 
-  // a drift not written is a fault the human must see in the exit too: its clones keep a stale drift
-  const exitCodeOfFailures = asExitCodeForBrainDirSyncFailures({ failures });
-  const isDriftFaulted = renders.some(
-    (render) => asBootDriftFaultsOfSync({ render }).length > 0,
-  );
+  // and each role that a boot was written without
+  for (const line of asRoleBootsSkippedLines({ renders })) console.error(line);
+
+  // a role left out, or a drift not written, was named above, and fails no one: each boot is there
   return {
-    exitCode: asExitCodeWithDriftFaults({ exitCodeOfFailures, isDriftFaulted }),
+    exitCode: asExitCodeForBrainDirSyncFailures({ failures }),
     repoActorRendered: !failures.some(
       (failure) => failure.scope.kind === 'repo',
     ),
+    broke: failures.flatMap(({ scope, cause }) => [
+      {
+        step: `the boot of ${asBrainDirBootScopeLabel({ scope })}`,
+        error: cause,
+      },
+    ]),
   };
 };

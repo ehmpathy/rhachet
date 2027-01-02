@@ -1,4 +1,4 @@
-import type { RoleSkillExecutable } from '@src/domain.objects/RoleSkillExecutable';
+import type { RoleSkillFound } from '@src/domain.objects/RoleSkill';
 
 const DEFAULT_TRUNCATE_LIMIT = 10;
 
@@ -14,7 +14,7 @@ export const getRepoTreeLines = (input: {
     slugRepo: string;
     roles: {
       slugRole: string;
-      skills: RoleSkillExecutable[];
+      skills: RoleSkillFound[];
     }[];
   }[];
   truncate: boolean;

@@ -30,8 +30,8 @@ describe('actorRun', () => {
       executable: {
         slug: 'greet',
         path: '/path/to/greet.sh',
-        slugRepo: '.this',
-        slugRole: 'tester',
+        repo: '.this',
+        role: 'tester',
       },
     });
 
@@ -103,8 +103,8 @@ describe('actorRun', () => {
       executable: {
         slug: 'wordcount',
         path: '/path/to/wordcount.sh',
-        slugRepo: '.this',
-        slugRole: 'tester',
+        repo: '.this',
+        role: 'tester',
       },
     });
 

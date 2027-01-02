@@ -8,6 +8,7 @@
 .agent/.cache/
 .agent/.notes/
 .artifact
+.cache/
 .claude/scheduled_tasks.lock
 .env
 .review/
@@ -17,6 +18,8 @@
 .terraform.lock
 .vscode
 .yalc
+bin/mech.gate
+bin/mech.gate.next
 coverage
 dist
 node_modules

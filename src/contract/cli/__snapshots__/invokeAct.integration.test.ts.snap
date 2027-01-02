@@ -1,0 +1,32 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`invokeAct (integration) given: [case2] the example repo, whose brain echoes when: [t1] a skill the role does not have is asked for then: it is refused, by name, before any attempt runs 1`] = `
+"✋ ConstraintError: skill not found: notreal
+
+{
+  "slugSkill": "notreal",
+  "slugRole": "echoer",
+  "route": "rigid",
+  "availableSolidSkills": [],
+  "availableRigidSkills": [
+    "echo"
+  ]
+}"
+`;
+
+exports[`invokeAct (integration) given: [case2] the example repo, whose brain echoes when: [t2] its help is asked then: it lists what act takes 1`] = `
+"Usage: rhachet act [options]
+
+invoke a rigid skill with brain
+
+Options:
+  -r, --role <slug>    role to invoke
+  -s, --skill <slug>   skill to invoke
+  -b, --brain <ref>    brain to use (format: repo/slug)
+  -i, --input <json>   input JSON for the skill
+  -o, --output <path>  output file path
+  --attempts <int>     number of independent outputs (requires -o/--output)
+  --concurrency <int>  parallel subthreads limit (default 3)
+  -h, --help           display help for command
+"
+`;

@@ -1,4 +1,4 @@
-import type { RoleSkillExecutable } from '@src/domain.objects/RoleSkillExecutable';
+import type { RoleSkillFound } from '@src/domain.objects/RoleSkill';
 
 import { getCommandHeader } from './getCommandHeader';
 import { getGroupedSkillsByRepoAndRole } from './getGroupedSkillsByRepoAndRole';
@@ -12,7 +12,7 @@ import { getSkillCountLine } from './getSkillCountLine';
  * .why = provides scannable visual output for rhx list command
  */
 export const getSkillListTreestruct = (input: {
-  skills: RoleSkillExecutable[];
+  skills: RoleSkillFound[];
   pattern: string | null;
   truncate: boolean;
 }): string[] => {

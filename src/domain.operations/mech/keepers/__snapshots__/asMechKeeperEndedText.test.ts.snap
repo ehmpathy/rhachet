@@ -1,0 +1,28 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechKeeperEndedText the box ran out of ram, with no limit of ours 1`] = `
+"⚡ a process that tide.feed kept up was ended, since this box ran out of ram
+   ├─ skill = skill://repo=.this/role=any/skill=tide.feed
+   ├─ at = __TIME__
+   ├─ strike = none, since tide.feed was not at fault
+   └─ solve = limit whatever fills the box by its own iron.ram.size, so the kernel ends that and not tide.feed
+"
+`;
+
+exports[`asMechKeeperEndedText the repo was at its sum 1`] = `
+"⚡ a process that tide.feed kept up was ended, since this repo was at its budget.sum of iron.ram.size
+   ├─ skill = skill://repo=.this/role=any/skill=tide.feed
+   ├─ at = __TIME__
+   ├─ strike = none, since tide.feed was not at fault
+   └─ solve = see which skills fill it, with rhx roles mech statistics --by skill
+"
+`;
+
+exports[`asMechKeeperEndedText the role was at its sum 1`] = `
+"⚡ a process that tide.feed kept up was ended, since the role .this/any was at its budget.sum of iron.ram.size
+   ├─ skill = skill://repo=.this/role=any/skill=tide.feed
+   ├─ at = __TIME__
+   ├─ strike = none, since tide.feed was not at fault
+   └─ solve = see which skills fill it, with rhx roles mech statistics --by skill
+"
+`;

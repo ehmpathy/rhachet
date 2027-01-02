@@ -1,0 +1,14 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`execNpmInstallLocal given: [case1] the caller RUNS lifecycle hooks and pnpm gates a build when: [t0] the gate notice stands ALONE on a nonzero exit then: the human READS why the ERR above was not a failure 1`] = `
+"
+📦 upgrade (pnpm)
+   └── rhachet@latest
+
+
+✨ upgrade complete — the ERR above is a gate notice, not a failure
+   ├── a dependency declares a build hook, and your package manager gated it
+   └── every package installed; only that hook was skipped
+
+"
+`;

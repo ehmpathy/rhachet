@@ -1,7 +1,7 @@
 import { asHookDispatcherTimeoutSeconds } from './asHookDispatcherTimeoutSeconds';
 import { HOOK_DISPATCH } from './constants';
 
-const FLOOR = HOOK_DISPATCH.timeoutFloorSeconds;
+const FLOOR = HOOK_DISPATCH.timeoutWireSeconds;
 const MARGIN = HOOK_DISPATCH.timeoutMarginSeconds;
 
 const TEST_CASES = [

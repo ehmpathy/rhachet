@@ -1,0 +1,169 @@
+# the noun `run`, and `caller`, as they stood in the live docs (F342). noun phrases alone: a verb `run` is never here
+# verbs that a noun phrase below would catch: each is said so that it can't
+sock that run the same skill	sock that call the same skill
+sock that run one skill	sock that call one skill
+skills that run on the role's	skills that go by the role's
+skills that run on it	skills that it wakes
+cron that run it too	cron that call it too
+each run the same way	each taken the same way
+has each run once	has each served once
+each run for the events	each serve the events
+# names in code
+MechRunReport	MechInvocationReport
+MechCalled	MechInvoked
+MechCaller	MechInvoker
+getAllMechRunsAlive	getAllMechInvocationsAlive
+setMechRunSettled	setMechInvocationSettled
+setMechRunsWalled	setMechInvocationsWalled
+setMechRunsLostReaped	setMechInvocationsLostReaped
+asMechRunOfFile	asMechInvocationOfFile
+getOneMechBudgetForRun	getOneMechBudgetForInvocation
+runLedgerSize	mechLedgerSize
+runLedgerPartSize	mechLedgerPartSize
+ofRun	ofInvocation
+runs.sh	gates.sh
+caller.rs	invoker.rs
+gate.caller.integration.test.ts	gate.invoker.integration.test.ts
+gate.callee.integration.test.ts	gate.invokee.integration.test.ts
+last-run-alive	last-invocation-alive
+run-unwatched	invocation-unwatched
+<run>	<invocation>
+<callee run>	<invokee's invocation>
+/runs/	/invocations/
+--run	--invocation
+`ran`	`served`
+# compound nouns
+the run gate	the gate
+The run gate	The gate
+run gate	gate
+run ledger	mech ledger
+run file	invocation file
+run files	invocation files
+`run` line	`per` line
+`run` lines	`per` lines
+# possessive
+run's	invocation's
+# one
+a run	an invocation
+A run	An invocation
+the run	the invocation
+The run	The invocation
+this run	this invocation
+that run	that invocation
+no run	no invocation
+one run	one invocation
+One run	One invocation
+each run	each invocation
+Each run	Each invocation
+every run	every invocation
+Every run	Every invocation
+any run	any invocation
+its run	its invocation
+whose run	whose invocation
+which run	which invocation
+their run	their invocation
+own run	own invocation
+per run	per invocation
+last run	last invocation
+next run	next invocation
+first run	first invocation
+second run	second invocation
+third run	third invocation
+13th run	13th invocation
+very run	very invocation
+same run	same invocation
+other run	other invocation
+such run	such invocation
+new run	new invocation
+old run	old invocation
+older run	older invocation
+newer run	newer invocation
+earlier run	earlier invocation
+later run	later invocation
+long run	long invocation
+short run	short invocation
+sound run	sound invocation
+clean run	clean invocation
+good run	good invocation
+bad run	bad invocation
+dead run	dead invocation
+hung run	hung invocation
+lost run	lost invocation
+live run	live invocation
+real run	real invocation
+plain run	plain invocation
+calm run	calm invocation
+whole run	whole invocation
+single run	single invocation
+unwatched run	unwatched invocation
+watched run	watched invocation
+cancelled run	cancelled invocation
+skill run	skill invocation
+cron run	cron invocation
+sock run	sock invocation
+hook run	hook invocation
+keeper run	keeper invocation
+keeper's run	keeper's invocation
+cron's run	cron's invocation
+sock's run	sock's invocation
+hook's run	hook's invocation
+wake's run	wake's invocation
+gate's run	gate's invocation
+guard's run	guard's invocation
+event's run	event's invocation
+clone's run	clone's invocation
+skill's run	skill's invocation
+mech's run	mech's invocation
+trigg's run	trigg's invocation
+person's run	person's invocation
+caller's run	invoker's invocation
+callee's run	invokee's invocation
+entry's run	entry's invocation
+a run of n	an invocation of n
+# more than one
+the runs	the invocations
+two runs	two invocations
+Two runs	Two invocations
+three runs	three invocations
+four runs	four invocations
+seven runs	seven invocations
+ten runs	ten invocations
+31 runs	31 invocations
+40 runs	40 invocations
+many runs	many invocations
+more runs	more invocations
+all runs	all invocations
+its runs	its invocations
+their runs	their invocations
+those runs	those invocations
+these runs	these invocations
+such runs	such invocations
+other runs	other invocations
+older runs	older invocations
+long runs	long invocations
+clean runs	clean invocations
+live runs	live invocations
+good runs	good invocations
+bad runs	bad invocations
+unwatched runs	unwatched invocations
+between runs	between invocations
+between two runs	between two invocations
+of runs	of invocations
+runs of	invocations of
+runs alive	invocations alive
+same runs	same invocations
+skill's runs	skill's invocations
+cron's runs	cron's invocations
+sock's runs	sock's invocations
+keeper's runs	keeper's invocations
+# who made it, and whom
+a caller	an invoker
+A caller	An invoker
+caller	invoker
+callers	invokers
+caller's	invoker's
+callers'	invokers'
+a callee	an invokee
+callee	invokee
+callees	invokees
+callee's	invokee's

@@ -1,0 +1,36 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechNoticesText given: [case1] facts of more than one kind when: [t0] each is a branch, or a text of its own then: kinds with one head are one section, and texts come last 1`] = `
+"⚡ 2 mechs quarantined
+   ├─ director.waits
+   │  ├─ why
+   │  └─ cure
+   └─ eco.burn
+
+⚡ 1 fault in the manifests of the roles here
+   └─ a typo
+
+✋ a sum was full
+   └─ why
+"
+`;
+
+exports[`asMechNoticesText given: [case1] facts of more than one kind when: [t1] each kind is asked for its head then: each has one that counts, or brings its own text 1`] = `
+"quarantine-by-strikes · each-turn · ⚡ 1 mech quarantined | ⚡ 2 mechs quarantined
+quarantine-by-hand · once-per-clone · ⚡ 1 mech quarantined | ⚡ 2 mechs quarantined
+quarantine-unwritten · each-turn · ⚡ 1 quarantined till this box restarts, since its disk would not take the marker | ⚡ 2 quarantined till this box restarts, since its disk would not take the marker
+fault · each-turn · ⚡ 1 fault in the manifests of the roles here | ⚡ 2 faults in the manifests of the roles here
+box-cannot-wake · each-turn · ⚡ this box and its triggs | ⚡ this box and its triggs
+trigg-not-installed · each-turn · ⚡ 1 trigg not installed as declared | ⚡ 2 triggs not installed as declared
+invocation-hangs · each-turn · ⚡ 1 invocation with no end in sight | ⚡ 2 invocations with no end in sight
+events-failed · each-turn · ⚡ 1 sock with events that failed | ⚡ 2 socks with events that failed
+events-wait · each-turn · ⚡ 1 sock with events that no one has served | ⚡ 2 socks with events that no one has served
+keeper-up · each-turn · ⚡ 1 keeper up | ⚡ 2 keepers up
+process-outside · each-turn · its own
+process-left · each-turn · ⚡ 1 left alive by the shell of this clone, with no budget on it | ⚡ 2 left alive by the shell of this clone, with no budget on them
+struck · once · ⚡ 1 mech struck | ⚡ 2 mechs struck
+keeper-ended · once · its own
+write-lost · once · its own
+invocation-unwatched · once · its own
+init-failed · each-turn · its own"
+`;

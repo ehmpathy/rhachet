@@ -1,6 +1,8 @@
 import type { Command } from 'commander';
 
+import { daoMechKindsLeftOut } from '@src/access/daos/daoMechKindsLeftOut';
 import { genContextCli } from '@src/domain.objects/ContextCli';
+import { asMechKindsOfFlag } from '@src/domain.operations/mech/sync/asMechKindsOfFlag';
 import { asRoleModDriftReadout } from '@src/domain.operations/mods/asRoleModDriftReadout';
 import { asRoleModRefusalsUpgradeReadout } from '@src/domain.operations/mods/asRoleModRefusalsUpgradeReadout';
 import { getAllRoleModDriftsOfRepo } from '@src/domain.operations/mods/getAllRoleModDriftsOfRepo';
@@ -8,6 +10,9 @@ import { getAllRoleModFaultsOfRepo } from '@src/domain.operations/mods/getAllRol
 import { getRoleDeltaTokens } from '@src/domain.operations/roles/deltas/getRoleDeltaTokens';
 import { assertUpgradeRoleSpecsUnfocused } from '@src/domain.operations/upgrade/assertUpgradeRoleSpecsUnfocused';
 import { execUpgrade } from '@src/domain.operations/upgrade/execUpgrade';
+
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 /**
  * .what = adds the "upgrade" command to the CLI
@@ -86,6 +91,28 @@ export const invokeUpgrade = ({ program }: { program: Command }): void => {
             'hint: hooks did not land — fix the hook sync faults above, then rerun `rhx upgrade`',
           );
         console.log('');
+
+        // a role's new version may have other budgets, crons, socks, and keepers: they are as it declares them by now
+        // a global-only upgrade moved no local package, so it leaves the local mechs as they are
+        if (
+          options.which !== 'global' &&
+          existsSync(join(context.gitroot, '.agent'))
+        ) {
+          const { syncAndReportRoleMechs } = await import(
+            '@src/domain.operations/mech/sync/syncAndReportRoleMechs'
+          );
+          await syncAndReportRoleMechs(
+            {
+              kinds: asMechKindsOfFlag({
+                flag: null,
+                leftOut: daoMechKindsLeftOut.get({ tree: context.gitroot }),
+              }),
+              faultsPrior: result.broke,
+              args: process.argv.slice(2),
+            },
+            context,
+          );
+        }
 
         // a mod pinned to the version this upgrade moved off is named, to re-read (usecase 5)
         const { drifts } = getAllRoleModDriftsOfRepo({}, context);

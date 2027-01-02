@@ -10,6 +10,8 @@ import { BrainHookFilter } from './BrainHookFilter';
  *
  * .note = author format: "repo={registry.slug}/role={role.slug}"
  * .note = timeout format: ISO 8601 duration (e.g., "PT60S", "PT5M")
+ * .note = `form` is the place its role declared it in. absent = `onBrain`: a brain's own package
+ *   makes these too, and one published before there was a second place doesn't say
  */
 export interface BrainHook {
   author: string;
@@ -17,11 +19,12 @@ export interface BrainHook {
   command: string;
   timeout: IsoDuration;
   filter?: BrainHookFilter;
+  form?: 'triggs' | 'onBrain';
 }
 
 export class BrainHook extends DomainEntity<BrainHook> implements BrainHook {
   public static unique = ['author', 'event', 'command'] as const;
-  public static updatable = ['filter', 'timeout'] as const;
+  public static updatable = ['filter', 'timeout', 'form'] as const;
   public static nested = {
     filter: BrainHookFilter,
   };

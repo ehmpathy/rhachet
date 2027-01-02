@@ -12,6 +12,24 @@ exports[`init role delta → a delta actor with a live clone (acceptance) given:
    └─ drift
       └─ 1 clone had its drift file updated to this boot; it loads that file at its next compaction
 
+🔭 search for linked roles with hooks...
+   ├─ ehmpathy/mechanic
+   └─ .this/any
+
+🪝 hooks that do not run at the moment they ask for
+   ├─ ehmpathy/mechanic · bash .agent/repo=ehmpathy/role=mechanic/inits/claude.hooks/posttooluse.guardBorder.onWebfetch.sh
+   │  ├─ it asks for \`when: after\`, and runs before the tool
+   │  └─ so an exit 2 of it blocks the call
+   └─ naught to do here, since rhachet itself has no such moment for claude yet
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ hash=692c8604
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md

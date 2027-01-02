@@ -1,0 +1,43 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`invokeAsk (integration) given: [case1] a program with a role and a brain when: [t0] a valid role and prompt are given then: the brain is asked, with the prompt 1`] = `
+"
+💧 ask fluid skill repo=echo/role=echoer
+
+"
+`;
+
+exports[`invokeAsk (integration) given: [case1] a program with a role and a brain when: [t1] the role is not in any registry then: it is refused, by name 1`] = `
+"✋ ConstraintError: no role named "badrole" found in any registry
+
+{
+  "slug": "badrole",
+  "roles": [
+    "echoer"
+  ],
+  "hint": "use one of these roles"
+}"
+`;
+
+exports[`invokeAsk (integration) given: [case1] a program with a role and a brain when: [t2] no prompt is given then: it is refused, and names --ask 1`] = `"✋ ConstraintError: --ask is required (e.g., --ask "review my code")"`;
+
+exports[`invokeAsk (integration) given: [case1] a program with a role and a brain when: [t3] --skill is given then: it is refused as an unknown option 1`] = `"error: unknown option '--skill'"`;
+
+exports[`invokeAsk (integration) given: [case1] a program with a role and a brain when: [t4] --attempts is given then: it is refused as an unknown option 1`] = `"error: unknown option '--attempts'"`;
+
+exports[`invokeAsk (integration) given: [case1] a program with a role and a brain when: [t5] --concurrency is given then: it is refused as an unknown option 1`] = `"error: unknown option '--concurrency'"`;
+
+exports[`invokeAsk (integration) given: [case3] a program with no brains when: [t0] a valid role and prompt are given then: it is refused, since no brain is there 1`] = `"✋ ConstraintError: no brains available. add getBrainRepls() to your rhachet.use.ts"`;
+
+exports[`invokeAsk (integration) given: [case4] a program with ask when: [t0] its help is asked then: it lists what ask takes, and no option it once had 1`] = `
+"Usage: rhachet ask [options]
+
+start a fluid conversation with an actor
+
+Options:
+  -r, --role <slug>    role to invoke
+  -a, --ask <ask>      your ask or prompt
+  -c, --config <path>  where to find the rhachet.use.ts config
+  -h, --help           display help for command
+"
+`;

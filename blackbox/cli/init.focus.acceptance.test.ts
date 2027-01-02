@@ -502,7 +502,7 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
     });
 
     when('[t0] an init that names another role, `init --roles +architect`', () => {
-      const run = useThen('it is refused', () =>
+      const run = useThen('it goes through', () =>
         invokeRhachetCliBinary({
           args: ['init', '--roles', '+architect'],
           cwd: testDir,
@@ -510,26 +510,27 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
         }),
       );
 
-      then('it exits 2, a constraint the caller must fix', () => {
-        expect(run.status).toEqual(2);
+      then('it exits 0, since the fault of one role stops no init', () => {
+        expect(run.status).toEqual(0);
       });
 
-      then('it names the recorded focus, the declared subjects, and the fix with --hooks', () => {
+      then('it names the recorded focus, the declared subjects, and the fix', () => {
         expect(run.stderr).toContain("declares no subject 'gone'");
         expect(run.stderr).toContain('recorded before the role dropped it');
         expect(run.stderr).toContain('rhx init --roles +mechanic::<one of');
-        expect(run.stderr).toContain('--hooks');
+        expect(run.stderr).not.toContain('--hooks');
+        expect(run.stderr).not.toContain('--prep');
       });
 
-      then('the refusal matches its snapshot', () => {
+      then('what it tells matches its snapshot', () => {
         expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
       });
     });
 
-    when('[t1] the hint is followed, `init --roles +mechanic::flow --hooks claude-code`', () => {
+    when('[t1] the hint is followed, `init --roles +mechanic::flow`', () => {
       const run = useThen('it succeeds', () =>
         invokeRhachetCliBinary({
-          args: ['init', '--roles', '+mechanic::flow', '--hooks', 'claude-code'],
+          args: ['init', '--roles', '+mechanic::flow'],
           cwd: testDir,
         }),
       );
@@ -610,19 +611,19 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
     });
 
     when('[t0] the replay runs', () => {
-      const run = useThen('it is refused', () => runReplay());
+      const run = useThen('it goes through', () => runReplay());
 
-      then('it exits 2, a constraint the caller must fix', () => {
-        expect(run.status).toEqual(2);
+      then('it exits 0, since a role that dropped a subject stops no install', () => {
+        expect(run.status).toEqual(0);
       });
 
-      then('it names the replay and the fix that rewrites it, with --prep', () => {
+      then('it names the role left out, the replay, and the fix that rewrites it', () => {
         expect(run.stderr).toContain("declares no subject 'gone'");
         expect(run.stderr).toContain('prepare:rhachet');
         expect(run.stderr).toContain('rhx init --prep --roles +mechanic::<one of');
       });
 
-      then('the refusal matches its snapshot', () => {
+      then('what it tells matches its snapshot', () => {
         expect(asSnapshotSafe(run.stderr)).toMatchSnapshot();
       });
     });

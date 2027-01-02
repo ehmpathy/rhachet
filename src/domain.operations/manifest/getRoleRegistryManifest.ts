@@ -56,6 +56,11 @@ const schemaRoleManifestRaw = z.object({
    * .what = path to keyrack.yml relative to package root
    */
   keyrack: z.string().optional(),
+
+  /**
+   * .what = path to mech.yml relative to package root
+   */
+  mech: z.string().optional(),
 });
 
 /**
@@ -180,6 +185,9 @@ export const getRoleRegistryManifest = (input: {
         }),
         ...(role.keyrack && {
           keyrack: { uri: resolve(input.packageRoot, role.keyrack) },
+        }),
+        ...(role.mech && {
+          mechFile: { uri: resolve(input.packageRoot, role.mech) },
         }),
       }),
   );

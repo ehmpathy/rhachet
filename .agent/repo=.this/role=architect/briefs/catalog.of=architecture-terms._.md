@@ -18,6 +18,7 @@
 | `domain.thought/define.perspectives.brain_vs_weave_vs_skill` | skill (distilled) · weave (observed) · brain (produced) — each owns its own vocabulary |
 | `domain.thought/define.term.skill.thought-routes` | 🪨 solid · 🔩 rigid · 💧 fluid — the determinism spectrum; to harden is to move toward solid |
 | `domain.thought/define.term.weave.threads` | `WeaveFabric → WeaveThread → WeaveStitch` — what a run was observed to do |
+| `domain.thought/define.term.weave.stitcher-v0.tombstone` | the first harness, gone since v1.55.2: what it was, why it went, where to read it |
 | `domain.thought/define.term.brain.episodes` | `BrainSeries → BrainEpisode → BrainExchange` — compaction ends an episode, never a series |
 | `domain.thought/define.term.brain.focus` | `BrainFocus = { concept, context }` — inferred, curated, never set directly |
 | `domain.thought/define.pattern.brain.episode.fanout_and_revive` | an episode ref is a checkpoint: fan out from it, or revive to it |

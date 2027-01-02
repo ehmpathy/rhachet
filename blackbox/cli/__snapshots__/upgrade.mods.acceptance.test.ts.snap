@@ -33,12 +33,12 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case1.1] two mods
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
-   │  ├─ ↻ .agent/repo=test/role=lifeguard/readme.md (updated)
-   │  ├─ ↻ .agent/repo=test/role=lifeguard/boot.yml (updated)
-   │  ├─ ↻ .agent/repo=test/role=lifeguard/briefs (updated)
-   │  └─ ↻ .agent/repo=test/role=lifeguard/skills (updated)
+   │  ├─ ✓ .agent/repo=test/role=lifeguard/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=lifeguard/boot.yml (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=lifeguard/briefs (unchanged)
+   │  └─ ✓ .agent/repo=test/role=lifeguard/skills (unchanged)
    └─ stats
       ├─ 1 brief(s)
       └─ 1 skill(s)
@@ -47,12 +47,12 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case1.1] two mods
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
-   │  ├─ ↻ .agent/repo=test/role=surfer/readme.md (updated)
-   │  ├─ ↻ .agent/repo=test/role=surfer/boot.yml (updated)
-   │  ├─ ↻ .agent/repo=test/role=surfer/briefs (updated)
-   │  └─ ↻ .agent/repo=test/role=surfer/skills (updated)
+   │  ├─ ✓ .agent/repo=test/role=surfer/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/boot.yml (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/briefs (unchanged)
+   │  └─ ✓ .agent/repo=test/role=surfer/skills (unchanged)
    └─ stats
       ├─ 4 brief(s)
       └─ 2 skill(s)
@@ -117,12 +117,12 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case1] a mod pinn
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
-   │  ├─ ↻ .agent/repo=test/role=surfer/readme.md (updated)
-   │  ├─ ↻ .agent/repo=test/role=surfer/boot.yml (updated)
-   │  ├─ ↻ .agent/repo=test/role=surfer/briefs (updated)
-   │  └─ ↻ .agent/repo=test/role=surfer/skills (updated)
+   │  ├─ ✓ .agent/repo=test/role=surfer/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/boot.yml (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/briefs (unchanged)
+   │  └─ ✓ .agent/repo=test/role=surfer/skills (unchanged)
    └─ stats
       ├─ 4 brief(s)
       └─ 2 skill(s)
@@ -158,7 +158,7 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case2] a release 
 {
   "readout": "🧢 a mod no longer applies
    └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.forbid.wipeouts.md\` matches no briefs file the role holds
-      └─ fix = point the not at a held path, or delete the line
+      └─ solve = point the not at a held path, or delete the line
 
 ",
   "status": 0,
@@ -178,12 +178,12 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case2] a release 
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
-   │  ├─ ↻ .agent/repo=test/role=surfer/readme.md (updated)
-   │  ├─ ↻ .agent/repo=test/role=surfer/boot.yml (updated)
-   │  ├─ ↻ .agent/repo=test/role=surfer/briefs (updated)
-   │  └─ ↻ .agent/repo=test/role=surfer/skills (updated)
+   │  ├─ ✓ .agent/repo=test/role=surfer/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/boot.yml (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/briefs (unchanged)
+   │  └─ ✓ .agent/repo=test/role=surfer/skills (unchanged)
    └─ stats
       ├─ 3 brief(s)
       └─ 2 skill(s)
@@ -194,7 +194,7 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case2] a release 
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.forbid.wipeouts.md\` matches no briefs file the role holds
-         └─ fix = point the not at a held path, or delete the line
+         └─ solve = point the not at a held path, or delete the line
 
 🔭 search for linked roles with hooks...
    └─ .this/any
@@ -208,7 +208,7 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case2] a release 
 
 🧢 a mod no longer applies
    └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: its not \`briefs/rule.forbid.wipeouts.md\` matches no briefs file the role holds
-      └─ fix = point the not at a held path, or delete the line
+      └─ solve = point the not at a held path, or delete the line
 
 ",
 }
@@ -225,12 +225,12 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case3] a stray fi
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
-   │  ├─ ↻ .agent/repo=test/role=surfer/readme.md (updated)
-   │  ├─ ↻ .agent/repo=test/role=surfer/boot.yml (updated)
-   │  ├─ ↻ .agent/repo=test/role=surfer/briefs (updated)
-   │  └─ ↻ .agent/repo=test/role=surfer/skills (updated)
+   │  ├─ ✓ .agent/repo=test/role=surfer/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/boot.yml (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/briefs (unchanged)
+   │  └─ ✓ .agent/repo=test/role=surfer/skills (unchanged)
    └─ stats
       ├─ 4 brief(s)
       └─ 2 skill(s)
@@ -241,7 +241,7 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case3] a stray fi
 🧢 .agent/repo=.mods
    └─ refused, with no linked role to carry it
       └─ .agent/repo=.mods/notes.md — ✋ ConstraintError: a mods dir holds an entry that names no role
-         └─ fix = rename .agent/repo=.mods/notes.md to .agent/repo=.mods/role=<slug>, or move it out of .agent/repo=.mods/
+         └─ solve = rename .agent/repo=.mods/notes.md to .agent/repo=.mods/role=<slug>, or move it out of .agent/repo=.mods/
 
 🔭 search for linked roles with hooks...
    └─ .this/any
@@ -265,7 +265,7 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case3] a stray fi
 
 🧢 a mod no longer applies
    └─ .agent/repo=.mods/notes.md — ✋ ConstraintError: a mods dir holds an entry that names no role
-      └─ fix = rename .agent/repo=.mods/notes.md to .agent/repo=.mods/role=<slug>, or move it out of .agent/repo=.mods/
+      └─ solve = rename .agent/repo=.mods/notes.md to .agent/repo=.mods/role=<slug>, or move it out of .agent/repo=.mods/
 
 ",
 }
@@ -282,13 +282,14 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case4] a modded r
    ├─ links
    │  ├─ ✓ .agent/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
-   │  ├─ ↻ .agent/repo=test/readme.md (updated)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
    │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
-   │  ├─ ↻ .agent/repo=test/role=surfer/readme.md (updated)
-   │  ├─ ↻ .agent/repo=test/role=surfer/boot.yml (updated)
+   │  ├─ ✓ .agent/repo=test/role=surfer/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/boot.yml (unchanged)
    │  ├─ ✓ .agent/repo=test/role=surfer/briefs (unchanged)
-   │  └─ ↻ .agent/repo=test/role=surfer/skills (updated)
+   │  └─ ✓ .agent/repo=test/role=surfer/skills (unchanged)
    └─ stats
+      ├─ 4 brief(s)
       └─ 2 skill(s)
 
 ✨ 1 role(s) linked
@@ -297,7 +298,7 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case4] a modded r
 🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: a linked role dir holds a file no link made (.agent/repo=test/role=surfer/briefs/notes.md)
-         └─ fix = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init --hooks
+         └─ solve = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init
 
 🔭 search for linked roles with hooks...
    └─ .this/any
@@ -321,7 +322,7 @@ exports[`rhx upgrade — a repo with .agent/repo=.mods given: [case4] a modded r
 
 🧢 a mod no longer applies
    └─ role=surfer — ✋ ConstraintError: a linked role dir holds a file no link made (.agent/repo=test/role=surfer/briefs/notes.md)
-      └─ fix = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init --hooks
+      └─ solve = move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init
 
 ",
 }

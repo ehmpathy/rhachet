@@ -1,0 +1,10 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechQuarantineActFaultNodes given: [case1] a quarantine that was just set or lifted when: [t1] a box, a sock, and the disk each refused then: each is told, with what sees to it 1`] = `
+"   ├─ 👉 a keeper's box is not as it is to be yet, and its next call sees to it
+   │  └─ systemd did not stop rhachet-keeper-tide.feed.slice
+   ├─ 👉 no one answered at sock://tide.events of /a/peer, so what waits there runs with its next event · rhx init binds it anew
+   └─ 👉 not on record, since the disk said ENOSPC: no space left on device, write"
+`;
+
+exports[`asMechQuarantineActFaultNodes given: [case1] a quarantine that was just set or lifted when: [t2] the disk alone refused then: that is all that is told 1`] = `"   └─ 👉 not on record, since the disk said EROFS: read-only file system, open"`;

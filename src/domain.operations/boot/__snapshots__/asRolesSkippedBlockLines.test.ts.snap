@@ -1,0 +1,10 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRolesSkippedBlockLines given: [case2] two roles were left out, for two causes when: [t0] the block is made then: it is a block of its own, tagged, one line per role, and closed blank 1`] = `
+"<roles.skipped>
+you are enrolled in each role below, and its boot could not be rendered, so this boot lacks it. mend it, then run rhx init
+- surfschool/surfer, since ✋ ConstraintError: role "surfer" not found
+- surfschool/diver, since ✋ ConstraintError: role 'diver' declares no subject 'gone'
+</roles.skipped>
+"
+`;

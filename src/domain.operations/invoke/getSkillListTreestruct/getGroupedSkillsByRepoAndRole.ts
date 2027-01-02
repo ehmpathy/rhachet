@@ -1,23 +1,23 @@
-import type { RoleSkillExecutable } from '@src/domain.objects/RoleSkillExecutable';
+import type { RoleSkillFound } from '@src/domain.objects/RoleSkill';
 
 /**
  * .what = groups skills by repo > role hierarchy
  * .why = enables treestruct output where skills nest under roles under repos
  */
 export const getGroupedSkillsByRepoAndRole = (input: {
-  skills: RoleSkillExecutable[];
+  skills: RoleSkillFound[];
 }): {
   slugRepo: string;
   roles: {
     slugRole: string;
-    skills: RoleSkillExecutable[];
+    skills: RoleSkillFound[];
   }[];
 }[] => {
   // group skills by repo > role via reduce
   const grouped = input.skills.reduce(
     (acc, skill) => {
-      const repoKey = skill.slugRepo;
-      const roleKey = skill.slugRole;
+      const repoKey = skill.repo;
+      const roleKey = skill.role;
 
       // get or create repo entry
       const repoEntry = acc[repoKey] ?? {};
@@ -33,7 +33,7 @@ export const getGroupedSkillsByRepoAndRole = (input: {
         },
       };
     },
-    {} as Record<string, Record<string, RoleSkillExecutable[]>>,
+    {} as Record<string, Record<string, RoleSkillFound[]>>,
   );
 
   // convert to sorted array format

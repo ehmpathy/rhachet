@@ -1,0 +1,427 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t0] the verbs are listed then: each one is here 1`] = `
+[
+  "rhx get",
+  "rhx set",
+  "rhx del",
+  "rhx roles skills get",
+  "rhx roles skills keepers get",
+  "rhx roles skills keepers del",
+  "rhx roles triggs get",
+  "rhx roles triggs hooks get",
+  "rhx roles triggs crons get",
+  "rhx roles triggs socks get",
+  "rhx roles triggs socks event get",
+  "rhx roles triggs socks event set",
+  "rhx roles triggs socks event del",
+  "rhx roles mech cost",
+  "rhx roles mech statistics",
+  "rhx roles mech ledger",
+  "rhx roles mech quarantine get",
+  "rhx roles mech quarantine set",
+  "rhx roles mech quarantine del",
+  "rhx roles mech quarantine snooze",
+]
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t1] rhx get --help then: it is as snapped 1`] = `
+"Usage: rhx get [options] <address>
+
+show what runs at an address, how it went last, and what stops it
+
+Arguments:
+  address                    hook://brain.<event>, cron://<period>, sock://<stream>, or a skill, by
+                             its name or its skill://… address
+
+Options:
+  --exid <exid>              one event, by its name
+  --status <failed>          each event that failed
+  --for-clone <@:clone>      the events of one clone
+  --for-tree <dir>           another worktree's sock, by that dir
+  --kind <regex>             the events whose whole kind it fits
+  --limit <n>                how many events, the latest first (default: 20)
+  --output <tree|json|echo>  for a person, for a machine, or as a skill reads it on stdin (default:
+                             "tree")
+  -h, --help                 display help for command
+
+each flag but --output is for a sock:// address alone
+
+example
+  $ rhx get hook://brain.onStop
+  $ rhx get git.commit.set
+  $ rhx get sock://github.events --exid gh:82c4
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t2] rhx set --help then: it is as snapped 1`] = `
+"Usage: rhx set [options] <address>
+
+send an event to a sock, or have one that failed run again
+
+Arguments:
+  address                sock://<stream>, the one kind that is sent to
+
+Options:
+  --exid <exid>          with --again, one event, by its name
+  --status <failed>      with --again, each event that failed
+  --for-clone <@:clone>  the events of one clone
+  --for-tree <dir>       another worktree's sock, by that dir
+  --what <json|@stdin>   the event, as {"exid":"gh:82c4","kind":"review","body":null}
+  --again                have an event that failed run once more
+  -h, --help             display help for command
+
+exit 0 = it is kept, or none here wants it. any other exit = it is yours still
+
+example
+  $ rhx set sock://github.events --what @stdin
+  $ rhx set sock://github.events --exid gh:82c4 --again
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t3] rhx del --help then: it is as snapped 1`] = `
+"Usage: rhx del [options] <address>
+
+be told no more of an event that failed
+
+Arguments:
+  address                sock://<stream>
+
+Options:
+  --exid <exid>          one event, by its name
+  --status <failed>      each event that failed
+  --for-clone <@:clone>  the events of one clone
+  --for-tree <dir>       another worktree's sock, by that dir
+  -h, --help             display help for command
+
+example
+  $ rhx del sock://github.events --exid gh:82c4
+  $ rhx del sock://github.events --status failed
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t4] rhx roles skills get --help then: it is as snapped 1`] = `
+"Usage: rhx roles skills get [options]
+
+each skill, by role, and which of them are keepers
+
+Options:
+  --role <role>         its bare name, or <repo>/<role>
+  --output <tree|json>  for a person, or for a machine (default: "tree")
+  -h, --help            display help for command
+
+example
+  $ rhx roles skills get --role surfer
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t5] rhx roles skills keepers get --help then: it is as snapped 1`] = `
+"Usage: rhx roles skills keepers get [options]
+
+each keeper, why it is one, and what it uses against its limits
+
+Options:
+  --skill <skill>       its bare name, or its whole address
+  --output <tree|json>  for a person, or for a machine (default: "tree")
+  -h, --help            display help for command
+
+example
+  $ rhx roles skills keepers get
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t6] rhx roles skills keepers del --help then: it is as snapped 1`] = `
+"Usage: rhx roles skills keepers del [options]
+
+end at once, with no plan first, what one keeper, named by --skill, keeps up, till its next call
+
+Options:
+  --skill <skill>       its bare name, or its whole address
+  --output <tree|json>  for a person, or for a machine (default: "tree")
+  -h, --help            display help for command
+
+example
+  $ rhx roles skills keepers del --skill tide.feed
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t7] rhx roles triggs get --help then: it is as snapped 1`] = `
+"Usage: rhx roles triggs get [options]
+
+each skill that runs on an event of the brain, or on a schedule, or on a stream of events
+
+Options:
+  --role <role>         its bare name, or <repo>/<role>
+  --for-tree <dir>      another worktree, by its dir
+  --output <tree|json>  for a person, or for a machine (default: "tree")
+  -h, --help            display help for command
+
+example
+  $ rhx roles triggs get
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t8] rhx roles triggs hooks get --help then: it is as snapped 1`] = `
+"Usage: rhx roles triggs hooks get [options]
+
+each skill that runs on an event of the brain
+
+Options:
+  --role <role>         its bare name, or <repo>/<role>
+  --for-tree <dir>      another worktree, by its dir
+  --output <tree|json>  for a person, or for a machine (default: "tree")
+  -h, --help            display help for command
+
+example
+  $ rhx roles triggs hooks get
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t9] rhx roles triggs crons get --help then: it is as snapped 1`] = `
+"Usage: rhx roles triggs crons get [options]
+
+each skill that runs on a schedule
+
+Options:
+  --role <role>         its bare name, or <repo>/<role>
+  --for-tree <dir>      another worktree, by its dir
+  --output <tree|json>  for a person, or for a machine (default: "tree")
+  -h, --help            display help for command
+
+example
+  $ rhx roles triggs crons get
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t10] rhx roles triggs socks get --help then: it is as snapped 1`] = `
+"Usage: rhx roles triggs socks get [options]
+
+each skill that runs on a stream of events
+
+Options:
+  --role <role>         its bare name, or <repo>/<role>
+  --for-tree <dir>      another worktree, by its dir
+  --output <tree|json>  for a person, or for a machine (default: "tree")
+  -h, --help            display help for command
+
+example
+  $ rhx roles triggs socks get
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t11] rhx roles triggs socks event get --help then: it is as snapped 1`] = `
+"Usage: rhx roles triggs socks event get [options]
+
+the latest events of a sock
+
+Options:
+  --from-sock <address>      required, as sock://github.events
+  --exid <exid>              one event, by its name
+  --status <failed>          each event that failed
+  --for-clone <@:clone>      the events of one clone
+  --for-tree <dir>           another worktree's sock, by that dir
+  --kind <regex>             the events whose whole kind it fits
+  --limit <n>                how many events, the latest first (default: 20)
+  --output <tree|json|echo>  for a person, for a machine, or as a skill reads it on stdin (default:
+                             "tree")
+  -h, --help                 display help for command
+
+example
+  $ rhx roles triggs socks event get --from-sock sock://github.events --limit 5
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t12] rhx roles triggs socks event set --help then: it is as snapped 1`] = `
+"Usage: rhx roles triggs socks event set [options]
+
+send an event to a sock
+
+Options:
+  --into-sock <address>  required, as sock://github.events
+  --exid <exid>          with --again, one event, by its name
+  --status <failed>      with --again, each event that failed
+  --for-clone <@:clone>  the events of one clone
+  --for-tree <dir>       another worktree's sock, by that dir
+  --what <json|@stdin>   the event, as {"exid":"gh:82c4","kind":"review","body":null}
+  --again                have an event that failed run once more
+  -h, --help             display help for command
+
+exit 0 = it is kept, or none here wants it. any other exit = it is yours still
+
+example
+  $ rhx roles triggs socks event set --into-sock sock://github.events --what @stdin
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t13] rhx roles triggs socks event del --help then: it is as snapped 1`] = `
+"Usage: rhx roles triggs socks event del [options]
+
+be told no more of an event that failed
+
+Options:
+  --from-sock <address>  required, as sock://github.events
+  --exid <exid>          one event, by its name
+  --status <failed>      each event that failed
+  --for-clone <@:clone>  the events of one clone
+  --for-tree <dir>       another worktree's sock, by that dir
+  -h, --help             display help for command
+
+example
+  $ rhx roles triggs socks event del --from-sock sock://github.events --exid gh:82c4
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t14] rhx roles mech cost --help then: it is as snapped 1`] = `
+"Usage: rhx roles mech cost [options]
+
+what each skill used, beside its budget, and which budgets to change
+
+Options:
+  --role <role>         its bare name, or <repo>/<role>
+  --skill <skill>       its bare name, or its whole address
+  --trigg <trigg>       call, hook://brain.<event>, cron://<period>, or sock://<stream>
+  --since <span>        how far back, as PT1H or P30D (default: "P7D")
+  --scope <tree|grove>  this worktree, or every one on the box (default: "tree")
+  --output <tree|json>  for a person, or for a machine (default: "tree")
+  -h, --help            display help for command
+
+example
+  $ rhx roles mech cost --skill git.commit.set --since P7D
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t15] rhx roles mech statistics --help then: it is as snapped 1`] = `
+"Usage: rhx roles mech statistics [options]
+
+who spent the most, and what the watch itself cost
+
+Options:
+  --by <skill|trigg|clone|role>  whom to rank (default: "skill")
+  --since <span>                 how far back, as PT1H or P30D (default: "PT24H")
+  --scope <tree|grove>           this worktree, or every one on the box (default: "tree")
+  --output <tree|json>           for a person, or for a machine (default: "tree")
+  -h, --help                     display help for command
+
+example
+  $ rhx roles mech statistics --by clone --since PT24H
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t16] rhx roles mech ledger --help then: it is as snapped 1`] = `
+"Usage: rhx roles mech ledger [options]
+
+each invocation on record, the newest last
+
+Options:
+  --skill <skill>            its bare name, or its whole address
+  --trigg <trigg>            call, hook://brain.<event>, cron://<period>, or sock://<stream>
+  --clone <@:clone>          one clone, by its slug or its serial
+  --cause <word>             how it went, as refused, quarantined, struck, time.cpu, or lost
+  --since <span>             how far back, as PT1H or P7D (default: "PT1H")
+  --follow                   print each new one as it lands, till you stop it
+  --invocation <invocation>  one alone, by its name, and what it wrote
+  --scope <tree|grove>       this worktree, or every one on the box (default: "tree")
+  --output <tree|json>       for a person, or for a machine, a record per line (default: "tree")
+  -h, --help                 display help for command
+
+example
+  $ rhx roles mech ledger --skill git.commit.set --since PT1H
+  $ rhx roles mech ledger --follow
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t17] rhx roles mech quarantine get --help then: it is as snapped 1`] = `
+"Usage: rhx roles mech quarantine get [options]
+
+which are quarantined, why, since when, and how to lift each
+
+Options:
+  --skill <skill>       its bare name, or its whole address
+  --trigg <trigg>       call, hook://brain.<event>, cron://<period>, or sock://<stream>
+  --clone <@:clone>     one clone, by its slug or its serial
+  --output <tree|json>  for a person, or for a machine (default: "tree")
+  --scope <tree|grove>  this worktree, or every one on the box (default: "tree")
+  -h, --help            display help for command
+
+example
+  $ rhx roles mech quarantine get --skill say.hello
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t18] rhx roles mech quarantine set --help then: it is as snapped 1`] = `
+"Usage: rhx roles mech quarantine set [options]
+
+refuse a skill, a trigg, or a skill on a trigg, till it is lifted
+
+Options:
+  --skill <skill>       its bare name, or its whole address
+  --trigg <trigg>       call, hook://brain.<event>, cron://<period>, or sock://<stream>
+  --clone <@:clone>     one clone, by its slug or its serial
+  --output <tree|json>  for a person, or for a machine (default: "tree")
+  --reason <why>        required, since whoever it stops will read it
+  --scope <tree|grove>  this worktree, or every one on the box (default: "tree")
+  --mode <plan|apply>   show what it would do, or do it (default: "plan")
+  -h, --help            display help for command
+
+example
+  $ rhx roles mech quarantine set --skill say.hello --trigg cron://PT1H --reason 'it thrashes the disk' --mode apply
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t19] rhx roles mech quarantine del --help then: it is as snapped 1`] = `
+"Usage: rhx roles mech quarantine del [options]
+
+lift each that fits the flags, and clear its strikes; with no flag, every one
+
+Options:
+  --skill <skill>       its bare name, or its whole address
+  --trigg <trigg>       call, hook://brain.<event>, cron://<period>, or sock://<stream>
+  --clone <@:clone>     one clone, by its slug or its serial
+  --output <tree|json>  for a person, or for a machine (default: "tree")
+  --scope <tree|grove>  this worktree, or every one on the box (default: "tree")
+  --mode <plan|apply>   show what it would do, or do it (default: "plan")
+  -h, --help            display help for command
+
+example
+  $ rhx roles mech quarantine del --skill say.hello --trigg call --mode apply
+
+"
+`;
+
+exports[`the help of each verb that reads or sets a mech given: [case1] the verbs as the cli has them when: [t20] rhx roles mech quarantine snooze --help then: it is as snapped 1`] = `
+"Usage: rhx roles mech quarantine snooze [options]
+
+quiet the reminder at each stop for a while, once someone is on it; it stays quarantined
+
+Options:
+  --skill <skill>       its bare name, or its whole address
+  --trigg <trigg>       call, hook://brain.<event>, cron://<period>, or sock://<stream>
+  --clone <@:clone>     one clone, by its slug or its serial
+  --output <tree|json>  for a person, or for a machine (default: "tree")
+  --for <span>          how long, PT30M at the most (default: "PT15M")
+  --reason <why>        required, and says who is on it
+  -h, --help            display help for command
+
+example
+  $ rhx roles mech quarantine snooze --skill say.hello --for PT15M --reason 'a person is on it'
+
+"
+`;

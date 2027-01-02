@@ -1,7 +1,7 @@
 /**
  * .what = lightweight brain-focused entry point for rhachet
  * .why = enables consumers to import only brain-related functionality
- *        without pulling in the entire SDK (stitchers, templates, etc.)
+ *        without pulling in the entire SDK (actors, templates, etc.)
  *
  * usage:
  *   import { genContextBrain, BrainAtom, BrainRepl } from 'rhachet/brain';

@@ -195,6 +195,40 @@ describe('rhx clone boot drift (acceptance)', () => {
     });
   });
 
+  given('[case1.1] a repo whose own role has no boot.yml', () => {
+    const repo = useBeforeAll(async () => {
+      const made = await genTestTempRepo({ fixture: 'with-multi-skills' });
+      rmSync(join(made.path, '.agent/repo=.this/role=any/boot.yml'));
+      return made;
+    });
+
+    when('[t0] the onStop hook runs with a serial no clone on disk has', () => {
+      const result = useBeforeAll(async () =>
+        invokeRhachetCliBinary({
+          args: ['roles', 'cost', '--all', '--when', 'hook.onStop'],
+          cwd: repo.path,
+          env: { RHACHET_CLONE_SERIAL: '00000000-0000-0000-0000-000000000000' },
+          logOnError: false,
+        }),
+      );
+
+      then('the stop is refused for the role, and both faults are told', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('it has no boot.yml');
+        expect(result.stderr).toContain('names no on-disk clone');
+      });
+
+      then('each fault opens on one glyph', () => {
+        expect(result.stderr).toContain('💥 MalfunctionError: ');
+        expect(result.stderr).not.toContain('💥 💥');
+      });
+
+      then('the words match snapshot', () => {
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+      });
+    });
+  });
+
   given('[case2] a clone whose boot drifted past the threshold', () => {
     // a clone `@:reviewer` booted on boot v1; the actor boot then moved to v2 and the sweep
     // wrote the drift. every file is plain disk state, so no live brain is needed

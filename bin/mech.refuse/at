@@ -1,0 +1,9 @@
+#!/bin/sh
+# .what = stand in for at inside an invocation: to list a job, read it, or take it away passes, a new one is refused
+# .why  = see ../mech.refuse.sh
+. "${0%/*}/../mech.refuse.sh"
+
+case "$1" in
+  -l | -c | -d | -r | -V) mech_pass at "$@" ;;
+esac
+mech_refuse at

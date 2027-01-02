@@ -1,0 +1,6 @@
+# an invocation stopped at a limit of ours exits 201, no more 124; a hook's own timeout keeps 124 (F345). applied once
+124 for any other `cancelled`, and `timedout`; 2 for `refused`	201 for any other `cancelled`; 124 for `timedout`, as `timeout(1)` has it and as a hook's timeout reads today; 2 for `refused` (F345)
+exit 7 kept, 124 at its wall	exit 7 kept, ended at its wall
+with the dispatcher's own exit 124, which	with the code of the first one: 201 cancelled, 124 timed out, as today, 1 refused or `lost`; which
+one that itself exits 2, and one that itself exits 124:	one that itself exits 2, one that itself exits 201, and one whose own `timeout` ran out, so it exits 124:
+124	201

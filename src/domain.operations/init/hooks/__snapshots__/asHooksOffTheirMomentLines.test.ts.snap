@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asHooksOffTheirMomentLines given: [case1] hooks of each kind when: [t0] the lines are made then: the two that claude has no moment for are named 1`] = `
+"🪝 hooks that do not run at the moment they ask for
+   ├─ surfschool/surfer · rhx tide.pack
+   │  └─ it asks for \`PreCompact\` alone, and never runs
+   ├─ surfschool/surfer · rhx wax.check
+   │  ├─ it asks for \`when: after\`, and runs before the tool
+   │  └─ so an exit 2 of it blocks the call
+   └─ naught to do here, since rhachet itself has no such moment for claude yet"
+`;

@@ -1,0 +1,143 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t0] it is called three times then: each is ended, and the third says it is quarantined 1`] = `
+"✋ ConstraintError: nap.long was cancelled at its budget, and is now quarantined
+   ├─ skill = skill://repo=.this/role=any/skill=nap.long
+   ├─ trigg = call
+   ├─ key = time.wall PT0.5S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 3 of 3 in 1h → quarantined by the roles mech quarantine
+   ├─ every call of it from this worktree is now refused by rhx; a peer worktree is untouched
+   ├─ cpu share = <how it was paced>
+   ├─ solve = have it end sooner; see rhx roles mech cost --skill nap.long
+   │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ once its reason is gone, lift it with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.long --trigg call --mode apply
+"
+`;
+
+exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t0] it is called three times then: the first two say how near it is, and refuse no call yet 1`] = `
+"✋ ConstraintError: nap.long was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=nap.long
+   ├─ trigg = call
+   ├─ key = time.wall PT0.5S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ solve = have it end sooner; see rhx roles mech cost --skill nap.long
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t0] it is called three times then: the first two say how near it is, and refuse no call yet 2`] = `
+"✋ ConstraintError: nap.long was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=nap.long
+   ├─ trigg = call
+   ├─ key = time.wall PT0.5S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 2 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ solve = have it end sooner; see rhx roles mech cost --skill nap.long
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t1] it is called once more then: it is refused, exit 2, and never starts 1`] = `
+"✋ ConstraintError: nap.long is quarantined
+   ├─ reason = 3 strikes in 1h
+   │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
+   │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
+   │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ skill = skill://repo=.this/role=any/skill=nap.long
+   ├─ trigg = call
+   ├─ tree = <tree>
+   ├─ refused by = rhx · this invocation never started
+   ├─ solve = have it end sooner; see rhx roles mech cost --skill nap.long
+   │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ once its reason is gone, lift it with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.long --trigg call --mode apply
+"
+`;
+
+exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t2] it is asked what is quarantined then: \`rhx get\` says the same of that skill 1`] = `
+"🔭 get skill://repo=.this/role=any/skill=nap.long
+   └─ triggs
+      └─ call · quarantined · last refused, <age> ago
+         └─ its quarantine
+            ├─ reason = 3 strikes in 1h
+            │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
+            │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
+            │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
+            ├─ on call · in <tree>
+            ├─ since __TIMESTAMP__ · <age> ago
+            ├─ refused = 1 call since
+            └─ once its reason is gone, lift it with
+               └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.long --trigg call --mode apply
+"
+`;
+
+exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t2] it is asked what is quarantined then: the skill, why, and the command that lifts it 1`] = `
+"⚡ roles mech quarantine get
+   ├─ scope = tree, <tree>
+   ├─ 1 quarantined
+   └─ skill://repo=.this/role=any/skill=nap.long
+      ├─ reason = 3 strikes in 1h
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
+      │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
+      ├─ on call · in <tree>
+      ├─ since __TIMESTAMP__ · <age> ago
+      ├─ refused = 1 call since
+      └─ once its reason is gone, lift it with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.long --trigg call --mode apply
+"
+`;
+
+exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t3] its author mends it, and lifts it with that command then: with it the skill is lifted, and runs 1`] = `
+"⚡ roles mech quarantine del --mode apply
+   ├─ lifted by = a person
+   └─ lifted 1, and cleared the strikes
+      └─ skill://repo=.this/role=any/skill=nap.long
+         └─ on call · in <tree>
+"
+`;
+
+exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t3] its author mends it, and lifts it with that command then: with no --mode it is a plan, and the skill stays refused 1`] = `
+"⚡ roles mech quarantine del --mode plan
+   ├─ would lift 1, and clear the strikes
+   │  └─ skill://repo=.this/role=any/skill=nap.long
+   │     └─ on call · in <tree>
+   └─ to lift it, use --mode apply
+"
+`;
+
+exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past its budget each time when: [t4] it is broken again, three times then: get says that it was lifted before 1`] = `
+"⚡ roles mech quarantine get
+   ├─ scope = tree, <tree>
+   ├─ 1 quarantined
+   └─ skill://repo=.this/role=any/skill=nap.long
+      ├─ reason = 3 strikes in 1h
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
+      │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
+      ├─ on call · in <tree>
+      ├─ since __TIMESTAMP__ · <age> ago
+      ├─ lifted before = at __TIMESTAMP__, by a person
+      └─ once its reason is gone, lift it with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.long --trigg call --mode apply
+"
+`;
+
+exports[`roles.mech.quarantine.acceptance given: [case2] a person with two worktrees when: [t1] they set it for the whole grove then: the other worktree refuses it too, and says whose 1`] = `
+"✋ ConstraintError: say.hello is quarantined
+   ├─ reason = it floods the log
+   ├─ quarantined by = a person, by hand, since __TIMESTAMP__
+   ├─ skill = skill://repo=.this/role=any/skill=say.hello
+   ├─ trigg = call
+   ├─ scope = grove, every worktree on this box
+   ├─ refused by = rhx · this invocation never started
+   └─ once its reason is gone, lift it with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply
+"
+`;

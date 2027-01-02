@@ -106,6 +106,8 @@ export const readStubEnvDumped = async (input: {
   leaf: string | null;
   disableClaudeMds: string | null;
   addDirClaudeMd: string | null;
+  mechKeys: string | null;
+  path: string | null;
 }> => {
   // find the enrolled actor: the one hash actor, else the repo actor
   const actorsDir = join(input.dir, '.agent/.actors');
@@ -147,6 +149,8 @@ export const readStubEnvDumped = async (input: {
     leaf: asField('leaf'),
     disableClaudeMds: asField('disableClaudeMds'),
     addDirClaudeMd: asField('addDirClaudeMd'),
+    mechKeys: asField('mechKeys'),
+    path: asField('path'),
   };
 };
 
@@ -556,9 +560,10 @@ const setAccepted = (input: { dir: string }): void => {
  *
  *   ⚠️ verify every new marker against the RAW BYTES, never against the rendered screen.
  *      the screen is what the escapes produce; the regex reads what precedes them.
+ * .note = the banner says how the session pays: `API Usage Billing` by a key, `Claude Max` by a login
  */
 const CLAUDE_IS_READY =
-  /Welcome|Usage[^\r\n]*Billing|manual[^\r\n]*mode[^\r\n]*on/;
+  /Welcome|Usage[^\r\n]*Billing|Claude[^\r\n]*Max|manual[^\r\n]*mode[^\r\n]*on/;
 
 /**
  * .what = drive claude's folder-trust menu(s) through the outer pty until the brain boots

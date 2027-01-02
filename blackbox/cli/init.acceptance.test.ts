@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
-import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+import { asSnapshotSafe, invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
 describe('rhachet init', () => {
   given('[case1] repo without rhachet.use.ts and without rhachet-roles packages', () => {
@@ -45,8 +45,8 @@ describe('rhachet init', () => {
         }),
       );
 
-      then('exits with non-zero status (package error)', () => {
-        expect(result.status).not.toEqual(0);
+      then('exits 0, since one broken package stops no init', () => {
+        expect(result.status).toEqual(0);
       });
 
       then('stdout reports broken package error', () => {
@@ -65,6 +65,7 @@ describe('rhachet init', () => {
 
       then('stdout shows total errors', () => {
         expect(result.stdout).toContain('error(s) occurred');
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
     });
   });
@@ -89,6 +90,7 @@ describe('rhachet init', () => {
 
       then('stdout shows role linked', () => {
         expect(result.stdout).toContain('1 role(s) linked');
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
     });
 
@@ -101,8 +103,17 @@ describe('rhachet init', () => {
         }),
       );
 
-      then('exits with non-zero status (hook errors propagate)', () => {
-        expect(result.status).not.toEqual(0);
+      then('exits with status 0 (a package that will not load blocks no init)', () => {
+        expect(result.status).toEqual(0);
+      });
+
+      then('stdout says its hooks were left alone, and names the fix', () => {
+        expect(result.stdout).toContain(
+          'hooks left as they were = broken-import/broken',
+        );
+        expect(result.stdout).toContain(
+          'solve = rhx upgrade --roles broken-import/broken',
+        );
       });
 
       then('stdout reports hook discovery error loud and proud', () => {
@@ -112,7 +123,8 @@ describe('rhachet init', () => {
       });
 
       then('stdout shows no roles with hooks (error prevented load)', () => {
-        expect(result.stdout).toContain('no roles with hooks found');
+        expect(result.stdout).toContain('no other role has hooks');
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
     });
   });
@@ -148,15 +160,19 @@ describe('rhachet init', () => {
       });
 
       then('full stdout matches snapshot', () => {
-        expect(result.stdout).toMatchSnapshot();
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
     });
 
-    when('[t1] init without --roles flag', () => {
+    when('[t1] init without --roles flag, in a repo that links no role yet', () => {
+      // a repo of its own: where `[t0]` linked a role, a bare init syncs it and prints no usage
+      const repoBare = useBeforeAll(async () =>
+        genTestTempRepo({ fixture: 'with-roles-packages' }),
+      );
       const result = useBeforeAll(async () =>
         invokeRhachetCliBinary({
           args: ['init'],
-          cwd: repo.path,
+          cwd: repoBare.path,
         }),
       );
 
@@ -170,6 +186,10 @@ describe('rhachet init', () => {
 
       then('stdout lists available roles', () => {
         expect(result.stdout).toContain('tester');
+      });
+
+      then('the whole screen is as a person reads it', () => {
+        expect(asSnapshotSafe(result.stdout)).toMatchSnapshot();
       });
     });
   });
@@ -194,6 +214,7 @@ describe('rhachet init', () => {
 
       then('stderr contains error about --prep requires --roles', () => {
         expect(result.stderr).toContain('--prep requires --roles');
+        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
       });
     });
 
@@ -245,11 +266,11 @@ describe('rhachet init', () => {
         }),
       );
 
-      then('package.json has prepare:rhachet with --hooks', () => {
+      then('package.json has prepare:rhachet with no --hooks, since every init installs them', () => {
         const pkgPath = join(repo.path, 'package.json');
         const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'));
         expect(pkg.scripts['prepare:rhachet']).toEqual(
-          'rhachet init --hooks --roles tester',
+          'rhachet init --roles tester',
         );
       });
 

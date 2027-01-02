@@ -38,7 +38,7 @@ export const asHookDispatcherCommand = (input: {
       {
         manifestPathRel: input.manifestPathRel,
         event: input.event,
-        hint: 'the manifest path is the actor dir, relative to the repo; rename the actor (its slug in actors.yml) to plain characters (letters, digits, `_-./=+@:,`), then rerun `rhx init --hooks`',
+        hint: 'the manifest path is the actor dir, relative to the repo; rename the actor (its slug in actors.yml) to plain characters (letters, digits, `_-./=+@:,`), then rerun `rhx init`',
       },
     );
 

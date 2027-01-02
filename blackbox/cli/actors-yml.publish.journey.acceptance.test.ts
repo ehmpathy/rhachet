@@ -64,6 +64,11 @@ const setSurfschoolPackage = (input: { dir: string; actorsLines: string[] }): vo
     mkdirSync(join(input.dir, 'roles', role, 'skills'), { recursive: true });
     writeFileSync(join(input.dir, 'roles', role, 'readme.md'), `# ${role}\n`);
     writeFileSync(join(input.dir, 'roles', role, 'briefs', `define.${role}.md`), `# ${role}\n`);
+    // a role with a brief ships a boot.yml with a budget, or introspect refuses the package
+    writeFileSync(
+      join(input.dir, 'roles', role, 'boot.yml'),
+      "budget: { tokens: 5000 }\nbriefs: { say: ['**/*.md'] }\n",
+    );
   }
   writeFileSync(
     join(input.dir, 'index.js'),
@@ -77,6 +82,7 @@ const setSurfschoolPackage = (input: { dir: string; actorsLines: string[] }): vo
       '  traits: [],',
       "  briefs: { dirs: { uri: path.join(__dirname, 'roles', slug, 'briefs') } },",
       "  skills: { dirs: { uri: path.join(__dirname, 'roles', slug, 'skills') }, refs: [] },",
+      "  boot: { uri: path.join(__dirname, 'roles', slug, 'boot.yml') },",
       '}));',
       'exports.getRoleRegistry = () => ({',
       "  slug: 'surfschool',",

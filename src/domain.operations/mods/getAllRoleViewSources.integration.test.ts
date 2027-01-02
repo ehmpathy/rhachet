@@ -40,7 +40,8 @@ describe('getAllRoleViewSources', () => {
         expect(error.message).toContain(
           'a modded view of the role has no record of its published sources',
         );
-        expect(error.message).toContain('rhx init --hooks');
+        expect(error.message).toContain('then run rhx init');
+        expect(error.message).not.toContain('--hooks');
         expect(
           asTempDirMasked({
             of: error.message,

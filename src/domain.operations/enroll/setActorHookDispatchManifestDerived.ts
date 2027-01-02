@@ -52,7 +52,7 @@ export const setActorHookDispatchManifestDerived = async (input: {
       'the repo actor settings name a hook dispatcher, but its manifest is absent',
       {
         manifest: relative(input.repoPath, sourcePath),
-        hint: 'run `npx rhx init --hooks` to rewrite the manifest, then enroll again',
+        hint: 'run `npx rhx init` to rewrite the manifest, then enroll again',
       },
     );
 

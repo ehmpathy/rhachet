@@ -13,6 +13,10 @@ term.synonyms.forbidden:
 - kind
 - how
 
+⚠️ this is keyrack's `mech` alone. a role's **mech** is another concept: a skill or a trigg, all that a role can run
+(`term=mech.skill`, `term=mech.trigg`, and `catalog.of=mech._.md` under `briefs/behavior/domain=roles.mech/`). each
+`term=mech.<x>` beside this file is of a role's mech.
+
 ## .what
 
 **how a credential is acquired and delivered** — the one axis that names the machinery behind a

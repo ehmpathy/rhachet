@@ -8,7 +8,7 @@ point the eye at one fact and let the run go on, so both wear `👉`. a halt is 
 `💡`.
 
 ```
-👍  👉 boot set aside 1 role content defect — the clone still boots; each row names how to solve it
+👍  👉 boot set aside 1 role content defect — the clone still boots; each line names how to solve it
 👍  👉 probe-blind (older clone) — verified by transcript
 👎  🟡 boot set aside 1 role content defect — …
 👎  ⚠️ boot set aside 1 role content defect — …

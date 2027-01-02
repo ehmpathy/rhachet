@@ -38,7 +38,7 @@ describe('asRoleModRefusalsUpgradeReadout', () => {
           expect(lines).toEqual([
             '🧢 a mod no longer applies',
             '   ├─ .agent/repo=.mods/notes.md — ✋ ConstraintError: a mods dir holds an entry that names no role',
-            '   │  └─ fix = rename it to role=<slug>',
+            '   │  └─ solve = rename it to role=<slug>',
             '   └─ role=mechanic — ✋ ConstraintError: the mod shadows briefs/rule.md, which the role no longer ships',
           ]);
         },

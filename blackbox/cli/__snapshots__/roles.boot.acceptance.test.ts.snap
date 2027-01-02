@@ -253,10 +253,10 @@ quant
 `;
 
 exports[`rhachet roles boot given: [case6] repo with orphan .md.min when: [t0] roles boot --repo .this --role any then: the receipt of a role that holds an orphan is locked: stderr-orphan-min 1`] = `
-"👉 boot set aside 1 role content defect — each role still boots; each row names how to solve it
+"👉 boot set aside 1 role content defect — each role still boots; each line names how to solve it
    ├─ .agent/repo=.this/role=any/briefs/orphan.md.min
    │  └─ an orphan .md.min, skipped — restore its .md source, or delete the .md.min
-   └─ no stop sweep is armed in this repo, so the next clone born here relays it, and that clone stops until each owned row is repaired
+   └─ no stop sweep is armed in this repo, so the next clone born here relays it, and that clone stops until each owned one is repaired
 
 "
 `;

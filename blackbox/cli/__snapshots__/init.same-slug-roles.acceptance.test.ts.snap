@@ -42,6 +42,10 @@ exports[`rhachet init — two repos that ship one role slug given: [case1] alpha
    └─ boot.md
       └─ created — 2 roles
 
+🔭 search for linked roles with hooks...
+
+🫧 no roles with hooks found
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
@@ -119,16 +123,16 @@ use --repo and/or --role to disambiguate
   },
   "matches": [
     {
+      "repo": "alpha",
+      "role": "surfer",
       "slug": "wax.board",
-      "path": "/TMP_REPO/.agent/repo=alpha/role=surfer/skills/wax.board.sh",
-      "slugRepo": "alpha",
-      "slugRole": "surfer"
+      "path": "/TMP_REPO/.agent/repo=alpha/role=surfer/skills/wax.board.sh"
     },
     {
+      "repo": "beta",
+      "role": "surfer",
       "slug": "wax.board",
-      "path": "/TMP_REPO/.agent/repo=beta/role=surfer/skills/wax.board.sh",
-      "slugRepo": "beta",
-      "slugRole": "surfer"
+      "path": "/TMP_REPO/.agent/repo=beta/role=surfer/skills/wax.board.sh"
     }
   ]
 }
@@ -166,6 +170,8 @@ exports[`rhachet init — two repos that ship one role slug given: [case1] alpha
            that repo's to raise, so \`roles boot\` warns on it rather than halts. upgrade
            the package, or raise it upstream. (2 of 2 here)
 
+⚡ roles mech cost
+   └─ __BY_THE_LEDGER_OF_THIS_BOX__
 "
 `;
 

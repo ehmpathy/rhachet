@@ -1,0 +1,30 @@
+#!/bin/sh
+# .what = stand in for systemctl inside an invocation: to start or enable a unit of this person's is refused, all else passes
+# .why  = see ../mech.refuse.sh
+. "${0%/*}/../mech.refuse.sh"
+
+# the verb is the first word that is no flag, nor the value of one, wherever `--user` stands
+whose=''
+verb=''
+is_value=''
+for word in "$@"; do
+  if [ -n "$is_value" ]; then
+    is_value=''
+    continue
+  fi
+  case "$word" in
+    --user) whose='user' ;;
+    -[tpPsnoHM] | --type | --state | --property | --signal | --lines | --output | --host | --machine | --root | --image | \
+      --job-mode | --kill-whom | --kill-value | --what | --timestamp | --message | --preset-mode | --check-inhibitors)
+      is_value='yes'
+      ;;
+    -*) ;;
+    *) [ -z "$verb" ] && verb="$word" ;;
+  esac
+done
+case "$whose $verb" in
+  'user start' | 'user restart' | 'user reload-or-restart' | 'user enable' | 'user reenable' | 'user link')
+    mech_refuse "systemctl --user $verb"
+    ;;
+esac
+mech_pass systemctl "$@"

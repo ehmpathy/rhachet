@@ -102,7 +102,7 @@ export const getAllRepoThisRolesWithHooks = (input: {
     if (read === null) continue;
 
     // a spec that will not parse arms the sweep: its budget is unknown, not absent, so a broken
-    //   carrier never retracts the arm its author declared. the stop then holds on the spec
+    //   carrier never retracts the arm its author declared. the stop then refuses over the spec
     //   itself (`rule.forbid.content-checks-that-halt-enroll`). a parsed spec arms by its budget
     if (!read.fault && !read.spec?.budget) continue;
 

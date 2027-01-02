@@ -48,15 +48,15 @@ rhachet provides multiple entry points for optimal load times:
 
 | entry point        | what                                | when to use                              |
 | ------------------ | ----------------------------------- | ---------------------------------------- |
-| `rhachet`          | full SDK                            | need stitchers, templates, full features |
+| `rhachet`          | full sdk                            | you want it all, from one import         |
 | `rhachet/brains`   | brain objects + operations          | brain discovery, context creation        |
 | `rhachet/actors`   | actor + role objects + operations   | actor creation, role operations          |
 
 ## lightweight imports
 
 ```ts
-// full SDK — loads all modules
-import { genActor, genContextBrain, Stitcher } from 'rhachet';
+// full sdk — loads all modules
+import { genActor, genContextBrain, RoleRegistry } from 'rhachet';
 
 // brain-focused — loads only brain-related code
 import { genContextBrain, BrainAtom, BrainRepl } from 'rhachet/brains';
@@ -65,7 +65,7 @@ import { genContextBrain, BrainAtom, BrainRepl } from 'rhachet/brains';
 import { genActor, Actor, Role } from 'rhachet/actors';
 ```
 
-use the lightweight entry points when you only need a subset of rhachet functionality. this significantly improves import time for applications that don't need stitchers, templates, or weave composition.
+use the lightweight entry points when you only need a subset of rhachet. they import much faster than the full sdk.
 
 ---
 
@@ -171,7 +171,7 @@ browse the same briefs robots get booted with. invoke the same skills they dispa
 
 #### role hooks — one dispatcher per event
 
-for claude code, `rhx init --hooks` writes each role's hook rules into one manifest per brain dir, and one dispatcher hook per claude event into the settings:
+for claude code, `rhx init` writes each role's hook rules into one manifest per brain dir, and one dispatcher hook per claude event into the settings:
 
 ```
 .agent/.actors/<actor>/brain/.claude/
@@ -181,7 +181,7 @@ for claude code, `rhx init --hooks` writes each role's hook rules into one manif
 
 - a tool call starts one process, which runs every rule whose matcher fits, each as it ran alone, and merges their verdicts as claude merges separate hooks
 - the manifest reads as plain text: each row follows a `#` line that names its event, matcher, timeout, author and command
-- `/hooks` and `claude --debug` show the dispatcher, not each rule. a blocked call ends with one `🪝 hooks.dispatch <Event> blocked by <rule file>` line per blocker
+- `/hooks` and `claude --debug` show the dispatcher, not each rule. a blocked call ends with one `🪝 brain.hooks.dispatch <Event> blocked by <rule file>` line per blocker
 - to see why a rule did or did not fire, replay the call by hand (no restart), or trace every event a seat dispatches (set before the seat starts):
 
 ```sh
@@ -191,7 +191,53 @@ export RHACHET_HOOKS_DISPATCH_TRACE=/tmp/hooks.trace.log   # each event appends 
 export RHACHET_HOOKS_DISPATCH_SOURCE=0                     # run each rule as `bash <file>`, never sourced, as on bash < 5
 ```
 
-- a manifest that is absent, of another version, or malformed fails closed and names the fix: `npx rhx init --hooks`. after a merge conflict in the manifest, take either side and rerun `npx rhx init --hooks`; it rewrites the manifest from the roles
+- a manifest that is absent, of another version, or malformed fails closed and names the fix: `npx rhx init`. after a merge conflict in the manifest, take either side and rerun `npx rhx init`; it rewrites the manifest from the roles
+
+### budgets, quarantine, crons, and socks
+
+every skill runs as one measured invocation. a role says what its skills may spend, and what runs them with no one there to call: a hook on a brain event, a cron on a clock, a sock on a stream of events. the os waits; rhachet has no daemon, and needs no root.
+
+a role of your own repo writes it in `.agent/repo=.this/role=<role>/mech.yml`:
+
+```yaml
+budget:
+  per:
+    default:                # for each skill and trigg with none of its own
+      time:
+        wall: 'PT90S'
+skills:
+  git.repo.test:
+    budget:
+      iron:
+        ram:
+          size: 'GiB 2'
+triggs:
+  cron:
+    - source: rhx get cron://PT1H --output echo
+      invoke: rhx git.repo.bundle
+  sock:
+    - source: rhx get sock://github.events --output echo
+      filter:
+        what: review
+      invoke: rhx git.pull.on-event
+```
+
+then `npx rhx init` installs each trigg. a file with a mistake never blocks an init, an enroll, or a boot: what is broken is skipped and named, with its fix.
+
+- **a budget binds only where someone wrote one.** past it, the invocation is ended, and that is a strike; past a rate, it is slowed instead. the third strike within an hour quarantines that skill, on that trigg, in that worktree
+- **a repo has the last word.** `.agent/budget.mech.yml` caps every role in the repo, caps one trigg, or forbids it
+- **a process left alive on purpose** is a keeper: a skill with `keeper: { reason }`. any other leftover is ended with its invocation
+- **linux with systemd** for crons, socks, and limits. elsewhere, skills and hooks run as before, unwatched
+
+```sh
+rhx roles mech cost                       # what each skill and trigg used, beside its limits
+rhx roles triggs get                      # what runs here on its own
+rhx get cron://PT1H                       # last tick, next tick, and what runs on it
+rhx set sock://github.events --what @stdin   # send an event
+rhx roles mech quarantine get             # what is stopped, why, and the command that lifts it
+```
+
+see [how to declare a mech](.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech/howto.declare-a-mech.md) and [each key and its layers](.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.budget/define.mech-yml-layers.md).
 
 ### enroll
 
@@ -563,8 +609,10 @@ run `repo introspect` to generate the manifest from your package's `getRoleRegis
 
 ```sh
 npx rhachet repo introspect
-# creates rhachet.repo.yml at package root
+# creates rhachet.repo.yml at package root, and a mech.yml in each role that declares mechs
 ```
+
+it is also the release gate: a role that is not fit to ship is refused, exit 2, with every fault named at once and what to add. each skill and trigg needs a budget, each role a `boot.yml` with a `budget.tokens`, and each hook must be one `rhx` call of a skill. [the whole list](.agent/repo=.this/role=any/briefs/behavior/domain=roles.mech.budget.layer/inventory.of=guarantee.case=g008-what-fails-a-role-packages-build.md).
 
 preview before write:
 
@@ -601,6 +649,8 @@ roles:
 | `roles.briefs.dirs` | path(s) to briefs directories           |
 | `roles.skills.dirs` | path(s) to skills directories           |
 | `roles.inits.dirs`  | path(s) to inits directories (optional) |
+| `roles.boot`        | path to its `boot.yml` (optional)       |
+| `roles.mech`        | path to its `mech.yml` (optional)       |
 
 ---
 

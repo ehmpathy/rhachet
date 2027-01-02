@@ -1,0 +1,21 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`getAllMechNoticesOfKeepers given: [case1] a keeper that a role here has when: [t1] it is up then: the person is told, with what ends it 1`] = `
+"└─ skill://repo=.this/role=any/skill=use.testdb
+   ├─ reason = tests in later turns share one postgres
+   ├─ box = <slice> · up <span> · by call
+   ├─ against its limits = <figures>
+   └─ end it with rhx roles skills keepers del --skill use.testdb"
+`;
+
+exports[`getAllMechNoticesOfKeepers given: [case2] its role says no more that it is a keeper when: [t0] the flat file has it yet, and once it has it no more then: its box is told, with an init as what ends it 1`] = `
+"└─ a keeper of the test · no role here has that keeper any more
+   ├─ box = <slice> · up
+   └─ solve = rhx init, which ends it"
+`;
+
+exports[`getAllMechNoticesOfKeepers given: [case2] its role says no more that it is a keeper when: [t0] the flat file has it yet, and once it has it no more then: its box is told, with an init as what ends it 2`] = `
+"└─ a keeper of the test · no role here has that keeper any more
+   ├─ box = <slice> · up
+   └─ solve = rhx init, which ends it"
+`;

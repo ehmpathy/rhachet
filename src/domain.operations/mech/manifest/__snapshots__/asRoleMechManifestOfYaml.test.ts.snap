@@ -1,0 +1,205 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRoleMechManifestOfYaml a key no one here knows, in a file that rhachet wrote: that version is named, for \`jitter: PT5M\` 1`] = `"\`jitter\` is no key of a trigg. it takes \`kind\`, \`source\`, \`filter\`, \`invoke\`, \`budget\`. did you mean \`filter\`? rhachet 9.4.0 wrote this file, and where that is later than the one here, \`rhx upgrade\` gets one that reads it"`;
+
+exports[`asRoleMechManifestOfYaml a key no one here knows, in a file that rhachet wrote: that version is named, for \`priority: 5\` 1`] = `"\`priority\` is no key of a trigg. it takes \`kind\`, \`source\`, \`filter\`, \`invoke\`, \`budget\`. rhachet 9.4.0 wrote this file, and where that is later than the one here, \`rhx upgrade\` gets one that reads it"`;
+
+exports[`asRoleMechManifestOfYaml a typo in a file that rhachet wrote: the name it is near, then that version 1`] = `"\`tmie\` is no key of a budget. it takes \`time\`, \`iron\`, \`proc\`, \`reason\`. did you mean \`time\`? rhachet 9.4.0 wrote this file, and where that is later than the one here, \`rhx upgrade\` gets one that reads it"`;
+
+exports[`asRoleMechManifestOfYaml each fault as its author reads it 1`] = `
+"unread · line 3
+  \`eco.burn\` is there twice in one group. keep one
+  meanwhile: as its last version decides
+
+unread · line 2
+  it starts with a tab. indent with spaces
+  meanwhile: as its last version decides
+
+unread · line 2
+  it has no space after the colon. put one there
+  meanwhile: as its last version decides
+
+unread · line 2
+  it has the conflict lines of a merge that was not finished. pick a side, and take those lines out
+  meanwhile: as its last version decides
+
+unread · line 2
+  it has invalid yaml. mend the line where it breaks · the parser says "Unexpected scalar at node end"
+  meanwhile: as its last version decides
+
+unread · line 1
+  it is "to be written", where a group of keys goes, as \`budget:\`
+  meanwhile: as its last version decides
+
+unread · line 1
+  it is a list, where a group of keys goes, as \`budget:\`
+  meanwhile: as its last version decides
+
+unread · line 2
+  \`*small\` stands for no anchor above it. write the value itself
+  meanwhile: as its last version decides
+
+ignored · line 7 · skills.eco.burn.budget.time.cpu
+  "fast" is no duration. write one as 'PT15S'
+  meanwhile: budget.per.default.time.cpu = 'PT15S' (the role's own)
+
+ignored · line 3 · skills.eco.burn.budget.iron.ram.size
+  512 is no amount of B: it has no unit. write 'MiB 512'
+  meanwhile: budget.per.maximum.iron.ram.size = 'GiB 2' (the role's own), or the repo's default, where it has one
+
+ignored · line 1 · skills.eco.burn.budget.proc.depth
+  "MiB 4" is no amount of TASK: its unit is not TASK. write 'TASK 4'
+  meanwhile: the repo's own, where .agent/budget.mech.yml has one
+
+ignored · line 1 · skills.eco.burn.budget.iron.ram.size
+  'B 0' is naught at all, and a skill needs some. write it as 'MiB 256'
+  meanwhile: the repo's own, where .agent/budget.mech.yml has one
+
+ignored · line 1 · skills.eco.burn.budget.time.wall
+  "PT0S" is no time at all. write one above zero, as 'PT15S'
+  meanwhile: the repo's own, where .agent/budget.mech.yml has one
+
+ignored · line 1 · skills.eco.burn.budget.iron.disk.size
+  "5gb" is no amount of B: it has to be a unit, a space, and a number. write 'GiB 5'
+  meanwhile: no limit of it
+
+ignored · line 1 · budget.iron.cpu.size
+  \`size\` is no key of \`iron.cpu\`. it takes \`rate\`
+  meanwhile: each other key of it, as written
+
+ignored · line 1 · budget.iron.ram.size
+  \`ram.size\` is no key of \`iron\`. it takes \`cpu\`, \`ram\`, \`disk\`. write it as \`ram: { size: … }\`
+  meanwhile: each other key of it, as written
+
+ignored · line 2 · budget.time
+  it is "PT5M", where a group of keys goes: \`wall\`, \`cpu\`
+  meanwhile: each other key of it, as written
+
+ignored · line 1 · budget.reason
+  it is a list, where a sentence goes: why a value is as it is, with the measured figure
+  meanwhile: each value beside it, with no reason shown
+
+ignored · line 4 · budget.sum.time.wall
+  a sum is what runs at one moment, and time has none. take it out, or write it with no \`sum\` in front, as a maximum
+  meanwhile: no sum of it, from here
+
+ignored · line 1 · budget.per.default.iron.disk.size
+  it would fence each skill here that has none. write it on the skill that fills the disk
+  meanwhile: no default of it, from here
+
+ignored · line 3 · budget.per.defaults
+  \`defaults\` is no key of \`per\`. it takes \`default\`, \`maximum\`. did you mean \`default\`?
+  meanwhile: each other key of it, as written
+
+lowered · line 6 · budget.per.maximum.time.wall
+  it is said twice: 'PT90M' here, and 'PT60M' at \`budget.time.wall\`, which is the same key. the lower one counts. write it once
+  meanwhile: budget.time.wall = 'PT60M'
+
+lowered · line 2 · budget.iron.ram.size
+  it is said twice: 'GiB 1' here, and 'MiB 512' at \`budget.per.maximum.iron.ram.size\`, which is the same key. the lower one counts. write it once
+  meanwhile: budget.per.maximum.iron.ram.size = 'MiB 512'
+
+ignored · line 6 · triggs.cron[cron://P1D · rhx eco.digest].budget.time.wall
+  "long" is no duration. write one as 'PT15S'
+  meanwhile: skills.eco.digest.budget.time.wall = 'PT9M'
+
+ignored · line 5 · triggs.cron[cron://P1D · rhx eco.digest].budget.proc.width
+  it is the skill's: how many run side by side on one trigg, whoever declared it. write it at \`skills.eco.digest.budget\`
+  meanwhile: the repo's own, where .agent/budget.mech.yml has one
+
+ignored · line 3 · skills.use.testdb.keeper
+  it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
+  meanwhile: as its last version decides
+
+ignored · line 1 · skills.use.testdb.keeper
+  it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
+  meanwhile: as its last version decides
+
+ignored · line 3 · skills.eco.burn.budgets
+  \`budgets\` is no key of a skill. it takes \`keeper\`, \`budget\`. did you mean \`budget\`?
+  meanwhile: each other key of it, as written
+
+skipped · line 2 · skills.skill://repo=.this/role=any/skill=eco.burn
+  the file is of one role, so a skill goes by its name there. write \`eco.burn:\`
+  meanwhile: as its last version decides
+
+skipped · line 2 · skills.shell://check.sh
+  'shell://check.sh' is no address. a hook that is a plain command goes by the one \`rhx roles mech cost\` prints, as 'shell://repo=<repo>/role=<role>/file=<path>'
+  meanwhile: as its last version decides
+
+skipped · line 2 · skills
+  it is a list, where a group of keys goes: each skill by its name, as \`git.repo.test:\`
+  meanwhile: as its last version decides
+
+skipped · line 1 · trigs
+  \`trigs\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`triggs\`?
+  meanwhile: as its last version decides
+
+skipped · line 5 · triggs.hooks
+  \`hooks\` is no key of \`triggs\`. it takes \`hook\`, \`cron\`, \`sock\`. did you mean \`hook\`?
+  meanwhile: as its last version decides
+
+skipped · line 5 · triggs.hook
+  it is a group of keys, where a list goes. start each trigg with \`- source:\`
+  meanwhile: as its last version decides
+
+skipped · line 9 · triggs.hook[hook://brain.onTool · rhx eco.lint]
+  \`batch\` is no key of a trigg. it takes \`kind\`, \`source\`, \`filter\`, \`invoke\`, \`budget\`
+  meanwhile: as its last version decides
+
+skipped · line 6 · triggs.hook[hook://brain.onTool · rhx eco.lint]
+  it has no \`filter\`. write \`filter: null\` for every event, or pick some, as \`filter: { what: 'Write|Edit', when: after }\`
+  meanwhile: as its last version decides
+
+skipped · line 7 · triggs.hook[hook://brain.onStop · rhx eco.lint]
+  'hook://brain.onStop' has no kinds of event to pick from. write \`filter: null\`
+  meanwhile: as its last version decides
+
+skipped · line 7 · triggs.hook[hook://brain.onBoot · rhx eco.lint]
+  \`when\` is no key of the \`filter\` of 'hook://brain.onBoot'. it takes \`what\`
+  meanwhile: as its last version decides
+
+skipped · line 7 · triggs.hook[hook://brain.onTool · rhx eco.lint]
+  its pattern 'Write|(Edit' won't compile as a regex. write it as 'Write|Edit', or \`filter: null\` for every event
+  meanwhile: as its last version decides
+
+skipped · line 7 · triggs.hook[hook://brain.onTool · rhx eco.lint]
+  its pattern 'mcp__\\w+' has syntax that bash and a brain read apart. write a list, as 'Write|Edit', or a plain regex, as 'mcp__.*': no \\d \\w \\s \\b, no (?…), no lazy one
+  meanwhile: as its last version decides
+
+skipped · line 7 · triggs.hook[hook://brain.onTool · rhx eco.lint]
+  its \`when\` is "amid". it is \`before\`, \`after\`, or left out, which is each side of its call
+  meanwhile: as its last version decides
+
+skipped · line 7 · triggs.hook[hook://brain.onBoot · rhx eco.lint]
+  its pattern 'startup' names no boot, so it would never run. a boot is \`SessionStart\`, \`PreCompact\`, \`PostCompact\`, as \`filter: { what: 'PostCompact' }\`, or \`filter: null\` for every one
+  meanwhile: as its last version decides
+
+skipped · line 6 · triggs.hook[hook://brain.onTools · rhx eco.lint]
+  'hook://brain.onTools' is no event of the brain. did you mean 'hook://brain.onTool'?
+  meanwhile: as its last version decides
+
+skipped · line 8 · triggs.hook[hook://brain.onTool · rhx eco.lint | tail -5]
+  \`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and it has a pipe outside single quotes. what is more than that goes in the skill
+  meanwhile: as its last version decides
+
+skipped · line 9 · triggs.hook[hook://brain.onTool · rhx eco.lint]
+  its \`kind\` is "cron", and it is in the list of \`hook\`. take the key out: the list says it
+  meanwhile: as its last version decides
+
+skipped · line 5 · triggs.cron[cron://P1D · rhx eco.digest]
+  a cron has no \`filter\`, since each tick is alike. take it out
+  meanwhile: as its last version decides
+
+skipped · line 3 · triggs.cron[no source · no invoke]
+  it has no \`source\`. write one, as \`source: rhx get cron://PT1H --output echo\`. and it has no \`invoke\`. write one, as \`invoke: rhx git.repo.bundle\`
+  meanwhile: as its last version decides
+
+skipped · line 3 · triggs.cron[no source · no invoke]
+  it is "rhx eco.digest", where a group of keys goes: \`source\`, \`invoke\`
+  meanwhile: as its last version decides
+
+skipped · line 5 · triggs.cron[cron://P1D · rhx eco.digest]
+  a trigg above it has the same \`source\` and \`invoke\`, so both would run for one event. widen the \`filter\` of the one above, and take this one out
+  meanwhile: the trigg above it"
+`;

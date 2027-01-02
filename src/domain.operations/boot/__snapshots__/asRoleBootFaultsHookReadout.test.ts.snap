@@ -1,0 +1,23 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRoleBootFaultsHookReadout given: [case1] two roles that no boot has when: [t0] a stop is told then: each is named with why, its fix, and the init that ends it 1`] = `
+"🧢 roles cost --all --when hook.onStop
+   ├─ ✋ ConstraintError: 2 roles of this repo left out of each boot, held at the first stop of each turn until cured
+   │  ├─ .this/shaper
+   │  │  └─ no such brief
+   │  └─ .this/surfer
+   │     ├─ its brief quotes the boundary
+   │     └─ hint = name it another way
+   └─ solve = mend each, then run rhx init
+"
+`;
+
+exports[`asRoleBootFaultsHookReadout given: [case2] one role that no boot has when: [t0] a stop is told then: the head counts one, and the cure is the same 1`] = `
+"🧢 roles cost --all --when hook.onStop
+   ├─ ✋ ConstraintError: 1 role of this repo left out of each boot, held at the first stop of each turn until cured
+   │  └─ .this/surfer
+   │     ├─ its brief quotes the boundary
+   │     └─ hint = name it another way
+   └─ solve = mend each, then run rhx init
+"
+`;

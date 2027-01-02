@@ -11,6 +11,31 @@
   "explicit": [
     {
       "patterns": ["realbrain.acceptance.test.ts"]
+    },
+    // these run a skill under a real limit, so they need cgroups by the runner's user manager
+    {
+      "patterns": [
+        "cli/mech.bundle.acceptance.test.ts",
+        "cli/init.mechs.faults.acceptance.test.ts",
+        "cli/init.mechs.upgrade.acceptance.test.ts",
+        "cli/roles.mech.budget.acceptance.test.ts",
+        "cli/roles.mech.incident.acceptance.test.ts",
+        "cli/roles.mech.journey.acceptance.test.ts",
+        "cli/roles.mech.lifts.acceptance.test.ts",
+        "cli/roles.mech.notices.acceptance.test.ts",
+        "cli/roles.mech.quarantine.acceptance.test.ts",
+        "cli/roles.mech.reports.acceptance.test.ts",
+        "cli/roles.skills.keepers.acceptance.test.ts",
+        "cli/roles.triggs.crons.acceptance.test.ts",
+        "cli/roles.triggs.socks.acceptance.test.ts",
+        "cli/hooks.dispatch.mech.acceptance.test.ts",
+        "cli/hooks.dispatch.mech.guards.acceptance.test.ts",
+        "cli/run.skill.performance.collocated.acceptance.test.ts"
+      ]
+    },
+    // these need the same, and wait on the real ticks of a timer, so they are apart from the rest
+    {
+      "patterns": ["cli/roles.mech.walks.acceptance.test.ts"]
     }
   ],
   "dynamic": {

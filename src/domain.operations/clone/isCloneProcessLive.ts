@@ -1,5 +1,16 @@
+import { now, toMilliseconds, toMillisecondsSinceEpoch } from 'iso-time';
+
 import type { CloneOndisk } from '@src/domain.objects/CloneOndisk';
+import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 import { getHomeHash } from '@src/infra/host/getHomeHash';
+import { getProcessAgeMsOrNull } from '@src/infra/host/getProcessAgeMsOrNull';
+
+/**
+ * .what = how much younger than its clone's record a process may be, and still be that clone's
+ * .why = the record's time is by the wall clock, which someone may set. a live clone read as dead would lose
+ *   its crons, and a dead one read as live only keeps them for a while, so the doubt goes to `live`
+ */
+const YOUNGER_MOST = 'PT1H';
 
 /**
  * .what = is a socketless clone's brain-cli process still alive ON THIS HOST?
@@ -15,27 +26,32 @@ import { getHomeHash } from '@src/infra/host/getHomeHash';
  *
  * .note = `process.kill(pid, 0)` sends no signal; it only asks "does this pid
  *   exist and may i signal it?". it throws ESRCH when the pid is gone (dead), and
- *   EPERM when the pid exists but is owned by another user (alive, just not ours) —
- *   so ESRCH is the only "not alive" answer; any other outcome means the pid is
- *   taken, hence alive.
- * .note = PID-REUSE hazard (the refinement, not yet closed): the os recycles pids,
- *   so a finished clone whose pid was reused by an unrelated process would read
- *   alive here. the guard is to compare the live pid's /proc START TIME against the
- *   recorded `hostPidStartedAt` (computeCloneOrphanVerdict already folds this in) —
- *   but `hostPidStartedAt` is a wall-clock `now()` today, not a /proc value, so the
- *   guard cannot fire until genClone records the true /proc start-time (ledger
- *   row 11). this leaf is the ONE seam that refinement slots into.
+ *   EPERM when the pid exists but is owned by another user (alive, just not ours)
+ * .note = a pid of zero or less names a whole group of processes, and `-1` names all.
+ *   a brain that never spawned is recorded so, and is dead
+ * .note = the os uses a pid again once its process ended, and all of them after a
+ *   reboot. so a process much younger than the record is some other one
  */
 export const isCloneProcessLive = (input: { clone: CloneOndisk }): boolean => {
+  const { hostHash, hostPid, hostPidStartedAt } = input.clone;
+
   // a clone on another host is not ours to probe — read NOT alive (→ DEAD)
-  if (input.clone.hostHash !== getHomeHash()) return false;
+  if (hostHash !== getHomeHash()) return false;
+  if (hostPid <= 0) return false;
 
   // ask the os whether the recorded pid still names a live process
   try {
-    process.kill(input.clone.hostPid, 0);
-    return true;
+    process.kill(hostPid, 0);
   } catch (error) {
     // ESRCH = no such process (dead); EPERM = exists but not ours (alive)
-    return (error as NodeJS.ErrnoException)?.code === 'EPERM';
+    if (asErrnoCode({ error }) !== 'EPERM') return false;
   }
+
+  // and whether that process was there when the record was made
+  const ageMs = getProcessAgeMsOrNull({ pid: hostPid });
+  if (ageMs === null) return true;
+  const ageOfRecordMs =
+    toMillisecondsSinceEpoch(now()) -
+    toMillisecondsSinceEpoch(hostPidStartedAt);
+  return ageMs + toMilliseconds(YOUNGER_MOST) > ageOfRecordMs;
 };

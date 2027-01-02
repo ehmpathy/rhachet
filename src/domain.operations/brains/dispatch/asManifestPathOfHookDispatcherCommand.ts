@@ -20,7 +20,7 @@ export const asManifestPathOfHookDispatcherCommand = (input: {
       {
         command: input.command,
         shape: 'bash <bin>/hooks.dispatch.sh <manifest> <event>',
-        hint: 'run `rhx init --hooks` to rewrite each dispatcher hook',
+        hint: 'run `rhx init` to rewrite each dispatcher hook',
       },
     );
   return words[2]!;

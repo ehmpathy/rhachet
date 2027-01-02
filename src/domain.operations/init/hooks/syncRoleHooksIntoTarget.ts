@@ -2,6 +2,7 @@ import type { BrainSpecifier } from '@src/domain.objects/BrainSpecifier';
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import type { Role } from '@src/domain.objects/Role';
+import type { HasHooksRead } from '@src/domain.objects/RoleHooksRead';
 import {
   type HookDispatchSwap,
   setHookDispatchersForTarget,
@@ -27,7 +28,7 @@ import { isActorHookSyncFault } from './isActorHookSyncFault';
 export const syncRoleHooksIntoTarget = async (
   input: {
     authorsDesired: Set<string>;
-    roles: HasRepo<Role>[];
+    roles: HasHooksRead<HasRepo<Role>>[];
     brains: BrainSpecifier[] | null;
     configTargetDir: string | null;
   },

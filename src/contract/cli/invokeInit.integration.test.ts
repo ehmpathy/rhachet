@@ -3,6 +3,8 @@ import { Command } from 'commander';
 import { genTempDir, given, then, when } from 'test-fns';
 
 import { setSampleRepoCommitted } from '@src/.test/assets/setSampleRepoCommitted';
+import { daoMechNotice } from '@src/access/daos/daoMechNotice';
+import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { getPreprocessedRoleArgv } from '@src/domain.operations/roles/deltas/getPreprocessedRoleArgv';
 
 import {
@@ -35,12 +37,18 @@ import { invokeInit } from './invokeInit';
  * .note = the cut anchors on the LAST `✨` summary line, so any NEW report line the
  *   migration grows is included rather than filtered out. a prefix allowlist would have
  *   dropped it in silence, which is `rule.forbid.failhide` at the mask grain
+ * .note = the report of the hook sync, `🔭` through `🧢`, is cut too. jest can load no role package by a dynamic
+ *   import, so what it says here is of jest alone. `blackbox/cli/init.hooks` pins it on the real program
  */
 const asMigrationReportOnly = (output: string): string => {
-  const lastSummaryAt = output.lastIndexOf('\n✨ ');
-  if (lastSummaryAt === -1) return output.trim();
-  const afterSummaryBlock = output.indexOf('\n', lastSummaryAt + 1);
-  return output.slice(afterSummaryBlock + 1).trim();
+  const [whole = '', afterHooks = ''] = output.split(
+    /\n🔭 search for linked roles with hooks[\s\S]*?(?=\n💡 tip)/,
+  );
+  const lastSummaryAt = whole.lastIndexOf('\n✨ ');
+  const afterSummaryBlock = whole.indexOf('\n', lastSummaryAt + 1);
+  const migration =
+    lastSummaryAt === -1 ? whole : whole.slice(afterSummaryBlock + 1);
+  return `${migration}${afterHooks}`.trim();
 };
 
 /**
@@ -455,8 +463,9 @@ describe('invokeInit (integration)', () => {
       },
     );
 
-    when('invoked without flags', () => {
+    when('invoked without flags, where no role is', () => {
       beforeEach(() => {
+        rmSync(join(testDir, '.agent'), { recursive: true, force: true });
         writeFileSync(
           resolve(testDir, 'package.json'),
           JSON.stringify({
@@ -559,7 +568,7 @@ describe('invokeInit (integration)', () => {
         );
       });
 
-      then('it should upsert prepare:rhachet with --hooks', async () => {
+      then('it should upsert prepare:rhachet without --hooks', async () => {
         await program.parseAsync(
           ['init', '--prep', '--hooks', '--roles', 'mechanic'],
           { from: 'user' },
@@ -569,7 +578,7 @@ describe('invokeInit (integration)', () => {
           readFileSync(resolve(testDir, 'package.json'), 'utf8'),
         );
         expect(pkg.scripts['prepare:rhachet']).toEqual(
-          'rhachet init --hooks --roles mechanic',
+          'rhachet init --roles mechanic',
         );
       });
     });
@@ -771,7 +780,7 @@ describe('invokeInit (integration)', () => {
     );
 
     when('[t0b] <repo>/.claude holds an UNTRACKED hand AGENTS.md', () => {
-      then('it refuses with exit 2 and the hand file survives', async () => {
+      then('it says so, goes on, and the hand file survives', async () => {
         const repoPath = genRepoForInit({ slug: 'init-migrate-untracked' });
         mkdirSync(join(repoPath, '.claude'));
         writeFileSync(join(repoPath, '.claude', 'AGENTS.md'), 'hand\n');
@@ -781,7 +790,7 @@ describe('invokeInit (integration)', () => {
           from: 'user',
         });
 
-        expect(exitSpy).toHaveBeenCalledWith(2);
+        expect(exitSpy).not.toHaveBeenCalled();
         expect(
           readFileSync(join(repoPath, '.claude', 'AGENTS.md'), 'utf8'),
         ).toEqual('hand\n');
@@ -866,14 +875,14 @@ describe('invokeInit (integration)', () => {
     );
 
     when('[t2] <repo>/.claude is a file', () => {
-      then('it refuses with exit 2 and names the fix', async () => {
+      then('it goes on without a boot, and names the fix', async () => {
         const repoPath = genRepoForInit({ slug: 'init-claude-file' });
         writeFileSync(join(repoPath, '.claude'), 'not a dir\n');
 
         // --hooks alone syncs the brain dirs with no role init ahead of it
         await program.parseAsync(['init', '--hooks'], { from: 'user' });
 
-        expect(exitSpy).toHaveBeenCalledWith(2);
+        expect(exitSpy).not.toHaveBeenCalled();
         expect(readFileSync(join(repoPath, '.claude'), 'utf8')).toEqual(
           'not a dir\n',
         );
@@ -916,13 +925,12 @@ describe('invokeInit (integration)', () => {
       });
     });
 
-    when('[t4] the default render fails and --hooks is passed', () => {
+    when('[t4] the boots fail, since <repo>/.claude links elsewhere', () => {
       then(
-        'the hook sync is skipped, so no hook lands beside an absent boot.md',
+        'the init goes on, and writes no boot and no hook into that place',
         async () => {
-          // a symlink to ANOTHER place is the refusal the gate needs: it is still a dir, so
-          //   the role inits ahead of it run clean, and the sync refuses after them — which
-          //   is exactly the order that makes a hook land beside an absent boot.md possible
+          // a symlink to ANOTHER place is still a dir, so the role inits ahead of it run clean, and the
+          //   boots alone are refused, after them
           const repoPath = genRepoForInit({ slug: 'init-gate-hooks' });
           mkdirSync(join(repoPath, 'other'));
           symlinkSync('other', join(repoPath, '.claude'));
@@ -931,14 +939,78 @@ describe('invokeInit (integration)', () => {
             from: 'user',
           });
 
-          // the refusal fails the default sync, so the exit is the sync's own 2
-          expect(exitSpy.mock.calls).toEqual([[2]]);
+          expect(exitSpy).not.toHaveBeenCalled();
+          const errors = errorSpy.mock.calls.flatMap(([line]) => [
+            String(line),
+          ]);
+          expect(errors.join('\n')).toContain(
+            'brain://repo=ambient not synced',
+          );
+          expect(
+            asMaskedInitReport({ output: errors.join('\n'), repoPath }),
+          ).toMatchSnapshot();
           // `<repo>/.claude` still resolves to `other/`, which the sync never rendered into
           expect(existsSync(join(repoPath, '.claude', 'boot.md'))).toBe(false);
           const settings = JSON.parse(
             readFileSync(join(repoPath, '.claude', 'settings.json'), 'utf8'),
           ) as { hooks?: unknown };
           expect(settings.hooks).toBeUndefined();
+
+          // whoever ran it may never read that, an install least of all: so the next stop is told too
+          const { tree, runtime } = genMechTreePlaces({ gitroot: repoPath });
+          const told = daoMechNotice.get
+            .all({ place: { tree: tree.tree, runtime } })
+            .flatMap(({ notice }) =>
+              notice.kind === 'init-failed' ? [notice.text] : [],
+            );
+          expect(told).toHaveLength(1);
+          expect(told[0]).toContain('the boot of brain://repo=ambient');
+        },
+      );
+    });
+
+    when('[t5] the brain-cli sits below the version floor', () => {
+      then(
+        'the init goes on, writes no boot for it, and has the next stop told [i020]',
+        async () => {
+          const repoPath = genRepoForInit({ slug: 'init-gate-floor' });
+          const binDir = join(repoPath, '.stub-bin');
+          mkdirSync(binDir, { recursive: true });
+          writeFileSync(
+            join(binDir, 'claude'),
+            '#!/usr/bin/env bash\necho "2.1.276 (Claude Code)"\n',
+            { mode: 0o755 },
+          );
+          const pathBefore = process.env.PATH;
+          process.env.PATH = `${binDir}:/usr/bin:/bin`;
+          try {
+            await program.parseAsync(['init', '--roles', 'mechanic'], {
+              from: 'user',
+            });
+          } finally {
+            process.env.PATH = pathBefore;
+          }
+          expect(exitSpy).not.toHaveBeenCalled();
+          const said = errorSpy.mock.calls
+            .flatMap(([line]) => [String(line)])
+            .join('\n');
+          expect(said).toContain('below the floor');
+          expect(said).toContain('2.1.276');
+          expect(
+            asMaskedInitReport({ output: said, repoPath }),
+          ).toMatchSnapshot();
+          expect(
+            existsSync(join(repoPath, REPO_ACTOR_BRAIN_DIR_REL, 'boot.md')),
+          ).toBe(false);
+
+          const { tree, runtime } = genMechTreePlaces({ gitroot: repoPath });
+          const told = daoMechNotice.get
+            .all({ place: { tree: tree.tree, runtime } })
+            .flatMap(({ notice }) =>
+              notice.kind === 'init-failed' ? [notice.text] : [],
+            );
+          expect(told).toHaveLength(1);
+          expect(told[0]).toContain('below the floor');
         },
       );
     });

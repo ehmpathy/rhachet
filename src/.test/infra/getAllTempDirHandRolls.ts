@@ -155,7 +155,7 @@ export const asTempDirHandRollsReport = (input: {
   return [
     `✋ ConstraintError: ${rows.length} ${rows.length === 1 ? 'line hand-rolls' : 'lines hand-roll'} a test temp dir — a dir made outside genTempDir is never reclaimed by its run`,
     ...rows,
-    '   └─ fix = allocate via genTempDir, or genTempDirPhysical (src/.test/infra/genTempDirPhysical.ts) for a physical path;',
+    '   └─ solve = allocate via genTempDir, or genTempDirPhysical (src/.test/infra/genTempDirPhysical.ts) for a physical path;',
     `      or, for ${TEMP_DIR_EXEMPT_REASONS.join(' / ')} only, mark the line above with`,
     `      \`// ${TEMP_DIR_EXEMPT_MARKER} <reason>\` (see .agent/repo=.this/role=any/briefs/rule.require.test-tempdir-via-gentempdir.md)`,
   ].join('\n');

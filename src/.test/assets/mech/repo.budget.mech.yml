@@ -1,0 +1,50 @@
+# every part the repo's .agent/budget.mech.yml may have, once
+budget:
+  # every live invocation of every role in this repo, summed at one instant
+  sum:
+    iron:
+      cpu:
+        rate: 'CORE 8'
+      ram:
+        size: 'GiB 8'
+    proc:
+      width: 'TASK 24'
+  per:
+    # a mech whose role gives it no value
+    default:
+      time:
+        wall: 'PT15S'
+        cpu: 'PT15S'
+      iron:
+        cpu:
+          rate: 'CORE 1'
+        ram:
+          size: 'MiB 256'
+      proc:
+        width: 'TASK 2'
+        depth: 'TASK 64'
+  # no header: the maximum, of each mech of every role
+  time:
+    wall: 'PT90M'
+    cpu: 'PT1M'
+  iron:
+    cpu:
+      rate: 'CORE 4'
+    ram:
+      size: 'GiB 2'
+  proc:
+    width: 'TASK 4'
+    depth: 'TASK 256'
+# a trigg, by its address, whichever role or skill is on it
+triggs:
+  hook:
+    # one more maximum
+    - source: hook://brain.onTool
+      budget:
+        time:
+          wall: 'PT2S'
+        reason: the brain waits on it
+    # as if no role had one
+    - source: hook://brain.onTalk
+      forbid:
+        reason: the lifecycle events do this

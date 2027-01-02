@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>roles.mech, wired on one box</title>
+<style>
+  /* token plan
+     ground  #F2F4F6  cool steel, a terminal's light theme
+     ink     #17232C  text and lines
+     os      #2E5F8A  what the os owns: units; a clone, also a process
+     rhachet #1D7466  what rhachet owns: one-shot runs, files on disk
+     role    #8A5A12  what the role owns: build, skills, keepers
+     down    #6E4785  what downstream owns: publishers
+     box border: solid = lives across runs; dashed = lives for one run
+     line: dashed = written once, at install; solid = each wake */
+  :root {
+    --ground: #F2F4F6; --ink: #17232C; --muted: #4C5A64;
+    --os: #2E5F8A; --rh: #1D7466; --role: #8A5A12; --down: #6E4785;
+  }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif;
+  }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 8px; font-weight: 700; }
+  h2 { font-size: 1.25rem; margin: 40px 0 8px; font-weight: 650; }
+  p { max-width: 72ch; margin: 0 0 12px; }
+  code, .path { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .9em; }
+  .lede { color: var(--muted); }
+  figure { margin: 16px 0 0; }
+  .pan { overflow-x: auto; }
+  .pan svg { min-width: 960px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif; fill: var(--ink); }
+  /* a line's label sits on a patch of the ground, so a border never crosses its letters */
+  svg .labels text { paint-order: stroke; stroke: var(--ground); stroke-width: 6px; stroke-linejoin: round; }
+  svg .mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .node { cursor: default; outline: none; }
+  .node:focus rect, .node:hover rect { stroke-width: 3.5; }
+  .node:focus-visible rect { stroke: var(--ink); stroke-width: 4; }
+  #panel {
+    margin-top: 12px; padding: 10px 14px; overflow-wrap: anywhere;
+    background: #fff; border: 1px solid #C9D1D7; border-radius: 4px; min-height: 3.2em;
+  }
+  #panel strong { display: block; }
+  .key { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .key li { display: flex; align-items: center; gap: 8px; }
+  .sw { width: 28px; height: 16px; border: 2px solid; border-radius: 3px; display: inline-block; }
+  .ln { width: 28px; height: 0; border-top: 2px solid var(--ink); display: inline-block; }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: .95rem; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #D5DCE1; vertical-align: top; }
+  th { font-weight: 650; }
+  .note { border-left: 4px solid var(--rh); padding: 6px 12px; background: #fff; max-width: 72ch; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>roles.mech, wired on one box</h1>
+  <p class="lede">who owns each part, what wakes what, and what stays alive between runs.</p>
+
+  <section id="wires" aria-labelledby="h-wires">
+    <h2 id="h-wires">the wires</h2>
+    <p>the rhachet column has no solid process: no rhachet process lives just to wait for a trigg. the os waits. each wake is one short <code>rhx</code> run, and every fact a run needs from the last lives on disk under a lock.</p>
+    <ul class="key" aria-label="key">
+      <li><span class="sw" style="border-color:#8A5A12"></span>the role</li>
+      <li><span class="sw" style="border-color:#1D7466"></span>rhachet</li>
+      <li><span class="sw" style="border-color:#2E5F8A"></span>the os, a clone</li>
+      <li><span class="sw" style="border-color:#6E4785"></span>downstream</li>
+      <li><span class="sw" style="border-color:#17232C"></span>box lives across runs</li>
+      <li><span class="sw" style="border-color:#17232C;border-style:dashed"></span>box lives for one run</li>
+      <li><span class="ln" style="border-top-style:dashed;border-color:#4C5A64"></span>written once, at install</li>
+      <li><span class="ln"></span>each wake</li>
+    </ul>
+    <figure class="pan">
+      <svg viewBox="0 0 1200 790" role="img" aria-labelledby="svg-title">
+        <title id="svg-title">the wires of roles.mech across the role, rhachet, the os, a clone, and downstream</title>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#17232C"/>
+          </marker>
+          <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#4C5A64"/>
+          </marker>
+        </defs>
+
+        <!-- owner boundaries -->
+        <g fill="none" stroke-width="1.5">
+          <rect x="10" y="40" width="230" height="740" rx="6" stroke="#8A5A12"/>
+          <rect x="275" y="40" width="300" height="740" rx="6" stroke="#1D7466"/>
+          <rect x="660" y="40" width="250" height="300" rx="6" stroke="#2E5F8A"/>
+          <rect x="660" y="380" width="250" height="140" rx="6" stroke="#2E5F8A" stroke-dasharray="2 4"/>
+          <rect x="950" y="40" width="240" height="740" rx="6" stroke="#6E4785"/>
+        </g>
+        <g font-size="17" font-weight="650">
+          <text x="22" y="30" style="fill:#8A5A12">the role</text>
+          <text x="287" y="30" style="fill:#1D7466">rhachet</text>
+          <text x="672" y="30" style="fill:#2E5F8A">the os (systemd --user)</text>
+          <text x="962" y="30" style="fill:#6E4785">downstream</text>
+          <text x="672" y="374" style="fill:#2E5F8A" font-size="15">a clone, while it lives</text>
+        </g>
+
+        <!-- install edges: written once -->
+        <g stroke="#4C5A64" stroke-width="1.6" fill="none" stroke-dasharray="6 4" marker-end="url(#arrow-muted)">
+          <path d="M560,100 H673"/>
+          <path d="M560,125 C612,125 612,228 673,228"/>
+          <path d="M560,150 C600,150 600,440 673,440"/>
+          <path d="M225,224 C258,224 258,130 288,130"/>
+        </g>
+        <g class="labels" font-size="13" style="fill:#4C5A64">
+          <text x="592" y="92" style="fill:#4C5A64">writes</text>
+          <text x="544" y="200" style="fill:#4C5A64">writes</text>
+          <text x="598" y="397" style="fill:#4C5A64">wires</text>
+          <text x="246" y="120" style="fill:#4C5A64">read</text>
+        </g>
+
+        <!-- wake edges -->
+        <g stroke="#17232C" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+          <path d="M125,150 V188"/>
+          <path d="M673,145 C628,145 628,340 562,340"/>
+          <path d="M673,280 C632,280 632,362 562,362"/>
+          <path d="M673,495 C622,495 622,396 562,396"/>
+          <path d="M288,362 H227"/>
+          <path d="M425,422 V478"/>
+          <path d="M125,402 V478"/>
+          <path d="M963,235 C932,235 932,250 897,250"/>
+          <path d="M1070,388 V342"/>
+        </g>
+        <g class="labels" font-size="13">
+          <text x="133" y="174">renders</text>
+          <text x="642" y="139">tick</text>
+          <text x="632" y="274">event</text>
+          <text x="638" y="514">fires</text>
+          <text x="236" y="354">invokes</text>
+          <text x="433" y="446">reads, writes,</text>
+          <text x="433" y="462">under a lock</text>
+          <text x="133" y="436">leaves;</text>
+          <text x="133" y="452">in its box</text>
+          <text x="1078" y="370">feeds</text>
+          <text x="965" y="180" class="mono" font-size="12">rhx set sock://github.events</text>
+        </g>
+
+        <!-- the role -->
+        <g class="node" tabindex="0" data-name="the role's build" data-src="domain=roles.mech/catalog.of=mech._.md, .declaration (F48)" data-life="a file in the role package">
+          <title>the role's build. source: domain=roles.mech/catalog.of=mech._.md (F48)</title>
+          <rect x="25" y="70" width="200" height="80" rx="4" fill="#fff" stroke="#8A5A12" stroke-width="2"/>
+          <text x="39" y="98" font-weight="650">the role's build</text>
+          <text x="39" y="120" font-size="13">declares every hook,</text>
+          <text x="39" y="138" font-size="13">cron, sock, and keeper</text>
+        </g>
+        <g class="node" tabindex="0" data-name="mech.yml, generated" data-src="domain=roles.mech/catalog.of=mech._.md, .declaration (F48)" data-life="a file; never edited by hand">
+          <title>mech.yml, generated. source: domain=roles.mech/catalog.of=mech._.md (F48)</title>
+          <rect x="25" y="190" width="200" height="68" rx="4" fill="#fff" stroke="#8A5A12" stroke-width="2"/>
+          <text x="39" y="218" font-weight="650" class="mono" font-size="15">mech.yml</text>
+          <text x="39" y="242" font-size="13">generated from the build</text>
+        </g>
+        <g class="node" tabindex="0" data-name="a skill run" data-src="domain=roles.mech.skills/catalog.of=mech.kind=skill.md" data-life="one run">
+          <title>a skill run. source: domain=roles.mech.skills/catalog.of=mech.kind=skill.md</title>
+          <rect x="25" y="322" width="200" height="80" rx="4" fill="#fff" stroke="#8A5A12" stroke-width="2" stroke-dasharray="7 5"/>
+          <text x="39" y="350" font-weight="650">a skill run</text>
+          <text x="39" y="372" font-size="13">the work; every trigg</text>
+          <text x="39" y="390" font-size="13">invokes one</text>
+        </g>
+        <g class="node" tabindex="0" data-name="a keeper" data-src="domain=roles.mech.skills.keepers/define.keeper.md" data-life="its process lives past the run that left it, in the keeper's box">
+          <title>a keeper. source: domain=roles.mech.skills.keepers/define.keeper.md</title>
+          <rect x="25" y="480" width="200" height="98" rx="4" fill="#fff" stroke="#8A5A12" stroke-width="2"/>
+          <text x="39" y="508" font-weight="650">a keeper</text>
+          <text x="39" y="530" font-size="13">a skill that leaves a process</text>
+          <text x="39" y="548" font-size="13">alive: a dev server, a</text>
+          <text x="39" y="566" font-size="13">publisher; one budget</text>
+        </g>
+
+        <!-- rhachet -->
+        <g class="node" tabindex="0" data-name="rhx init" data-src="domain=roles.mech/catalog.of=mech._.md, .who runs each kind" data-life="one command; exits">
+          <title>rhx init. source: domain=roles.mech/catalog.of=mech._.md</title>
+          <rect x="290" y="70" width="270" height="92" rx="4" fill="#fff" stroke="#1D7466" stroke-width="2" stroke-dasharray="7 5"/>
+          <text x="304" y="98" font-weight="650" class="mono" font-size="13">rhx init</text>
+          <text x="304" y="122" font-size="13">writes the units, wires the hooks,</text>
+          <text x="304" y="140" font-size="13">registers each actor's</text>
+          <text x="304" y="156" font-size="13" class="mono">mech.manifest</text>
+        </g>
+        <g class="node" tabindex="0" data-name="one rhx run, under watch" data-src="domain=roles.mech/catalog.of=mech._.md, .what is measured (F47)" data-life="one short run per wake">
+          <title>one rhx run, under watch. source: domain=roles.mech/catalog.of=mech._.md (F47)</title>
+          <rect x="290" y="322" width="270" height="100" rx="4" fill="#fff" stroke="#1D7466" stroke-width="2" stroke-dasharray="7 5"/>
+          <text x="304" y="350" font-weight="650">one rhx run, under watch</text>
+          <text x="304" y="372" font-size="13">checks, budgets, strikes, then exits;</text>
+          <text x="304" y="390" font-size="13">one per tick or per event; for a</text>
+          <text x="304" y="408" font-size="13">clone's event, it checks it is live</text>
+        </g>
+        <g class="node" tabindex="0" data-name="files on disk" data-src="domain=roles.mech/catalog.of=mech._.md, .who runs each kind (F47); the sock catalog, .the ledger" data-life="files; no process">
+          <title>files on disk. source: domain=roles.mech/catalog.of=mech._.md (F47); domain=roles.mech.triggs.socks/catalog.of=mech.kind=sock.md</title>
+          <rect x="290" y="480" width="270" height="220" rx="4" fill="#fff" stroke="#1D7466" stroke-width="2"/>
+          <text x="304" y="508" font-weight="650">files on disk</text>
+          <text x="304" y="536" font-size="14">event ledger: per stream, per tree</text>
+          <text x="304" y="562" font-size="14">run ledger: one per box</text>
+          <text x="304" y="588" font-size="14">strikes, quarantine: per worktree</text>
+          <text x="304" y="614" font-size="14">the rate window</text>
+          <text x="304" y="640" font-size="14">one lock per entry, one run at once</text>
+          <text x="304" y="676" font-size="13" style="fill:#4C5A64">what the last run left for the next</text>
+        </g>
+        <text x="290" y="724" font-size="15" font-weight="650" style="fill:#1D7466">no rhachet process lives just</text>
+        <text x="290" y="744" font-size="15" font-weight="650" style="fill:#1D7466">to wait for a trigg</text>
+        <text x="290" y="764" font-size="12" style="fill:#4C5A64">the os waits (i011, F47)</text>
+
+        <!-- the os -->
+        <g class="node" tabindex="0" data-name="a timer unit, one per cron" data-src="domain=roles.mech.triggs.crons/catalog.of=mech.kind=cron.md" data-life="installed with the role, removed with it">
+          <title>a timer unit, one per cron. source: domain=roles.mech.triggs.crons/catalog.of=mech.kind=cron.md</title>
+          <rect x="675" y="70" width="220" height="90" rx="4" fill="#fff" stroke="#2E5F8A" stroke-width="2"/>
+          <text x="689" y="98" font-weight="650">a timer unit</text>
+          <text x="689" y="120" font-size="13">one per cron; a tick wakes</text>
+          <text x="689" y="138" font-size="13">one rhx run of its skill</text>
+        </g>
+        <g class="node" tabindex="0" data-name="a socket unit, one per stream per tree" data-src="domain=roles.mech.triggs.socks/catalog.of=mech.kind=sock.md, .the install" data-life="bound from install to removal, with or without a clone live; no clone listens">
+          <title>a socket unit, one per stream per tree. source: domain=roles.mech.triggs.socks/catalog.of=mech.kind=sock.md</title>
+          <rect x="675" y="190" width="220" height="124" rx="4" fill="#fff" stroke="#2E5F8A" stroke-width="2"/>
+          <text x="689" y="218" font-weight="650">a socket unit</text>
+          <text x="689" y="240" font-size="13">one per stream, per tree;</text>
+          <text x="689" y="258" font-size="13">bound with or without a clone;</text>
+          <text x="689" y="276" font-size="13">an event for the tree or for one</text>
+          <text x="689" y="294" font-size="13">clone wakes one rhx run</text>
+        </g>
+        <g font-size="13" style="fill:#4C5A64">
+          <text x="675" y="540" style="fill:#4C5A64">ubuntu only; every run sits in</text>
+          <text x="675" y="558" style="fill:#4C5A64">its own cgroup v2 node</text>
+          <text x="675" y="590" style="fill:#4C5A64">a box with no units: init skips</text>
+          <text x="675" y="608" style="fill:#4C5A64">these, names them, and exits 0</text>
+        </g>
+
+        <!-- the clone -->
+        <g class="node" tabindex="0" data-name="a brain event fires a hook" data-src="domain=roles.mech.triggs.hooks/catalog.of=mech.kind=hook.md" data-life="the clone's own process, spawn to exit">
+          <title>a brain event fires a hook. source: domain=roles.mech.triggs.hooks/catalog.of=mech.kind=hook.md</title>
+          <rect x="675" y="400" width="220" height="100" rx="4" fill="#fff" stroke="#2E5F8A" stroke-width="2"/>
+          <text x="689" y="428" font-weight="650">a brain event fires</text>
+          <text x="689" y="452" font-size="13" class="mono">brain.hooks.dispatch</text>
+          <text x="689" y="474" font-size="13">a hook wakes one run</text>
+          <text x="689" y="490" font-size="13">of its skill</text>
+        </g>
+
+        <!-- downstream -->
+        <g class="node" tabindex="0" data-name="a publisher" data-src="domain=roles.mech.triggs.socks/howto.feed-a-sock._.md" data-life="downstream's choice: a keeper, a cron's skill, a hook, a peer clone, any process; rhachet core's clone.lifecycle.stream is one more, shipped apart. the sock is blind to which">
+          <title>a publisher. source: domain=roles.mech.triggs.socks/howto.feed-a-sock._.md</title>
+          <rect x="965" y="190" width="210" height="150" rx="4" fill="#fff" stroke="#6E4785" stroke-width="2"/>
+          <text x="979" y="218" font-weight="650">a publisher</text>
+          <text x="979" y="240" font-size="13">a keeper, a cron, a hook,</text>
+          <text x="979" y="258" font-size="13">a peer clone, any process</text>
+          <text x="979" y="284" font-size="13">checks the upstream's auth;</text>
+          <text x="979" y="302" font-size="13">sets one event per item,</text>
+          <text x="979" y="320" font-size="13">for the tree or for one clone</text>
+        </g>
+        <g class="node" tabindex="0" data-name="the upstream" data-src="domain=roles.mech.triggs.socks/howto.feed-a-sock._.md" data-life="outside the box">
+          <title>the upstream. source: domain=roles.mech.triggs.socks/howto.feed-a-sock._.md</title>
+          <rect x="965" y="390" width="210" height="90" rx="4" fill="#fff" stroke="#6E4785" stroke-width="2" stroke-dasharray="2 4"/>
+          <text x="979" y="418" font-weight="650">the upstream</text>
+          <text x="979" y="440" font-size="13">github, slack, a queue;</text>
+          <text x="979" y="458" font-size="13">rhachet never dials it</text>
+        </g>
+      </svg>
+    </figure>
+    <div id="panel" aria-live="polite"><strong>hover or focus a box</strong><span>its source brief and its lifetime show here.</span></div>
+  </section>
+
+  <section id="lifetimes" aria-labelledby="h-life">
+    <h2 id="h-life">what is alive, over a stretch of time</h2>
+    <p>each lane is one kind of process. the time axis has no scale: the sources give no durations.</p>
+    <figure class="pan">
+      <svg viewBox="0 0 1200 330" role="img" aria-labelledby="life-title">
+        <title id="life-title">process lifetimes: os units and kept processes live long, rhx runs are short ticks, and the mech daemon lane is empty</title>
+        <g font-size="14">
+          <text x="10" y="50">os units</text>
+          <text x="10" y="100">a clone</text>
+          <text x="10" y="150">a kept process</text>
+          <text x="10" y="200">rhx runs</text>
+          <text x="10" y="250">a mech daemon</text>
+        </g>
+        <rect x="200" y="34" width="980" height="24" rx="3" fill="#2E5F8A"/>
+        <rect x="380" y="84" width="560" height="24" rx="3" fill="#2E5F8A" opacity=".75"/>
+        <text x="386" y="78" font-size="12" style="fill:#4C5A64">spawn</text>
+        <text x="905" y="78" font-size="12" style="fill:#4C5A64">exit</text>
+        <text x="500" y="101" font-size="12" style="fill:#fff">no sock is bound by it; the os units serve it</text>
+        <rect x="470" y="134" width="710" height="24" rx="3" fill="#8A5A12"/>
+        <text x="476" y="128" font-size="12" style="fill:#4C5A64">in the keeper's box, past its run; with a disk key, its write helper lives exactly as long</text>
+        <g fill="#1D7466">
+          <rect x="230" y="184" width="10" height="24"/><rect x="330" y="184" width="10" height="24"/>
+          <rect x="430" y="184" width="10" height="24"/><rect x="462" y="184" width="10" height="24"/>
+          <rect x="530" y="184" width="10" height="24"/><rect x="630" y="184" width="10" height="24"/>
+          <rect x="700" y="184" width="10" height="24"/><rect x="730" y="184" width="10" height="24"/>
+          <rect x="830" y="184" width="10" height="24"/><rect x="930" y="184" width="10" height="24"/>
+          <rect x="1030" y="184" width="10" height="24"/><rect x="1130" y="184" width="10" height="24"/>
+        </g>
+        <rect x="200" y="234" width="980" height="24" rx="3" fill="none" stroke="#1D7466" stroke-dasharray="4 6"/>
+        <text x="214" y="251" font-size="14" style="fill:#1D7466">none</text>
+        <line x1="200" y1="290" x2="1180" y2="290" stroke="#17232C" marker-end="url(#arrow)"/>
+        <text x="200" y="316" font-size="13" style="fill:#4C5A64">time, not to scale</text>
+      </svg>
+    </figure>
+  </section>
+
+  <section id="table" aria-labelledby="h-table">
+    <h2 id="h-table">every part, as a table</h2>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>part</th><th>owner</th><th>lifetime</th><th>source</th></tr></thead>
+      <tbody>
+        <tr><td>the role's build</td><td>the role</td><td>a file</td><td class="path">domain=roles.mech/catalog.of=mech._.md</td></tr>
+        <tr><td><code>mech.yml</code>, generated</td><td>the role</td><td>a file, never edited by hand</td><td class="path">domain=roles.mech/catalog.of=mech._.md</td></tr>
+        <tr><td>a skill run</td><td>the role</td><td>one run</td><td class="path">domain=roles.mech.skills/catalog.of=mech.kind=skill.md</td></tr>
+        <tr><td>a keeper</td><td>the role</td><td>its process, past its run</td><td class="path">domain=roles.mech.skills.keepers/define.keeper.md</td></tr>
+        <tr><td><code>rhx init</code></td><td>rhachet</td><td>one command</td><td class="path">domain=roles.mech/catalog.of=mech._.md</td></tr>
+        <tr><td>one <code>rhx</code> run, under watch</td><td>rhachet</td><td>one run per wake</td><td class="path">domain=roles.mech/catalog.of=mech._.md</td></tr>
+        <tr><td>files on disk: event ledger per stream per tree, run ledger per box, strikes and quarantine per worktree, rate window, locks</td><td>rhachet</td><td>files</td><td class="path">domain=roles.mech/catalog.of=mech._.md</td></tr>
+        <tr><td>a timer unit, one per cron</td><td>the os</td><td>install to removal</td><td class="path">domain=roles.mech.triggs.crons/catalog.of=mech.kind=cron.md</td></tr>
+        <tr><td>a socket unit, one per stream per tree; serves the tree and each clone</td><td>the os</td><td>install to removal</td><td class="path">domain=roles.mech.triggs.socks/catalog.of=mech.kind=sock.md</td></tr>
+        <tr><td>a brain event fires a hook</td><td>a clone</td><td>the clone's spawn to exit</td><td class="path">domain=roles.mech.triggs.hooks/catalog.of=mech.kind=hook.md</td></tr>
+        <tr><td>a publisher</td><td>downstream</td><td>downstream's choice</td><td class="path">domain=roles.mech.triggs.socks/howto.feed-a-sock._.md</td></tr>
+        <tr><td>the upstream</td><td>downstream</td><td>outside the box</td><td class="path">domain=roles.mech.triggs.socks/howto.feed-a-sock._.md</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note" style="margin-top:16px">all paths sit under <code>.agent/repo=.this/role=any/briefs/behavior/</code>. fulcrums F47 and F48 sit in the route's <code>.fulcrums/</code>.</p>
+  </section>
+</main>
+<script>
+  // show a box's source and lifetime on hover or focus
+  const panel = document.getElementById('panel');
+  const show = (g) => {
+    panel.replaceChildren();
+    const name = document.createElement('strong');
+    name.textContent = g.dataset.name;
+    const meta = document.createElement('span');
+    meta.textContent = 'lifetime: ' + g.dataset.life + '. source: ' + g.dataset.src;
+    panel.append(name, meta);
+  };
+  document.querySelectorAll('.node').forEach((g) => {
+    g.setAttribute('aria-label', g.dataset.name + '. ' + g.dataset.life);
+    g.addEventListener('mouseenter', () => show(g));
+    g.addEventListener('focus', () => show(g));
+  });
+</script>
+</body>
+</html>

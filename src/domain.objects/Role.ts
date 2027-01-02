@@ -1,8 +1,8 @@
 import { DomainEntity } from 'domain-objects';
 import type { z } from 'zod';
 
+import type { RoleMechManifest } from './mech/RoleMechManifest';
 import type { RoleHooks } from './RoleHooks';
-import type { RoleSkill } from './RoleSkill';
 import type { RoleTrait } from './RoleTrait';
 
 /**
@@ -22,10 +22,8 @@ export interface RoleSkillSchema<TOutput = unknown> {
 export type RoleSkillRegistry = { readonly [slug: string]: RoleSkillSchema };
 
 /**
- * .what = defines a role that can have traits, know skills, and be instantiated across thread.context
- * .why =
- *   - enables registration of usable roles (e.g., 'mechanic', 'designer', 'architect', 'ecologist')
- *   - enables instantiation of thread.contexts
+ * .what = defines a role that can have traits, know skills, and be enrolled by a brain
+ * .why = enables registration of usable roles (e.g., 'mechanic', 'ergonomist', 'architect', 'ecologist')
  *
  * .note = generic type parameters preserve literal skill names for type-safe invocation
  *   - TSolid: the solid skills record type (e.g., { 'wordcount': { input, output } })
@@ -79,7 +77,6 @@ export interface Role<
    *   - dirs: directory-based skills (e.g., .sh scripts) for linking/booting
    *     - single { uri: string }: symlinks this dir as the full skills dir
    *     - array { uri: string }[]: symlinks each dir within the skills dir
-   *   - refs: programmatic RoleSkill references for execution
    */
   skills: {
     /**
@@ -95,7 +92,13 @@ export interface Role<
     rigid?: TRigid;
 
     dirs: { uri: string } | { uri: string }[];
-    refs: RoleSkill<any>[];
+
+    /**
+     * .what = always empty; no one reads it
+     * .why = a role package that writes `refs: []` still compiles and loads
+     * @deprecated leave it out
+     */
+    refs?: never[];
   };
 
   /**
@@ -143,6 +146,12 @@ export interface Role<
    * .why = enables role authors to declare key requirements for skills
    */
   keyrack?: { uri: string };
+
+  /**
+   * .what = what this role's skills may use, which of them are keepers, and what sets each to work
+   * .why = `rhx repo introspect` writes it out as the role's `mech.yml`, key for key
+   */
+  mech?: RoleMechManifest;
 }
 export class Role<
     TSolid extends RoleSkillRegistry = RoleSkillRegistry,

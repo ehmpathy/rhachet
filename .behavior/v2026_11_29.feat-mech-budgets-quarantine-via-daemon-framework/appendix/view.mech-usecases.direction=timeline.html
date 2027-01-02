@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>roles.mech, four use cases on a timeline</title>
+<!--
+  token plan
+  lanes  director #6E4785 (a human, or a director clone) · os #2E5F8A · sock or cron #8A5A12 ·
+         skill run #1D7466 · ledgers #46576A
+  stop   #A0302A  a breach, a strike, a quarantine, an escalation
+  best guess tag: a dashed amber chip. it marks a detail the route's artifacts leave open.
+  assumed tag: a dashed gray chip. it marks a stream this behavior consumes but does not publish.
+  data-src on each step names the brief or case the step came from.
+  light and dark follow prefers-color-scheme; no js, no network asset.
+-->
+<style>
+  :root {
+    --ground: #F2F4F6; --card: #FFFFFF; --ink: #17232C; --muted: #4C5A64; --rule: #C9D1D7;
+    --dir: #6E4785; --os: #2E5F8A; --cron: #8A5A12; --run: #1D7466; --led: #46576A; --stop: #A0302A;
+    --tint: rgba(23, 35, 44, .045);
+    --ok: #1D7466; --warn: #8A5A12;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101A21; --card: #17242D; --ink: #E6ECEF; --muted: #A9B8C1; --rule: #34454F;
+      --dir: #C9A3E3; --os: #8DBDE8; --cron: #E2B462; --run: #6FCDB9; --led: #AEBDCB; --stop: #FF9A92;
+      --tint: rgba(230, 236, 239, .05);
+      --ok: #6FCDB9; --warn: #E2B462;
+    }
+  }
+  html { background: var(--ground); color: var(--ink); }
+  body { margin: 0; font: 15px/1.5 var(--sans); }
+  main { max-width: 1280px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1 { font-size: 1.8rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.3rem; margin: 48px 0 6px; }
+  h3 { font-size: 1.02rem; margin: 28px 0 8px; }
+  p { max-width: 74ch; margin: 0 0 12px; }
+  .lede, .muted { color: var(--muted); }
+  code, .mono { font-family: var(--mono); font-size: 12.5px; }
+  pre.code {
+    margin: 6px 0 0; padding: 8px 10px; background: var(--tint); border: 1px solid var(--rule);
+    border-radius: 4px; font: 12px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink);
+  }
+  .k {
+    display: inline-block; font: 600 11px/1 var(--mono); padding: 3px 6px; border-radius: 3px;
+    border: 1.5px solid currentColor; vertical-align: 1px; margin-right: 4px;
+  }
+  .k.dir { color: var(--dir); } .k.os { color: var(--os); } .k.cron { color: var(--cron); }
+  .k.run { color: var(--run); } .k.led { color: var(--led); } .k.stop { color: var(--stop); }
+  .guess, .assumed {
+    display: inline-block; font: 600 10.5px/1 var(--sans); border-radius: 9px; padding: 2px 7px;
+    margin-left: 6px; vertical-align: 1px; white-space: nowrap;
+  }
+  .guess { color: var(--warn); border: 1.5px dashed var(--warn); }
+  .assumed { color: var(--muted); border: 1.5px dashed var(--muted); }
+  .key { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; }
+
+  /* lane grid: five lanes; a step sits in its lane and spans two lane widths */
+  .lanes { margin-top: 16px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); overflow: hidden; }
+  .lanehead, .step { display: grid; grid-template-columns: 38px repeat(5, minmax(0, 1fr)); gap: 0 10px; align-items: start; }
+  .lanehead { border-bottom: 2px solid var(--ink); padding: 8px 10px; font-weight: 650; font-size: 13px; background: var(--card); }
+  .lanehead span { padding-left: 6px; border-left: 4px solid; line-height: 1.25; }
+  .lanehead small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; }
+  .step { padding: 10px 10px; border-bottom: 1px solid var(--rule); position: relative; }
+  .step:last-child { border-bottom: 0; }
+  .step:nth-child(even) { background: var(--tint); }
+  .num {
+    width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--ground);
+    font: 700 13px/28px var(--sans); text-align: center;
+  }
+  .num.bad { background: var(--stop); color: var(--ground); }
+  .card { border-left: 4px solid var(--c); padding: 2px 0 2px 10px; min-width: 0; overflow-wrap: anywhere; }
+  .card b { display: block; font-weight: 650; }
+  .card .src { display: block; color: var(--muted); font: 11px/1.4 var(--mono); margin-top: 4px; }
+  .lane-dir { grid-column: 2 / 4; --c: var(--dir); }
+  .lane-os { grid-column: 3 / 5; --c: var(--os); }
+  .lane-os.first { grid-column: 2 / 4; }
+  .lane-cron { grid-column: 4 / 6; --c: var(--cron); }
+  .lane-run { grid-column: 5 / 7; --c: var(--run); }
+  .lane-led { grid-column: 5 / 7; --c: var(--led); }
+  .lane-run.wide, .lane-led.wide { grid-column: 4 / 7; }
+
+  /* meters */
+  .meters { display: grid; gap: 4px; margin-top: 8px; }
+  .meter { display: grid; grid-template-columns: 52px 1fr 152px; gap: 8px; align-items: center; font: 11.5px/1.2 var(--mono); }
+  .track { height: 10px; background: var(--tint); border: 1px solid var(--rule); border-radius: 2px; position: relative; overflow: hidden; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ok); }
+  .fill.over { background: var(--stop); }
+  .meter .v { color: var(--muted); text-align: right; }
+  .meter .v.over { color: var(--stop); font-weight: 700; }
+
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .panel { border: 1px solid var(--rule); border-radius: 6px; background: var(--card); padding: 12px 14px; min-width: 0; }
+  .panel h3 { margin: 0 0 6px; }
+  .panel.happy { border-top: 4px solid var(--ok); }
+  .panel.breach { border-top: 4px solid var(--stop); }
+  .panel.out { border: 1.5px dashed var(--muted); background: transparent; }
+  .panel ol { margin: 8px 0 0; padding-left: 20px; }
+  .panel li { margin-bottom: 8px; }
+
+  .pan { overflow-x: auto; margin-top: 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); }
+  .pan svg { min-width: 1180px; width: 100%; height: auto; display: block; }
+  svg text { font-family: var(--sans); fill: var(--ink); font-size: 12px; }
+  svg .mono { font-family: var(--mono); font-size: 11px; }
+  svg .muted { fill: var(--muted); }
+  svg .axis { stroke: var(--rule); stroke-width: 1; }
+  svg .tick { stroke: var(--cron); stroke-width: 1.5; }
+  svg .act { fill: var(--run); }
+  svg .idle { fill: var(--tint); stroke: var(--rule); stroke-dasharray: 3 3; }
+  svg .mark { fill: var(--cron); opacity: .85; }
+  svg .alert { fill: var(--stop); }
+  svg .alertline { stroke: var(--stop); stroke-width: 2; }
+  svg .limit { stroke: var(--stop); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  svg .clear { fill: var(--ok); }
+  svg .feed { fill: var(--led); }
+  svg .storm { fill: var(--stop); opacity: .18; }
+  svg .lbl { font-weight: 650; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 650; border-bottom: 2px solid var(--ink); }
+  tr.hot td { background: var(--tint); }
+  td.alertcell { color: var(--stop); font-weight: 650; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); margin-top: 12px; }
+
+  .gap { border-left: 4px solid var(--warn); background: var(--card); padding: 6px 12px; max-width: 78ch; margin-top: 12px; }
+  ul.tight { margin: 4px 0 0; padding-left: 20px; }
+  @media (max-width: 900px) {
+    .lanehead { display: none; }
+    .step { grid-template-columns: 38px 1fr; }
+    .card { grid-column: 2 / 3 !important; }
+    .pair, .trio { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>roles.mech, four use cases on a timeline</h1>
+  <p class="lede">a director wants to know which tracked pulls got news, which crew went quiet, what of its day needs it now, and which quarantine its crews keep hit. each is a normal use of the mech framework. no rhachet process lives just to wait for a trigg: the os waits, and wakes one short <code>rhx</code> run, and every fact a run needs from the last lives on disk.</p>
+
+  <section id="frame" aria-labelledby="h-frame">
+    <h2 id="h-frame">what wakes a mech, and what this behavior ships</h2>
+    <p>a mech wakes on a <b>pulse</b> (a cron) or a <b>stream</b> (a sock), never a poll. a sock consumes any stream and is blind to who publishes it. this behavior ships consumption; publication of rhachet core's streams ships apart.</p>
+    <div class="trio" data-src="catalog.of=mech._.md, .what wakes a mech; catalog.of=mech.kind=sock.md, .consumption, never publication; define.clone.lifecycle.streams.md">
+      <div class="panel happy">
+        <h3><span class="k run">this behavior</span>consumption</h3>
+        <ul class="tight">
+          <li>four kinds: skill, hook, cron, sock; a skill with <code>keeper</code> is a keeper</li>
+          <li>a <b>cron</b>: a wake on a pulse</li>
+          <li>a <b>sock</b>: a wake per event, with a ledger, one run at a time per entry, and <code>--limit</code> in its source to take many at once</li>
+          <li>each run budgeted, cancelled at its breach, struck, quarantined in its worktree at the third strike</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3><span class="k dir">the subscriber's role</span>policy</h3>
+        <ul class="tight">
+          <li>which socks and crons it declares</li>
+          <li>what each event means: <b>escalate</b> (wake now) or <b>observe</b> (append to a feed)</li>
+          <li>the feed, its review cadence, the grades of severity</li>
+        </ul>
+      </div>
+      <div class="panel out">
+        <h3><span class="k led">shipped apart</span>publication <span class="assumed">assumed published</span></h3>
+        <ul class="tight">
+          <li><code>clone.lifecycle.stream</code>, what rhachet core publishes about a clone:
+            <ul class="tight">
+              <li><b>cursor stream</b>: exchange · <code>beav/feat-intake-cursors-v2</code></li>
+              <li><b>breach stream</b>: liveness, idleness, quarantine hits · <code>ehmpathy/rhachet#931</code></li>
+            </ul>
+          </li>
+          <li>every other stream is an <b>arbitrary stream</b>: a github keeper, the phone, a clone's own skill</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <ul class="key" aria-label="key">
+    <li><span class="k dir">director</span>a human, or a director clone</li>
+    <li><span class="k os">os</span>systemd --user</li>
+    <li><span class="k cron">sock / cron</span>the trigg, and its feeder</li>
+    <li><span class="k run">skill run</span>one watched run</li>
+    <li><span class="k led">ledgers</span>files on disk</li>
+    <li><span class="guess">best guess</span>the artifacts leave it open</li>
+    <li><span class="assumed">assumed published</span>a stream this behavior consumes, published apart</li>
+  </ul>
+
+  <!-- ====================================================== use case 1 -->
+  <section id="sock" aria-labelledby="h-sock">
+    <h2 id="h-sock">1. watch tracked pulls: a sock</h2>
+    <p>github events arrive; each event is one run of a skill, under its budget; the director gets told. the sock is a subscription: <code>github.events</code> invokes <code>git.pull.on-event</code> once per event. github is an arbitrary stream, fed by a keeper.</p>
+
+    <div class="lanes" role="group" aria-label="the sock timeline, happy path">
+      <div class="lanehead" aria-hidden="true">
+        <div></div>
+        <span style="border-color:var(--dir)">director<small>and the role author</small></span>
+        <span style="border-color:var(--os)">os<small>systemd --user</small></span>
+        <span style="border-color:var(--cron)">the sock<small>and its feeder</small></span>
+        <span style="border-color:var(--run)">the skill run</span>
+        <span style="border-color:var(--led)">the ledgers</span>
+      </div>
+
+      <div class="step" data-src="roles.mech/catalog.of=mech._.md, .declaration (F48); roles.mech.triggs.socks/catalog.of=mech.kind=sock.md, .the declaration">
+        <div class="num">1</div>
+        <div class="card lane-dir">
+          <b>declare it in the role build</b>
+          the role author names the sock, the skill it invokes, and the keeper that feeds it. the build renders <code>mech.yml</code>, so a consumer reads it in full.
+          <pre class="code">// the role's build (typescript): the source
+triggs: {
+  sock: [
+    {
+      source: 'rhx get sock://github.events --output echo',
+      filter: null,
+      invoke: 'rhx git.pull.on-event',
+      budget: {
+        time: {
+          wall: 'PT10S',
+          cpu: 'PT1S',
+        },
+      },
+    },
+  ],
+},</pre>
+          <pre class="code"># mech.yml: generated, never edited by hand
+triggs:
+  sock:
+    - source: rhx get sock://github.events --output echo
+      filter: null
+      invoke: rhx git.pull.on-event
+      budget:
+        time:
+          wall: 'PT10S'
+          cpu: 'PT1S'</pre>
+          <span class="src">src: catalog.of=mech._.md · catalog.of=mech.kind=sock.md</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="define.the-cli-nests-as-the-domain-does.md; fulcrum F59-init-installs-every-trigger-kind-by-default; sock catalog, .the install">
+        <div class="num">2</div>
+        <div class="card lane-os first">
+          <b>init installs the sock</b>
+          one command installs every kind of trigg. the sock is registered in the repo actor's <code>mech.manifest</code>, and one os socket unit is written for this tree.
+          <pre class="code">rhx init</pre>
+          <span class="src">src: F59 · catalog.of=mech.kind=sock.md, .the install</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="sock catalog, .the install; F121; invariants i011, i017, i019, i012">
+        <div class="num">3</div>
+        <div class="card lane-os">
+          <b>the os binds the stream's socket</b>
+          a unix socket, mode 0600, no port; one per stream per tree, for clones too. the os unit keeps it bound, with no clone live and no rhachet process that waits.
+          <pre class="code">.agent/.socks/github.events.sock</pre>
+          <span class="src">src: catalog.of=mech.kind=sock.md, .the install · i011 · i017 · i019</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="howto.feed-a-sock.example=github.md, .publish; sock catalog, .the event line">
+        <div class="num">4</div>
+        <div class="card lane-cron">
+          <b>a feeder sets an event</b>
+          the keeper <code>github.forward</code> wraps <code>gh webhook forward</code> and sets each delivery into the sock. the reply says it is in the ledger.
+          <pre class="code">gh webhook forward --repo "$REPO" \
+  --events pull_request,pull_request_review \
+  | … rhx set sock://github.events --what @stdin
+# → {"kept":"gh:7f3e9a12c0b4d5e6"}</pre>
+          <span class="src">src: howto.feed-a-sock.example=github.md · sock catalog, .the event line</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="sock catalog, .the ledger; invariant i018">
+        <div class="num">5</div>
+        <div class="card lane-led">
+          <b>the sock event ledger keeps it</b>
+          the event is on disk before the feeder reads <code>kept</code>. a redelivery of the same <code>exid</code> replies <code>repeat</code> and starts no run.
+          <pre class="code">.agent/.socks/github.events.ledger/
+   └─ exid gh:7f3e… · status kept</pre>
+          <span class="src">src: catalog.of=mech.kind=sock.md, .the ledger · i018</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="sock catalog, .the checks, before each run; roles.mech/catalog.of=mech._.md, .what is measured">
+        <div class="num">6</div>
+        <div class="card lane-os">
+          <b>the os wakes one run per event</b>
+          the os starts one short <code>rhx</code>. it checks the line (well formed, new, small, within rate), takes the lock, and runs the skill in its own cgroup node. the event reaches it on stdin only.
+          <span class="src">src: catalog.of=mech.kind=sock.md, .the checks · i017</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=14 (the role's watch list); dispatcher readme (phone.text); howto.feed-a-sock._.md">
+        <div class="num">7</div>
+        <div class="card lane-run">
+          <b>the skill filters, then texts</b>
+          <code>git.pull.on-event</code> reads the event from stdin and checks the pr against the role's watch list. a tracked pr: text the director. an untracked pr: exit 0; the ignored event is still a run, and in the ledgers.
+          <pre class="code">rhx phone.text set --into @:director \
+  --what 'pr 42: a review landed (changes requested)'</pre>
+          <span class="guess">best guess</span><span class="muted"> the watch list is how the skill knows which pulls are tracked (case 14); its file path is the role's pick</span>
+          <span class="src">src: case=14 · dispatcher readme · catalog.of=mech.kind=sock.md, .the checks</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="dispatcher readme, phone: the text is written into the receiver's inbox">
+        <div class="num">8</div>
+        <div class="card lane-dir">
+          <b>the director is told</b>
+          the text lands in the director's inbox. a human reads it by <code>rhx phone.text get</code>; a director clone hears it at its next stop.
+          <span class="guess">best guess</span><span class="muted"> the address <code>@:director</code> names the clone the role knows as director</span>
+          <span class="src">src: .agent/repo=bhuild/role=dispatcher/readme.md</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="roles.mech/catalog.of=mech._.md, .what is measured; invariant i007; case=1">
+        <div class="num">9</div>
+        <div class="card lane-run">
+          <b>the run exits inside its budget</b>
+          cpu, memory, and wall time are each under their cap. no strike. no process lives on.
+          <div class="meters" role="img" aria-label="budget meters: cpu 0.21 of 1 second, memory 38 of 64 mebibytes, wall 3.1 of 10 seconds">
+            <div class="meter"><span>cpu</span><span class="track"><span class="fill" style="width:21%"></span></span><span class="v">0.21 / 1 s</span></div>
+            <div class="meter"><span>memory</span><span class="track"><span class="fill" style="width:59%"></span></span><span class="v">38 / 64 MiB</span></div>
+            <div class="meter"><span>wall</span><span class="track"><span class="fill" style="width:31%"></span></span><span class="v">3.1 / 10 s</span></div>
+          </div>
+          <span class="src">src: case=1.skill-under-its-budget · i007</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="roles.mech/catalog.of=mech._.md, .the verbs; sock catalog, .the ledger; invariant i013">
+        <div class="num">10</div>
+        <div class="card lane-led wide">
+          <b>two ledgers record it</b>
+          one run ledger record per run, in the box's one ledger at <code>~/.rhachet/ledger/</code>, and the sock event ledger moves the event to <code>ran</code>.
+          <pre class="code"># the run ledger, this worktree's records: rhx roles mech ledger --output json
+{
+  "skill": "skill://repo=ehmpathy/role=mechanic/skill=git.pull.on-event",
+  "trigg": "sock://github.events",
+  "clone": null,
+  "tree": "/home/camper/git/acme/_worktrees/shop.feat-a",
+  "event": "ran",
+  "exit": 0,
+  "wall": "PT3.1S",
+  "struck": 0
+}</pre>
+          <pre class="code"># the sock event ledger
+rhx get sock://github.events --exid gh:7f3e…   # → status ran</pre>
+          <span class="src">src: catalog.of=mech._.md, .the verbs · catalog.of=mech.kind=sock.md, .the ledger · i013</span>
+        </div>
+      </div>
+    </div>
+
+    <h3>happy and breach, side by side</h3>
+    <div class="pair">
+      <div class="panel happy" data-src="case=1.skill-under-its-budget; sock catalog">
+        <h3><span class="k run">happy</span>one event, one run, under budget</h3>
+        <div class="meters" role="img" aria-label="happy run meters: cpu 21 percent, memory 59 percent, wall 31 percent of cap">
+          <div class="meter"><span>cpu</span><span class="track"><span class="fill" style="width:21%"></span></span><span class="v">210 / 1000 ms</span></div>
+          <div class="meter"><span>memory</span><span class="track"><span class="fill" style="width:59%"></span></span><span class="v">38 / 64 MiB</span></div>
+          <div class="meter"><span>wall</span><span class="track"><span class="fill" style="width:31%"></span></span><span class="v">3.1 / 10 s</span></div>
+        </div>
+        <ol>
+          <li>the run ends on its own; the director is told</li>
+          <li>run ledger: <code>ran</code>, exit 0, struck 0</li>
+          <li>event ledger: <code>ran</code></li>
+        </ol>
+      </div>
+      <div class="panel breach" data-src="case=2.skill-cancelled-at-breach; case=3.third-strike-writes-the-marker; sock catalog, .the rules (F51)">
+        <h3><span class="k stop">breach</span>github hangs, the run is cancelled at its wall</h3>
+        <div class="meters" role="img" aria-label="breach run meters: cpu 4 percent, memory 40 percent, wall at the 10 second cap, cancelled">
+          <div class="meter"><span>cpu</span><span class="track"><span class="fill" style="width:4%"></span></span><span class="v">40 / 1000 ms</span></div>
+          <div class="meter"><span>memory</span><span class="track"><span class="fill" style="width:40%"></span></span><span class="v">26 / 64 MiB</span></div>
+          <div class="meter"><span>wall</span><span class="track"><span class="fill over" style="width:100%"></span></span><span class="v over">10 / 10 s, cancelled</span></div>
+        </div>
+        <ol>
+          <li>the run node is killed when wall passes its cap; the run ledger says <code>ran</code>, exit 124, struck 0</li>
+          <li>the event stays <code>kept</code>; the next event set into the sock retries it, to 3 tries in all. its last try strikes, once</li>
+        </ol>
+      </div>
+    </div>
+
+    <h3>what a breach leads to</h3>
+    <div class="lanes" role="group" aria-label="the sock timeline, breach path">
+      <div class="lanehead" aria-hidden="true">
+        <div></div>
+        <span style="border-color:var(--dir)">director</span>
+        <span style="border-color:var(--os)">os</span>
+        <span style="border-color:var(--cron)">the sock</span>
+        <span style="border-color:var(--run)">the skill run</span>
+        <span style="border-color:var(--led)">the ledgers</span>
+      </div>
+      <div class="step" data-src="case=2.skill-cancelled-at-breach; invariants i007, i008; guarantee g002">
+        <div class="num bad">B1</div>
+        <div class="card lane-run">
+          <b>cancel at the breach, one strike per event</b>
+          the run node is killed the moment its wall passes the cap. an event that always fails is one strike: its first two tries are owed a retry, and its last try strikes this skill on this sock, on key <code>time.wall</code>.
+          <span class="src">src: case=2 · i007 · i008 · g002</span>
+        </div>
+      </div>
+      <div class="step" data-src="invariants i008, i013; sock catalog, .the rules (F51); case=3">
+        <div class="num bad">B2</div>
+        <div class="card lane-led">
+          <b>two records</b>
+          each of the first two tries: a run ledger record, <code>struck 0</code>, and the event still <code>kept</code>. the last try: <code>struck 1</code>, and the event moves to the event quarantine. three such events in an hour reach three strikes.
+          <span class="src">src: i008 · i013 · catalog.of=mech.kind=sock.md, .the rules</span>
+        </div>
+      </div>
+      <div class="step" data-src="case=3.third-strike-writes-the-marker; invariant i009; fulcrum F120">
+        <div class="num bad">B3</div>
+        <div class="card lane-run">
+          <b>the third strike writes the quarantine marker</b>
+          the marker names this worktree, so a peer worktree, on its own branch, still runs its own version. each later event here is refused at the run gate, one record each, unstruck. the role's other skills, and this skill on other triggs, still run.
+          <span class="src">src: case=3 · i009 · F120</span>
+        </div>
+      </div>
+      <div class="step" data-src="case=4.quarantined-skill-refused; invariants g003, i018; sock catalog, .the rules (F42, F51)">
+        <div class="num bad">B4</div>
+        <div class="card lane-cron">
+          <b>events still arrive, and are refused</b>
+          every skill this event matches is quarantined, so the event is refused, and the feeder is told. where another skill matches it too, it is <code>kept</code> for that one, and the skipped one is named. a seat is told at boot and at stop.
+          <span class="src">src: case=4 · g003 · i018</span>
+        </div>
+      </div>
+      <div class="step" data-src="case=8.human-gets-and-dels; invariant i009; guarantee g004; fulcrums F105, F120">
+        <div class="num bad">B5</div>
+        <div class="card lane-dir">
+          <b>a seat or a human reads it, and lifts it</b>
+          <code>get</code> lists what is quarantined, why, and the exact <code>del</code>. the del lifts it and clears its strikes, for a clone or a human alike. its next runs are watched as ever: three more breaches quarantine it again.
+          <pre class="code">rhx roles mech quarantine get
+rhx roles mech quarantine del \
+  --skill git.pull.on-event \
+  --trigg sock://github.events \
+  --mode apply</pre>
+          <span class="src">src: case=8 · i009 · g004 · F105 · F120</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================== use case 2 -->
+  <section id="quiet" aria-labelledby="h-quiet">
+    <h2 id="h-quiet">2. alert when a crew goes idle: a sock consumes the breach stream</h2>
+    <p>a cron per minute over 30 crews is a poller, and a stampede: 30 wakes a minute, most of them to learn naught (<code>rule.forbid.mech.pollers</code>). a sock costs per transition instead. the transitions come from the breach stream of <code>clone.lifecycle.stream</code>: one liveness event when a crew stops to hear or dies, one idleness event per still stretch. this behavior ships only the sock that consumes them.</p>
+
+    <div class="trio" data-src="define.clone.lifecycle.streams.md; catalog.of=mech.kind=sock.md, .consumption, never publication; F60 (scope S97)">
+      <div class="panel happy">
+        <h3><span class="k run">this behavior</span>the sock</h3>
+        <ul class="tight">
+          <li>the sock <code>crew.activity</code>, its ledger, its budget</li>
+          <li>one run at a time per entry; <code>--limit 100</code> takes a burst as one run</li>
+          <li>the os socket of the stream, installed by <code>rhx init</code>; an event for <code>@:director</code> reaches it alone</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3><span class="k dir">role=supervisor</span>the policy</h3>
+        <ul class="tight">
+          <li>which crews, which edges, which idle window</li>
+          <li>its skill decides who to alert, and how</li>
+        </ul>
+      </div>
+      <div class="panel out">
+        <h3><span class="k led">breach stream</span>the events <span class="assumed">assumed published</span></h3>
+        <ul class="tight">
+          <li><b>liveness</b>: one event per reach edge, LIVE → DEAF, DEAF → LIVE, → DEAD</li>
+          <li><b>idleness</b>: one event per still stretch, re-armed by the next growth</li>
+          <li>how a director subscribes, and each event's shape: <code>ehmpathy/rhachet#931</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="lanes" role="group" aria-label="the crew idle timeline">
+      <div class="lanehead" aria-hidden="true">
+        <div></div>
+        <span style="border-color:var(--dir)">director<small>and the role author</small></span>
+        <span style="border-color:var(--os)">os and the crew<small>systemd --user, clone process</small></span>
+        <span style="border-color:var(--cron)">the sock</span>
+        <span style="border-color:var(--run)">the skill run</span>
+        <span style="border-color:var(--led)">the ledgers</span>
+      </div>
+
+      <div class="step" data-src="roles.mech.triggs.socks/catalog.of=mech.kind=sock.md, .the declaration; fulcrum F60">
+        <div class="num">1</div>
+        <div class="card lane-dir" style="grid-column: 2 / 5">
+          <b>the supervisor role declares a sock</b>
+          one source, one skill, and a budget. the source says <code>--limit 100</code>, so a burst of events is one run. the build renders <code>mech.yml</code>.
+          <pre class="code">// the role's build (typescript): the source
+triggs: {
+  sock: [
+    {
+      source: 'rhx get sock://crew.activity --output echo --limit 100',
+      filter: null,
+      invoke: 'rhx crew.activity.on-event',
+      budget: {
+        time: {
+          wall: 'PT10S',
+          cpu: 'PT1S',
+        },
+      },
+    },
+  ],
+},</pre>
+          <span class="src">src: catalog.of=mech.kind=sock.md · F99</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="fulcrum F59; sock catalog, .the install">
+        <div class="num">2</div>
+        <div class="card lane-os first">
+          <b>init installs it; the director's actor registers on it</b>
+          the same <code>rhx init</code> as use case 1. the director's actor carries the entry, so it registers for the director, and the os binds one socket for the stream. no clone listens.
+          <pre class="code">rhx init</pre>
+          <span class="src">src: F59 · catalog.of=mech.kind=sock.md, .the install</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="define.clone.lifecycle.streams.md; case=17 [t0]">
+        <div class="num">3</div>
+        <div class="card lane-cron">
+          <b>the crews' events are set for the director</b>
+          <span class="assumed">assumed published</span>
+          each crew's liveness and idleness event is set for the director alone. the os wakes one short run, which first checks the director is live. how is the publisher's contract, out of this behavior. this behavior needs only that each event arrives as one event line:
+          <pre class="code">rhx set sock://crew.activity --for-clone @:director</pre>
+          <span class="src">src: define.clone.lifecycle.streams.md · case=17 [t0] · #931</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="define.clone.lifecycle.streams.md, .the laws; rule.forbid.mech.pollers">
+        <div class="num">4</div>
+        <div class="card lane-os">
+          <b>the crew works; the sock hears naught for the director</b>
+          a crew at work emits no liveness and no idleness event: both are edges, never levels. the director wakes zero times.
+          <span class="src">src: define.clone.lifecycle.streams.md, .the laws · rule.forbid.mech.pollers</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=17 [t1]; dispatcher readme (phone.text)">
+        <div class="num bad">5</div>
+        <div class="card lane-run">
+          <b>a permission prompt: one liveness event, one run, one text</b>
+          the crew hits a prompt, so its reach goes from LIVE to DEAF. one event, for the director, lands in the stream's socket, which wakes one run of the supervisor's skill. the skill texts the human.
+          <pre class="code">rhx phone.text set --into @:human \
+  --what 'crew A awaits a permission prompt'</pre>
+          <span class="guess">best guess</span><span class="muted"> the address <code>@:human</code>; the skill picks who to alert</span>
+          <span class="src">src: case=17 [t1] · dispatcher readme</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=17 [t4]; define.clone.lifecycle.streams.md (idleness)">
+        <div class="num bad">6</div>
+        <div class="card lane-cron">
+          <b>10 minutes of silence: one idleness event</b>
+          the crew's transcript stops to grow. at the window's end, one idleness event lands in the sock, which starts one run and one alert.
+          <span class="src">src: case=17 [t4] · define.clone.lifecycle.streams.md</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="define.clone.lifecycle.streams.md, .the laws (edges, never levels)">
+        <div class="num">7</div>
+        <div class="card lane-os">
+          <b>it stays silent: no further event</b>
+          one event per still stretch. the minutes after it, of the same silence, send naught. the next growth of the transcript re-arms the window, with no event.
+          <span class="src">src: define.clone.lifecycle.streams.md, .the laws</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=17 [t7]; define.clone.lifecycle.streams.md (death is seen from outside)">
+        <div class="num bad">8</div>
+        <div class="card lane-os">
+          <b>the crew's process dies: one liveness event, → DEAD</b>
+          killed, crash, or reboot. a dead process streams naught, so the edge to DEAD comes from an observer outside it. one event, one run, one alert.
+          <span class="assumed">assumed published</span><span class="muted"> the observer is the breach stream's, out of this behavior</span>
+          <span class="src">src: case=17 [t7] · define.clone.lifecycle.streams.md, .the laws</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="roles.mech/catalog.of=mech._.md, .the verbs; invariant i013">
+        <div class="num">9</div>
+        <div class="card lane-led wide">
+          <b>the run ledger keeps one line per transition</b>
+          the sock runs show up in the ledger: one per transition, never one per minute.
+          <pre class="code"># rhx roles mech ledger --output json
+{
+  "skill": "skill://repo=ehmpathy/role=supervisor/skill=crew.activity.on-event",
+  "trigg": "sock://crew.activity",
+  "clone": "@:director",
+  "tree": "/home/camper/git/acme/_worktrees/shop.feat-a",
+  "event": "ran",
+  "exit": 0,
+  "wall": "PT0.38S",
+  "struck": 0
+}</pre>
+          <span class="src">src: catalog.of=mech._.md, .the verbs · i013</span>
+        </div>
+      </div>
+    </div>
+
+    <h3>one crew, 40 minutes</h3>
+    <p class="muted">the director wakes only at the three events. the minutes between them cost it naught.</p>
+    <div class="pan" data-src="define.clone.lifecycle.streams.md; rule.forbid.mech.pollers">
+      <svg viewBox="0 0 1280 300" role="img" aria-labelledby="t-axis-title t-axis-desc">
+        <title id="t-axis-title">time strip: one crew over 40 minutes, with its breach stream events and the director's wakes</title>
+        <desc id="t-axis-desc">the crew works from t+0. at t+5 it hits a permission prompt, its reach goes from live to deaf, and the director wakes once for a liveness event. the crew goes silent at t+12. the idleness window ends at t+22, and the director wakes once for an idleness event. the crew works again at t+30, and the window re-arms with no wake. the crew's process dies at t+38, its reach goes to dead, and the director wakes once for a liveness event.</desc>
+        <!-- x: t+m at 150 + m*27 ; axis t+0 .. t+40 -->
+        <g class="mono muted">
+          <text x="150" y="22" text-anchor="middle">t+0</text>
+          <text x="285" y="22" text-anchor="middle">t+5</text>
+          <text x="474" y="22" text-anchor="middle">t+12</text>
+          <text x="744" y="22" text-anchor="middle">t+22</text>
+          <text x="960" y="22" text-anchor="middle">t+30</text>
+          <text x="1176" y="22" text-anchor="middle">t+38</text>
+        </g>
+        <line class="axis" x1="150" y1="30" x2="1230" y2="30"/>
+
+        <g class="lbl">
+          <text x="10" y="64">the crew</text>
+          <text x="10" y="128">idleness window</text>
+          <text x="10" y="192">director wakes</text>
+        </g>
+        <g class="muted" style="font-size:11px">
+          <text x="10" y="80">its transcript</text>
+          <text x="10" y="144">10 min, the publisher's</text>
+          <text x="10" y="208">one run per event</text>
+        </g>
+
+        <rect class="act" x="150" y="48" width="324" height="26" rx="2"/>
+        <text x="312" y="66" text-anchor="middle" style="fill:var(--ground);font-weight:650">works</text>
+        <rect class="idle" x="474" y="48" width="486" height="26"/>
+        <text class="muted" x="609" y="66" text-anchor="middle">silent from t+12</text>
+        <rect class="act" x="960" y="48" width="216" height="26" rx="2"/>
+        <text x="1068" y="66" text-anchor="middle" style="fill:var(--ground);font-weight:650">works again</text>
+        <rect class="idle" x="1176" y="48" width="54" height="26" style="stroke:var(--stop)"/>
+        <text class="mono" x="1203" y="66" text-anchor="middle" style="fill:var(--stop)">dead</text>
+
+        <line class="limit" x1="285" y1="38" x2="285" y2="236"/>
+        <line class="limit" x1="744" y1="38" x2="744" y2="236"/>
+        <line class="limit" x1="1176" y1="38" x2="1176" y2="236"/>
+
+        <rect class="mark" x="474" y="106" width="270" height="26" rx="2"/>
+        <text x="609" y="124" text-anchor="middle" style="fill:var(--ground);font-weight:650">window runs 10 min, fires once</text>
+        <text class="mono muted" x="300" y="124">re-armed by each growth</text>
+        <text class="mono muted" x="760" y="124">fired: no more events</text>
+        <rect class="mark" x="960" y="106" width="10" height="26" rx="2"/>
+        <text class="mono muted" x="1168" y="124" text-anchor="end">→ DEAD seen from outside</text>
+
+        <polygon class="alert" points="285,170 297,192 273,192"/>
+        <text x="305" y="186" style="fill:var(--stop);font-weight:650">liveness, DEAF, t+5</text>
+        <polygon class="alert" points="744,170 756,192 732,192"/>
+        <text x="764" y="186" style="fill:var(--stop);font-weight:650">idleness, t+22</text>
+        <polygon class="alert" points="1176,170 1188,192 1164,192"/>
+        <text x="1156" y="186" text-anchor="end" style="fill:var(--stop);font-weight:650">liveness, DEAD, t+38</text>
+        <polygon class="clear" points="960,170 972,181 960,192 948,181"/>
+        <text x="960" y="214" text-anchor="middle" style="fill:var(--ok);font-weight:650">re-arms, no wake</text>
+
+        <text class="mono muted" x="150" y="262">3 wakes in 40 minutes; a poller cron per minute makes 40 for this crew</text>
+      </svg>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th scope="col">30 crews, one hour</th><th scope="col">the director's wakes</th><th scope="col">what each wake learns</th></tr></thead>
+        <tbody>
+          <tr><td>a poller cron per minute (forbidden)</td><td>30 &times; 60 = 1,800</td><td>mostly naught: the crew is as it was</td></tr>
+          <tr class="hot"><td>a sock over the breach stream</td><td class="alertcell">one per transition, e.g. ~a dozen</td><td>a prompt, a silence, or a death</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ====================================================== use case 3 -->
+  <section id="day" aria-labelledby="h-day">
+    <h2 id="h-day">3. a director's day: escalations wake it, observations wait in its feed</h2>
+    <p><code>@:director</code> runs three crews. each event it hears is one of two kinds, and its role decides which. an <b>escalation</b>: someone waits on the director, so it wakes at once. an <b>observation</b>: worth a read, not worth a turn, so it is appended to the director's <b>feed</b>, a file a 15-minute cron reviews. no process of the director's roles lives between runs, and no mech polls a crew.</p>
+
+    <div class="tablewrap" data-src="case=17, .who builds what">
+      <table>
+        <thead><tr><th scope="col">the director's role builds</th><th scope="col">this behavior supplies</th><th scope="col">assumed published, out of scope</th></tr></thead>
+        <tbody>
+          <tr><td>which event escalates and which observes</td><td>a <b>cron</b>: a wake on a pulse</td><td>a crew's liveness and idleness · breach stream, <code>#931</code></td></tr>
+          <tr><td>the feed file, its entry shape, the review mark</td><td>a <b>sock</b>: a wake per event, with ledger, budget, strikes</td><td>pull approvals · a github keeper, an arbitrary stream</td></tr>
+          <tr><td>the wake line, the digest line</td><td>the tree-to-clone route, so a tree run can set an event for one clone</td><td>phone texts · the dispatcher, an arbitrary stream</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="lanes" role="group" aria-label="the director's day timeline">
+      <div class="lanehead" aria-hidden="true">
+        <div></div>
+        <span style="border-color:var(--dir)">director<small>its brain cli, its feed</small></span>
+        <span style="border-color:var(--os)">os<small>systemd --user</small></span>
+        <span style="border-color:var(--cron)">socks and the cron</span>
+        <span style="border-color:var(--run)">the skill run</span>
+        <span style="border-color:var(--led)">the ledgers</span>
+      </div>
+
+      <div class="step" data-src="case=17 [t0]; F59">
+        <div class="num">0</div>
+        <div class="card lane-dir" style="grid-column: 2 / 5">
+          <b>the wire-up: three socks and one cron</b>
+          the phone line's sock comes from the dispatcher role, which the director also carries. <code>rhx init</code> installs them: one os socket per stream, and the director's actor registers on each; the cron is one os timer.
+          <pre class="code">triggs: {
+  sock: [
+    {
+      source: 'rhx get sock://crew.idle --output echo --limit 100',
+      filter: null,
+      invoke: 'rhx crew.idle.react',
+    },
+    {
+      source: 'rhx get sock://crew.blocked --output echo',
+      filter: null,
+      invoke: 'rhx crew.blocked.escalate',
+    },
+    {
+      source: 'rhx get sock://crew.approvals --output echo --limit 100',
+      filter: null,
+      invoke: 'rhx crew.approvals.observe',
+    },
+  ],
+  cron: [
+    {
+      source: 'rhx get cron://PT15M --output echo',
+      invoke: 'rhx feed.review',
+    },
+  ],
+},</pre>
+          <span class="guess">best guess</span><span class="muted"> every source and skill name</span>
+          <span class="src">src: case=17 [t0] · F59</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=17 [t1]; F63">
+        <div class="num bad">1</div>
+        <div class="card lane-run">
+          <b>a crew asks permission → escalation</b>
+          <span class="assumed">liveness, assumed published</span>
+          one liveness event (LIVE → DEAF) for <code>@:crewB</code> lands in <code>crew.blocked</code>. <code>crew.blocked.escalate</code> says one line into the director's brain cli, at its next input gap. no feed entry.
+          <pre class="code">🔔 crew.blocked
+   └─ @:crewB awaits a permission answer (LIVE → DEAF, [time 9])</pre>
+          <span class="src">src: case=17 [t1] · F63</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=17 [t2]; dispatcher readme">
+        <div class="num bad">2</div>
+        <div class="card lane-cron">
+          <b>the phone line → escalation</b>
+          a human texts the director. the dispatcher sets it on the <code>phone.text</code> stream, for the director alone; <code>phone.text.receive</code> wakes the director the same way.
+          <span class="src">src: case=17 [t2] · dispatcher readme</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=17 [t3]; howto.feed-a-sock.example=github">
+        <div class="num">3</div>
+        <div class="card lane-run">
+          <b>a pull approval → observation</b>
+          github → keeper → tree <code>github.events</code> → the tree run finds pull 42 on the director's watch list → one event into <code>crew.approvals</code>. <code>crew.approvals.observe</code> appends one feed entry and exits. the director is not woken. an approval no director tracks sets naught.
+          <span class="src">src: case=17 [t3] · howto.feed-a-sock.example=github</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=17 [t4]">
+        <div class="num">4</div>
+        <div class="card lane-run">
+          <b>a crew idles 30 minutes → escalation, or observation</b>
+          <span class="assumed">idleness, assumed published</span>
+          one idleness event for <code>@:crewC</code> lands in <code>crew.idle</code>. <code>crew.idle.react</code> decides, per the role: wake the director now, or append one feed entry for the next review.
+          <span class="src">src: case=17 [t4]</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=17 [t5]; rule.forbid.mech.pollers">
+        <div class="num">5</div>
+        <div class="card lane-os">
+          <b>the 15-minute review → a digest, or naught</b>
+          the os timer wakes one short <code>feed.review</code> run. new entries past its mark: wake the director with one digest, move the mark. none: exit in milliseconds, wake no one. a pulse, not a poll: the time is the point, not a change at a source.
+          <pre class="code">📰 feed.review
+   ├─ 3 new since [time 5]
+   ├─ ✅ approved · @:crewA · pull 42
+   ├─ ✅ approved · @:crewB · pull 51
+   └─ 💤 idle 30m · @:crewC · last exchange [time 3]</pre>
+          <span class="src">src: case=17 [t5] · rule.forbid.mech.pollers</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=17 [t6]; define.invariant.clone-say-delivery">
+        <div class="num">6</div>
+        <div class="card lane-dir">
+          <b>an escalation while the director is mid-turn</b>
+          the wake waits for the director's next input gap. it is neither lost nor pushed into the middle of a turn.
+          <span class="src">src: case=17 [t6] · define.invariant.clone-say-delivery</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=17 [t7]">
+        <div class="num bad">7</div>
+        <div class="card lane-cron">
+          <b>a crew dies → escalation</b>
+          <span class="assumed">liveness, assumed published</span>
+          one liveness event (→ DEAD) for <code>@:crewC</code> lands in <code>crew.blocked</code>, which wakes the director.
+          <span class="src">src: case=17 [t7]</span>
+        </div>
+      </div>
+    </div>
+
+    <h3>one hour of the director's day</h3>
+    <p class="muted">escalations wake it at once; observations wait in the feed until the next review. five wakes in an hour, each one worth a turn.</p>
+    <div class="pan" data-src="case=17">
+      <svg viewBox="0 0 1280 320" role="img" aria-labelledby="d-title d-desc">
+        <title id="d-title">time strip: the director's hour from [time 1] to [time 15]</title>
+        <desc id="d-desc">escalations: a phone text at [time 2], a permission prompt from crew B at [time 9], a permission prompt from crew A at [time 10] delivered at the next input gap at [time 12], and crew C's death at [time 13]. each wakes the director at once. observations: pull approvals at [time 6] and [time 7], and crew C's idleness at [time 8], each appended to the feed. the review cron ticks at [time 1], [time 4], [time 5], [time 11], and [time 15]. only the [time 11] tick finds new entries, and wakes the director with one digest. the others exit and wake no one.</desc>
+        <!-- x: 10:mm at 150 + mm*17 ; axis [time 1] .. [time 15] -->
+        <g class="mono muted">
+          <text x="150" y="22" text-anchor="middle">[time 1]</text>
+          <text x="405" y="22" text-anchor="middle">[time 4]</text>
+          <text x="660" y="22" text-anchor="middle">[time 5]</text>
+          <text x="915" y="22" text-anchor="middle">[time 11]</text>
+          <text x="1170" y="22" text-anchor="middle">[time 15]</text>
+        </g>
+        <line class="axis" x1="150" y1="30" x2="1190" y2="30"/>
+
+        <g class="lbl">
+          <text x="10" y="70">escalations</text>
+          <text x="10" y="134">observations</text>
+          <text x="10" y="198">review cron</text>
+          <text x="10" y="262">director wakes</text>
+        </g>
+        <g class="muted" style="font-size:11px">
+          <text x="10" y="86">wake now</text>
+          <text x="10" y="150">append to the feed</text>
+          <text x="10" y="214">every 15m, a pulse</text>
+          <text x="10" y="278">5 in the hour</text>
+        </g>
+
+        <!-- escalations -->
+        <polygon class="alert" points="286,52 298,74 274,74"/>
+        <text class="mono" x="304" y="70">phone text</text>
+        <polygon class="alert" points="864,52 876,74 852,74"/>
+        <text class="mono" x="846" y="70" text-anchor="end">crewB DEAF</text>
+        <polygon class="alert" points="898,52 910,74 886,74"/>
+        <text class="mono" x="916" y="88">crewA DEAF, mid-turn</text>
+        <polygon class="alert" points="1034,52 1046,74 1022,74"/>
+        <text class="mono" x="1052" y="70">crewC DEAD</text>
+
+        <!-- observations -->
+        <circle class="feed" cx="711" cy="128" r="7"/>
+        <circle class="feed" cx="796" cy="128" r="7"/>
+        <circle class="feed" cx="830" cy="128" r="7"/>
+        <text class="mono muted" x="711" y="152" text-anchor="middle">pull 42</text>
+        <text class="mono muted" x="796" y="152" text-anchor="middle">pull 51</text>
+        <text class="mono muted" x="846" y="168" text-anchor="middle">crewC idle</text>
+        <line class="axis" x1="711" y1="128" x2="915" y2="128" style="stroke-dasharray:4 3"/>
+        <text class="mono muted" x="420" y="134">the feed keeps them until the next tick</text>
+
+        <!-- review ticks -->
+        <line class="tick" x1="150" y1="180" x2="150" y2="210"/>
+        <line class="tick" x1="405" y1="180" x2="405" y2="210"/>
+        <line class="tick" x1="660" y1="180" x2="660" y2="210"/>
+        <line class="tick" x1="915" y1="180" x2="915" y2="210"/>
+        <line class="tick" x1="1170" y1="180" x2="1170" y2="210"/>
+        <text class="mono muted" x="405" y="226" text-anchor="middle">empty, exits</text>
+        <text class="mono muted" x="660" y="226" text-anchor="middle">empty, exits</text>
+        <text class="mono" x="915" y="226" text-anchor="middle" style="fill:var(--cron);font-weight:650">3 new → digest</text>
+        <text class="mono muted" x="1170" y="226" text-anchor="middle">empty, exits</text>
+
+        <!-- wakes -->
+        <polygon class="alert" points="286,244 298,266 274,266"/>
+        <polygon class="alert" points="864,244 876,266 852,266"/>
+        <polygon class="clear" points="915,244 927,255 915,266 903,255"/>
+        <polygon class="alert" points="949,244 961,266 937,266"/>
+        <text class="mono muted" x="949" y="308" text-anchor="start">crewA, at the gap</text>
+        <polygon class="alert" points="1034,244 1046,266 1022,266"/>
+        <text class="mono" x="915" y="290" text-anchor="middle" style="fill:var(--ok);font-weight:650">digest</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ====================================================== use case 4 -->
+  <section id="triage" aria-labelledby="h-triage">
+    <h2 id="h-triage">4. a director triages quarantine hits: a note, or a fire</h2>
+    <p><code>@:director</code> watches fifty crews. a <b>quarantine hit</b> comes out of a crew: its run took the third strike and wrote a marker, or its run was refused by one. one crew that hits a quarantine once is a note; fifty crews that hit it every 5 seconds is a fire. the hits carry both signals, <b>breadth</b> (distinct crews) and <b>rate</b> (hits per minute), so the director's role grades the severity. a sock with <code>--limit 1000</code> in its source carries the storm without a storm of its own.</p>
+
+    <div class="pair">
+      <div class="panel" data-src="case=18 [t0]">
+        <h3><span class="k cron">the sock</span>one declaration</h3>
+        <pre class="code">triggs: {
+  sock: [
+    {
+      source: 'rhx get sock://quarantine.hits --output echo --limit 1000',
+      filter: null,
+      invoke: 'rhx quarantine.hits.triage',
+    },
+  ],
+},</pre>
+        <p class="muted" style="margin-top:8px">each crew's hits arrive as <code>rhx set sock://quarantine.hits --for-clone @:director</code>. <span class="assumed">quarantine hits, assumed published</span> a member of <code>clone.lifecycle.stream</code>, the breach stream, <code>#931</code>.</p>
+      </div>
+      <div class="panel" data-src="case=18 [t0], the grade table">
+        <h3><span class="k dir">the role's grades</span>breadth × rate <span class="guess">best guess</span></h3>
+        <div class="tablewrap" style="margin-top:6px">
+          <table>
+            <thead><tr><th scope="col">crews</th><th scope="col">hits per minute</th><th scope="col">grade</th><th scope="col">reaction</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>&lt; 1</td><td>note</td><td>observe: one feed entry</td></tr>
+              <tr><td>&gt; 1, or</td><td>≥ 1</td><td>alarm</td><td>escalate: one wake line</td></tr>
+              <tr class="hot"><td>≥ 10, and</td><td>≥ 60</td><td class="alertcell">🔥 fire</td><td>escalate: one wake line, marked 🔥</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="lanes" role="group" aria-label="the quarantine triage timeline">
+      <div class="lanehead" aria-hidden="true">
+        <div></div>
+        <span style="border-color:var(--dir)">director<small>its brain cli, its feed</small></span>
+        <span style="border-color:var(--os)">the crews<small>their runs</small></span>
+        <span style="border-color:var(--cron)">the sock<small>quarantine.hits</small></span>
+        <span style="border-color:var(--run)">the skill run<small>quarantine.hits.triage</small></span>
+        <span style="border-color:var(--led)">the ledgers</span>
+      </div>
+
+      <div class="step" data-src="case=18 [t1]; i009">
+        <div class="num">1</div>
+        <div class="card lane-run">
+          <b>a lone hit → a note</b>
+          <code>@:crewA</code>'s run of <code>git.crew.poll</code> takes its third strike and writes its worktree's marker. one event lands in <code>quarantine.hits</code>. the skill runs once, sees one crew and one hit, and appends one feed entry. the director is not woken; its next review carries it.
+          <span class="src">src: case=18 [t1] · case=17 [t5]</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=18 [t2]; i018; F99 (--limit); F120">
+        <div class="num bad">2</div>
+        <div class="card lane-cron">
+          <b>a storm: 100 hits in a minute, from 50 crews</b>
+          at [time 14] someone quarantines the skill by hand, with <code>--scope grove</code>. each run it refuses is one hit. the first event starts one run; while it runs, the rest wait in the sock's ledger as <code>kept</code>. one run at a time per entry.
+          <span class="src">src: case=18 [t2] · i018 · F99 · F120</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=18 [t2]; F99 (--limit)">
+        <div class="num bad">3</div>
+        <div class="card lane-run">
+          <b>the backlog is one batch → one fire, one wake</b>
+          the next run takes the whole backlog as one batch, so the minute costs two or three runs, never 100. the skill sees 50 crews at 100 per minute, grades a fire, and wakes the director once.
+          <pre class="code">🔥 quarantine.hits
+   ├─ git.crew.poll · quarantined by hand,
+   │  across the grove, since [time 14]
+   ├─ 100 hits in 1m, from 50 crews
+   └─ top: @:crew07 (6), @:crew22 (5), @:crew31 (5)</pre>
+          <span class="src">src: case=18 [t2] · F99</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=18 [t3]">
+        <div class="num">4</div>
+        <div class="card lane-dir">
+          <b>the storm goes on → no wake per batch</b>
+          the skill keeps its own mark: a fire already escalated for this skill, inside the role's window, appends to the feed and does not wake again. the director is told once, then reads the tally.
+          <span class="guess">best guess</span><span class="muted"> the window, 15 minutes</span>
+          <span class="src">src: case=18 [t3]</span>
+        </div>
+      </div>
+
+      <div class="step" data-src="case=18 [t4]; i007; i008">
+        <div class="num">5</div>
+        <div class="card lane-led wide">
+          <b>the triage run stays under its own budget</b>
+          a batch is one run, so the run fits its budget at any storm size. a skill that woke the director per hit would breach its own <code>proc.width</code> and be struck: the storm cannot be passed on as a storm.
+          <span class="src">src: case=18 [t4] · i007 · i008</span>
+        </div>
+      </div>
+    </div>
+
+    <h3>a lone hit, then a storm</h3>
+    <p class="muted">100 hits become three runs and one wake. the batches after it append to the feed.</p>
+    <div class="pan" data-src="case=18">
+      <svg viewBox="0 0 1280 300" role="img" aria-labelledby="q-title q-desc">
+        <title id="q-title">time strip: quarantine hits from [time 14] to [time 19], the triage runs, and the director's wakes</title>
+        <desc id="q-desc">at [time 14] one crew writes its worktree's marker: one hit, one run, a note in the feed, no wake. then someone quarantines the skill by hand, across the grove. from [time 15] to [time 16] fifty crews are refused 100 times. one run is in flight at a time; the first run takes one hit, the second takes the backlog, the third takes the rest. the second run grades a fire and wakes the director once. from [time 16] to [time 19] the storm goes on; each batch appends to the feed and wakes no one, inside the 15-minute window.</desc>
+        <!-- x: [time 14] + m at 150 + m*55 ; axis [time 14] .. [time 19] -->
+        <g class="mono muted">
+          <text x="150" y="22" text-anchor="middle">[time 14]</text>
+          <text x="260" y="22" text-anchor="middle">[time 15]</text>
+          <text x="315" y="22" text-anchor="middle">[time 16]</text>
+          <text x="590" y="22" text-anchor="middle">[time 17]</text>
+          <text x="865" y="22" text-anchor="middle">[time 18]</text>
+          <text x="1140" y="22" text-anchor="middle">[time 19]</text>
+        </g>
+        <line class="axis" x1="150" y1="30" x2="1180" y2="30"/>
+
+        <g class="lbl">
+          <text x="10" y="64">hits</text>
+          <text x="10" y="128">triage runs</text>
+          <text x="10" y="192">director wakes</text>
+        </g>
+        <g class="muted" style="font-size:11px">
+          <text x="10" y="80">out of the crews</text>
+          <text x="10" y="144">one at a time</text>
+          <text x="10" y="208">only at a grade change</text>
+        </g>
+
+        <!-- hits -->
+        <line class="alertline" x1="150" y1="48" x2="150" y2="74"/>
+        <text class="mono" x="158" y="92">1 hit</text>
+        <rect class="storm" x="260" y="48" width="55" height="26" style="opacity:.55"/>
+        <text class="mono" x="287" y="92" text-anchor="middle" style="fill:var(--stop);font-weight:650">100 hits, 50 crews</text>
+        <rect class="storm" x="315" y="48" width="825" height="26"/>
+        <text class="mono muted" x="727" y="66" text-anchor="middle">the storm goes on</text>
+
+        <!-- runs -->
+        <rect class="act" x="150" y="112" width="6" height="26" rx="1"/>
+        <text class="mono muted" x="162" y="129">note → feed</text>
+        <rect class="act" x="260" y="112" width="6" height="26" rx="1"/>
+        <rect class="act" x="270" y="112" width="18" height="26" rx="1"/>
+        <rect class="act" x="292" y="112" width="18" height="26" rx="1"/>
+        <text class="mono" x="287" y="160" text-anchor="middle">3 runs, never 100</text>
+        <rect class="act" x="370" y="112" width="10" height="26" rx="1"/>
+        <rect class="act" x="480" y="112" width="10" height="26" rx="1"/>
+        <rect class="act" x="590" y="112" width="10" height="26" rx="1"/>
+        <rect class="act" x="700" y="112" width="10" height="26" rx="1"/>
+        <rect class="act" x="810" y="112" width="10" height="26" rx="1"/>
+        <rect class="act" x="920" y="112" width="10" height="26" rx="1"/>
+        <rect class="act" x="1030" y="112" width="10" height="26" rx="1"/>
+        <rect class="act" x="1130" y="112" width="10" height="26" rx="1"/>
+        <text class="mono muted" x="755" y="160" text-anchor="middle">one batch per run; each appends to the feed</text>
+
+        <!-- window -->
+        <rect class="mark" x="279" y="236" width="825" height="10" rx="2" style="opacity:.4"/>
+        <text class="mono muted" x="691" y="264" text-anchor="middle">the role's escalation window, 15 min: no re-wake</text>
+
+        <!-- wakes -->
+        <polygon class="alert" points="279,170 291,192 267,192"/>
+        <text x="299" y="186" style="fill:var(--stop);font-weight:650">🔥 one wake</text>
+        <text class="mono muted" x="153" y="186" text-anchor="middle">·</text>
+        <text class="mono muted" x="170" y="226">no wake for the note</text>
+      </svg>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th scope="col">100 hits in a minute</th><th scope="col">runs</th><th scope="col">the director's wakes</th></tr></thead>
+        <tbody>
+          <tr><td>a wake per hit</td><td>100, and a breach of its own budget</td><td>100</td></tr>
+          <tr class="hot"><td>a sock with <code>--limit 1000</code></td><td>2 or 3</td><td class="alertcell">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-guess">
+    <h2 id="h-guess">where the artifacts left a detail open</h2>
+    <div class="gap">
+      <ul class="tight">
+        <li><span class="guess">best guess</span> the director's address, <code>@:director</code>, and the human's, <code>@:human</code>, for <code>phone.text set</code></li>
+        <li><span class="guess">best guess</span> tracked pulls = the role's watch list (case 14)</li>
+        <li><span class="guess">best guess</span> the grades of a quarantine hit and the escalation window; both are the role's policy</li>
+        <li><span class="assumed">assumed published</span> how a director subscribes to a crew's breach stream, each event's shape, and the observer that sees a death: <code>ehmpathy/rhachet#931</code></li>
+      </ul>
+    </div>
+  </section>
+</main>
+</body>
+</html>

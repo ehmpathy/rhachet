@@ -2,11 +2,11 @@
 
 exports[`asManifestPathOfHookDispatcherCommand the builder refuses a word the shell would split or expand: $HOME/hooks.dispatch.manifest Stop 1`] = `
 "{
-  "message": "✋ ConstraintError: a hook dispatcher manifest path holds a character the shell would split or expand\\n\\n{\\n  \\"manifestPathRel\\": \\"$HOME/hooks.dispatch.manifest\\",\\n  \\"event\\": \\"Stop\\",\\n  \\"hint\\": \\"the manifest path is the actor dir, relative to the repo; rename the actor (its slug in actors.yml) to plain characters (letters, digits, \`_-./=+@:,\`), then rerun \`rhx init --hooks\`\\"\\n}",
+  "message": "✋ ConstraintError: a hook dispatcher manifest path holds a character the shell would split or expand\\n\\n{\\n  \\"manifestPathRel\\": \\"$HOME/hooks.dispatch.manifest\\",\\n  \\"event\\": \\"Stop\\",\\n  \\"hint\\": \\"the manifest path is the actor dir, relative to the repo; rename the actor (its slug in actors.yml) to plain characters (letters, digits, \`_-./=+@:,\`), then rerun \`rhx init\`\\"\\n}",
   "metadata": {
     "manifestPathRel": "$HOME/hooks.dispatch.manifest",
     "event": "Stop",
-    "hint": "the manifest path is the actor dir, relative to the repo; rename the actor (its slug in actors.yml) to plain characters (letters, digits, \`_-./=+@:,\`), then rerun \`rhx init --hooks\`"
+    "hint": "the manifest path is the actor dir, relative to the repo; rename the actor (its slug in actors.yml) to plain characters (letters, digits, \`_-./=+@:,\`), then rerun \`rhx init\`"
   }
 }"
 `;
@@ -24,11 +24,11 @@ exports[`asManifestPathOfHookDispatcherCommand the builder refuses a word the sh
 
 exports[`asManifestPathOfHookDispatcherCommand the builder refuses a word the shell would split or expand: my repo/hooks.dispatch.manifest Stop 1`] = `
 "{
-  "message": "✋ ConstraintError: a hook dispatcher manifest path holds a character the shell would split or expand\\n\\n{\\n  \\"manifestPathRel\\": \\"my repo/hooks.dispatch.manifest\\",\\n  \\"event\\": \\"Stop\\",\\n  \\"hint\\": \\"the manifest path is the actor dir, relative to the repo; rename the actor (its slug in actors.yml) to plain characters (letters, digits, \`_-./=+@:,\`), then rerun \`rhx init --hooks\`\\"\\n}",
+  "message": "✋ ConstraintError: a hook dispatcher manifest path holds a character the shell would split or expand\\n\\n{\\n  \\"manifestPathRel\\": \\"my repo/hooks.dispatch.manifest\\",\\n  \\"event\\": \\"Stop\\",\\n  \\"hint\\": \\"the manifest path is the actor dir, relative to the repo; rename the actor (its slug in actors.yml) to plain characters (letters, digits, \`_-./=+@:,\`), then rerun \`rhx init\`\\"\\n}",
   "metadata": {
     "manifestPathRel": "my repo/hooks.dispatch.manifest",
     "event": "Stop",
-    "hint": "the manifest path is the actor dir, relative to the repo; rename the actor (its slug in actors.yml) to plain characters (letters, digits, \`_-./=+@:,\`), then rerun \`rhx init --hooks\`"
+    "hint": "the manifest path is the actor dir, relative to the repo; rename the actor (its slug in actors.yml) to plain characters (letters, digits, \`_-./=+@:,\`), then rerun \`rhx init\`"
   }
 }"
 `;

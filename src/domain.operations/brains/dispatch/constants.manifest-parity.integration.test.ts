@@ -1,8 +1,11 @@
 import { MalfunctionError } from 'helpful-errors';
+import { toMilliseconds } from 'iso-time';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { getHookDispatcherText } from '@src/.test/infra/getHookDispatcherText';
+import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
+import { RUN_LACK_OPENERS } from '@src/domain.operations/invoke/constants';
+
 import {
   HOOK_DISPATCH_MANIFEST_FIELDS,
   HOOK_DISPATCH_MANIFEST_HEAD,
@@ -21,10 +24,7 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
     '[case1] the dispatcher bash, which reads what the typescript side writes',
     () => {
       const scene = useBeforeAll(async () => ({
-        dispatcher: readFileSync(
-          join(__dirname, '../../../../bin/hooks.dispatch.sh'),
-          'utf-8',
-        ),
+        dispatcher: getHookDispatcherText(),
       }));
 
       when('[t0] the bash row `read` list is read', () => {
@@ -34,13 +34,13 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
             const readLine = scene.dispatcher
               .split('\n')
               .find((line) =>
-                /^while IFS="\$__rhx_dispatch_us" read -r /.test(line),
+                /^\s*while IFS="\$__rhx_dispatch_us" read -r /.test(line),
               );
             if (!readLine)
               throw new MalfunctionError(
                 'the dispatcher row `read` line was not found',
                 {
-                  hint: 'bin/hooks.dispatch.sh changed its row loop; update this parity read',
+                  hint: 'bin/hooks.dispatch/rules.sh changed how it reads a line; update this parity read',
                 },
               );
             const names = [
@@ -131,6 +131,81 @@ describe('hook dispatch manifest contract, typescript against bin/hooks.dispatch
             ...scene.dispatcher.matchAll(/export (RHACHET_[A-Z_]+)=1/g),
           ].map((match) => match[1]!);
           expect(names).toEqual([HOOK_DISPATCH.envStopHeld]);
+        });
+      });
+
+      when('[t6] each wait of the bash is read', () => {
+        const secondsOf = (limit: keyof typeof MECH_BUILTIN_LIMITS.hooks) =>
+          toMilliseconds(MECH_BUILTIN_LIMITS.hooks[limit]) / 1000;
+        const waitOf = (name: string): number =>
+          Number(
+            scene.dispatcher.match(
+              new RegExp(`^\\s*__rhx_dispatch_${name}=(\\d+)$`, 'm'),
+            )?.[1],
+          );
+
+        then('the least span of an event is `hookFloor`', () => {
+          expect(waitOf('span')).toEqual(secondsOf('hookFloor'));
+        });
+
+        then('a settler has `hookWordsWait` to say a word', () => {
+          expect(waitOf('words_wait')).toEqual(secondsOf('hookWordsWait'));
+        });
+
+        then('a program of rhachet has `hookAidWait` to answer', () => {
+          expect(waitOf('aid_wait')).toEqual(secondsOf('hookAidWait'));
+        });
+      });
+
+      when('[t7] the bash trigg table is read', () => {
+        then('each wired event has the trigg the typescript declares', () => {
+          const triggs = Object.fromEntries(
+            [
+              ...scene.dispatcher.matchAll(
+                /^\s+([A-Za-z]+)\) __rhx_dispatch_trigg=(\S+) ;;$/gm,
+              ),
+            ].map((match) => [match[1]!, match[2]!]),
+          );
+          expect(triggs).toEqual(
+            Object.fromEntries(
+              BRAIN_HOOK_EVENTS.map((event) => [
+                CLAUDE_EVENT_OF_BRAIN_HOOK_EVENT[event],
+                `brain.${event}`,
+              ]),
+            ),
+          );
+        });
+      });
+
+      when('[t8] the bash pattern of a skill that is not there is read', () => {
+        const lack = (): RegExp => {
+          const source = scene.dispatcher.match(
+            /^__rhx_dispatch_re_lack='(.+)'$/m,
+          )?.[1];
+          if (!source)
+            throw new MalfunctionError(
+              'the dispatcher pattern of a lack was not found',
+              {
+                hint: 'bin/hooks.dispatch/verdicts.sh changed it; update this parity read',
+              },
+            );
+          return new RegExp(source);
+        };
+
+        then('it fits every way `rhx` says so', () => {
+          const openers = Object.values(RUN_LACK_OPENERS).flatMap((of) => [
+            of.none('guard.sh'),
+            of.many('guard.sh'),
+          ]);
+          expect(openers).toHaveLength(4);
+          for (const opener of openers)
+            expect(`✋ ConstraintError: ${opener}`).toMatch(lack());
+        });
+
+        then('it fits no other refusal of `rhx`', () => {
+          expect('✋ ConstraintError: no role "guard" found').not.toMatch(
+            lack(),
+          );
         });
       });
     },

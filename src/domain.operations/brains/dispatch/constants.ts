@@ -1,4 +1,7 @@
+import { toMilliseconds } from 'iso-time';
+
 import type { BrainHookEvent } from '@src/domain.objects/BrainHookEvent';
+import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 
 /**
  * .what = the claude hook event each rhachet hook event lands under, as the claude adapter maps it
@@ -58,11 +61,12 @@ export const HOOK_DISPATCH_EVENTS: string[] = BRAIN_HOOK_EVENTS.map(
  * .note = `bin` is reached through the repo's own node_modules, as `./node_modules/.bin/rhx` is
  * .note = `timeoutGraceSeconds` is how long a timed-out rule has after TERM before KILL, which no
  *   trap defers; it sits below `timeoutMarginSeconds`, so the dispatcher reaps a hung rule and
- *   still returns its verdicts before claude kills the dispatcher. `bin/hooks.dispatch.sh` holds
- *   the same value as `__rhx_dispatch_grace`
- * .note = `timeoutFloorSeconds` is the least rule timeout a wire covers; a wire's timeout is
- *   `max(floor, slowest rule) + margin`, so a later row within the floor moves no wire, and an
- *   event with no rows still holds a timeout. a rule slower than the floor moves its wire
+ *   still returns its verdicts before claude kills the dispatcher. `bin/hooks.dispatch/gates.sh`
+ *   has the same value as `__rhx_dispatch_grace`
+ * .note = `timeoutWireSeconds` is the least rule timeout a wire covers; a wire's timeout is
+ *   `max(wire, slowest rule) + margin`. claude reads a wire once, as it starts, so the wire figure is one
+ *   long figure, and the dispatcher works out the short one from its own manifest at each event: a
+ *   wall raised in a `mech.yml` then binds in a clone that was up all along (F242)
  * .note = `envStopHeld` is the var the dispatcher exports as `1` on a Stop claude already held
  *   (`stop_hook_active`); a stop rule reads it to hold the first stop of a turn alone, so a fault
  *   the brain cannot cure never loops the seat. `bin/hooks.dispatch.sh` exports the same name, and
@@ -72,9 +76,10 @@ export const HOOK_DISPATCH = {
   manifest: 'hooks.dispatch.manifest',
   author: 'rhachet/hooks.dispatch',
   bin: './node_modules/rhachet/bin/hooks.dispatch.sh',
-  timeoutMarginSeconds: 5,
+  timeoutMarginSeconds:
+    toMilliseconds(MECH_BUILTIN_LIMITS.hooks.hookWireMargin) / 1000,
   timeoutGraceSeconds: 2,
-  timeoutFloorSeconds: 60,
+  timeoutWireSeconds: toMilliseconds(MECH_BUILTIN_LIMITS.hooks.hookWire) / 1000,
   envStopHeld: 'RHACHET_HOOKS_STOP_HELD',
 } as const;
 
@@ -82,30 +87,28 @@ export const HOOK_DISPATCH = {
  * .what = the shape of a matcher read as an exact list of tool names (`Bash|Write`, `Read,Edit`),
  *   never as a regex
  * .why = the sync's portability check and the dispatcher bash must agree
- *   on which matchers are lists; `bin/hooks.dispatch.sh` holds the same pattern, and
+ *   on which matchers are lists; `bin/hooks.dispatch/rules.sh` has the same pattern, and
  *   `constants.manifest-parity.integration.test.ts` goes red the day the two differ
  */
 export const HOOK_DISPATCH_MATCHER_LIST = /^[A-Za-z0-9_|,]+$/;
 
 /**
- * .what = the flags `rhachet run` parses for itself (`src/contract/cli/invokeRun.ts`)
- * .why = a hook command that passes one of these past the skill name may be read by rhx, not the
- *   skill; the sync runs such a command as declared, never guessed at
- * .note = a copy of a table another file owns; `constants.route-parity.integration.test.ts`
- *   goes red the day the two differ
+ * .what = the boots a role may name in an `onBoot` hook's `filter.what`
  */
-export const HOOK_DISPATCH_RUN_FLAGS: string[] = [
-  '--skill',
-  '-s',
-  '--init',
-  '-i',
-  '--repo',
-  '--role',
-  '-r',
-  '--attempts',
-  '--help',
-  '-h',
-];
+export const HOOK_DISPATCH_BOOT_WORDS = [
+  'SessionStart',
+  'PreCompact',
+  'PostCompact',
+] as const;
+
+/**
+ * .what = what a boot hook's matcher has after the role's own words, so that it fits claude's `source`
+ * .note = `SessionStart` is every boot, one after a compaction too, whatever sources claude adds later
+ */
+export const HOOK_DISPATCH_BOOT_SUFFIXES = {
+  SessionStart: '|.*',
+  PostCompact: '|compact',
+} as const;
 
 /**
  * .what = the first words `bin/rhx` sends to a command of its own, never to a skill
@@ -117,6 +120,10 @@ export const HOOK_DISPATCH_RHX_SHORT_CIRCUITS: string[] = [
   'list',
   'boot',
   'cost',
+  'roles',
+  'get',
+  'set',
+  'del',
   'keyrack',
   'upgrade',
   'enroll',

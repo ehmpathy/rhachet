@@ -223,7 +223,7 @@ describe('rhx upgrade — a repo with .agent/repo=.mods', () => {
 
       then('it names the stray where it lives, with its fix', () => {
         expect(result.stdout).toContain('.agent/repo=.mods/notes.md');
-        expect(result.stdout).toContain('fix = ');
+        expect(result.stdout).toContain('solve = ');
       });
 
       then('the whole upgrade output matches its snapshot', () => {

@@ -6,7 +6,9 @@ import type { RoleSupplierSlug } from '@src/domain.objects/RoleSupplierSlug';
 import { setRepoActorBrainDirLayoutBeforeInits } from '@src/domain.operations/init/boots/setRepoActorBrainDirLayout';
 import { syncAndReportBrainDirBoots } from '@src/domain.operations/init/boots/syncAndReportBrainDirBoots';
 import { syncHooksForLinkedRoles } from '@src/domain.operations/init/hooks/syncHooksForLinkedRoles';
+import type { InitStepFault } from '@src/domain.operations/init/InitStepFault';
 import { initRolesFromPackages } from '@src/domain.operations/init/roles/link/initRolesFromPackages';
+import { syncAndReportLinkedRolesAnew } from '@src/domain.operations/init/roles/link/syncAndReportLinkedRolesAnew';
 import { asThrownValueText } from '@src/utils/asThrownValueText';
 
 import type { NpmInstallFailureKind } from './asNpmInstallFailureKind';
@@ -57,6 +59,12 @@ export interface UpgradeResult {
    *   two parted must read `upgradedRoles` beside it rather than infer from the length.
    */
   hookErrors: { source: string; error: Error }[];
+
+  /**
+   * .what = each boot, and each place's hooks, that could not be written at all, told already
+   * .why = the next stop tells of them too, as after an init
+   */
+  broke: InitStepFault[];
 }
 
 /**
@@ -342,8 +350,14 @@ export const execUpgrade = async (
   const boots = await (async (): Promise<{
     exitCode: 0 | 1 | 2;
     hookErrors: { source: string; error: Error }[];
+    broke: InitStepFault[];
   }> => {
-    if (!whichTargets.includes('local')) return { exitCode: 0, hookErrors: [] };
+    if (!whichTargets.includes('local'))
+      return { exitCode: 0, hookErrors: [], broke: [] };
+
+    // each link here, in step with the packages as they stand after the install, ahead of all that reads
+    //   them, a package this upgrade was not asked for among them (F252)
+    await syncAndReportLinkedRolesAnew({}, context);
 
     // manifest => plan the link of every declared actor's roles, from the packages as they
     //   stand after the install, so a published base that grew reaches this repo now (A3)
@@ -364,7 +378,8 @@ export const execUpgrade = async (
     const specifiers = manifestLinkPlan
       ? manifestLinkPlan.roleSpecifiers
       : buildRoleSpecifiers({ linkedRoles: roleExpanded.linkedRoles });
-    if (specifiers.length === 0) return { exitCode: 0, hookErrors: [] };
+    if (specifiers.length === 0)
+      return { exitCode: 0, hookErrors: [], broke: [] };
 
     // put the repo actor's brain dir in the split layout BEFORE the role inits, so an init
     //   that writes through `<repo>/.claude` meets the layout it lives in
@@ -399,7 +414,11 @@ export const execUpgrade = async (
       context,
     );
     if (!synced.repoActorRendered)
-      return { exitCode: synced.exitCode, hookErrors: [] };
+      return {
+        exitCode: synced.exitCode,
+        hookErrors: [],
+        broke: synced.broke,
+      };
 
     // sync hooks for linked roles (always on for upgrade), once the repo actor rendered
     //
@@ -419,7 +438,11 @@ export const execUpgrade = async (
     //   one header for the set, so this operation prints no second one; the report below
     //   carries the faults, and the exit code is the caller's to set from them
     const hookSync = await syncHooksForLinkedRoles({}, context);
-    return { exitCode: synced.exitCode, hookErrors: hookSync.errors };
+    return {
+      exitCode: synced.exitCode,
+      hookErrors: hookSync.errors,
+      broke: [...synced.broke, ...hookSync.broke],
+    };
   })();
 
   // extract slugs from brain packages for result
@@ -443,5 +466,6 @@ export const execUpgrade = async (
     // 🔴 carried, never dropped — the report is the one place a caller can learn that the
     //   upgrade landed and the hooks did not (`rule.forbid.failhide`)
     hookErrors: boots.hookErrors,
+    broke: boots.broke,
   };
 };

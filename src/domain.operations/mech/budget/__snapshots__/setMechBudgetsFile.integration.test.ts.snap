@@ -1,0 +1,56 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setMechBudgetsFile given: [case1] a repo where no one wrote a budget when: [t0] compiled then: no line limits a mech, and there is no fault 1`] = `
+"v	1	<version>
+key	time.wall	time.cpu	iron.cpu.rate	iron.ram.size	iron.disk.size	iron.disk.rate	proc.width	proc.depth
+tree	<tree8>
+src	-	-	.agent/budget.mech.yml
+src	-	-	.agent/actors.yml
+src	-	-	.agent/repo=.this/role=any/mech.yml
+src	-	-	.agent/repo=surfschool/role=surfer/mech.yml
+src	-	-	.agent/repo=.mods/role=surfer/mech.yml
+src	-	-	.agent/repo=.mods/role=surfer/boot.yml
+src	<mtime>	41	node_modules/rhachet-roles-surfschool/rhachet.repo.yml
+dir	<mtime>	.agent
+dir	<mtime>	.agent/repo=.this
+dir	<mtime>	.agent/repo=surfschool
+node	*	rhachet/<tree8>
+node	repo=.this/role=any	rhachet/<tree8>/.this.any
+node	repo=surfschool/role=surfer	rhachet/<tree8>/surfschool.surfer
+"
+`;
+
+exports[`setMechBudgetsFile given: [case2] a budget at each layer, a keeper, a mod, and a ban when: [t0] compiled then: the whole file reads as contract 7 says 1`] = `
+"v	1	<version>
+key	time.wall	time.cpu	iron.cpu.rate	iron.ram.size	iron.disk.size	iron.disk.rate	proc.width	proc.depth
+tree	<tree8>
+src	<mtime>	271	.agent/budget.mech.yml
+src	-	-	.agent/actors.yml
+src	<mtime>	142	.agent/repo=.this/role=any/mech.yml
+src	<mtime>	524	.agent/repo=surfschool/role=surfer/mech.yml
+src	<mtime>	58	.agent/repo=.mods/role=surfer/mech.yml
+src	-	-	.agent/repo=.mods/role=surfer/boot.yml
+src	<mtime>	72	node_modules/rhachet-roles-surfschool/rhachet.repo.yml
+dir	<mtime>	.agent
+dir	<mtime>	.agent/repo=.mods
+dir	<mtime>	.agent/repo=.this
+dir	<mtime>	.agent/repo=surfschool
+per	skill://repo=surfschool/role=surfer/skill=tide.guard	hook://brain.onTool	rhx tide.guard	repo=surfschool/role=surfer	1000:repo.trigg	5000:role.per.default	-	2147483648:role.per.maximum	-	-	-	-
+per	skill://repo=.this/role=any/skill=use.testdb	hook://brain.onTool	*	*	1000:repo.trigg	-	-	1073741824:skill	-	-	-	-
+per	skill://repo=.this/role=any/skill=use.testdb	*	*	*	120000:skill	-	-	1073741824:skill	-	-	-	-
+per	skill://repo=surfschool/role=surfer/skill=wax.board	hook://brain.onTool	*	*	1000:repo.trigg	5000:role.per.default	500:skill	2147483648:role.per.maximum	67108864:skill	-	-	-
+per	skill://repo=surfschool/role=surfer/skill=wax.board	*	*	*	120000:repo.per.maximum	5000:role.per.default	500:skill	2147483648:role.per.maximum	67108864:skill	-	-	-
+per	repo=surfschool/role=surfer/*	hook://brain.onTool	*	*	1000:repo.trigg	5000:role.per.default	-	2147483648:role.per.maximum	-	-	-	-
+per	repo=surfschool/role=surfer/*	*	*	*	15000:role.per.default	5000:role.per.default	-	2147483648:role.per.maximum	-	-	-	-
+per	*	hook://brain.onTool	*	*	1000:repo.trigg	-	-	-	-	-	-	-
+per	*	*	*	*	120000:repo.per.maximum	-	-	-	-	-	-	-
+forbid	cron://PT1H	this box\\tsleeps
+sum	repo=surfschool/role=surfer	-	-	-	4294967296:role.sum	-	-	-	-
+sum	*	-	-	-	8589934592:repo.sum	-	-	24:repo.sum	-
+node	*	rhachet.slice/rhachet-<tree8>.slice
+node	repo=.this/role=any	rhachet.slice/rhachet-<tree8>.slice/rhachet-<tree8>-48310d75.slice
+node	repo=surfschool/role=surfer	rhachet.slice/rhachet-<tree8>.slice/surfschool.surfer
+box	skill://repo=.this/role=any/skill=use.testdb	rhachet-<tree8>-48310d75-9dce5a93.slice	-	-	-	1073741824:skill	-	-	-	-
+disk	repo=surfschool/role=surfer	.agent/.cache/repo=surfschool/role=surfer/skill=wax.board
+"
+`;

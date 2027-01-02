@@ -137,9 +137,8 @@ describe('syncRoleModdedViews, hook basis', () => {
           expect(bumped.errorOfBoot.message).toContain(
             'its hooks were not checked against the role package installed now',
           );
-          expect(JSON.stringify(bumped.errorOfBoot)).toContain(
-            'rhx init --hooks',
-          );
+          expect(JSON.stringify(bumped.errorOfBoot)).toContain('run rhx init');
+          expect(JSON.stringify(bumped.errorOfBoot)).not.toContain('--hooks');
         });
 
         then(

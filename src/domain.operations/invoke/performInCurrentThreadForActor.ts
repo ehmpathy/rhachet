@@ -12,7 +12,7 @@ import { inferRepoByRole } from './inferRepoByRole';
 
 /**
  * .what = executes actor.act() within an isolated thread
- * .why = enables parallel attempts for rigid skills with same isolation as stitch-mode
+ * .why = enables parallel attempts for rigid skills, each isolated from its peers
  */
 export const performInCurrentThreadForActor = async (input: {
   opts: InvokeOpts<{
@@ -112,8 +112,6 @@ const extractSkillInputFromOpts = (input: {
     'attempts',
     'attempt',
     'concurrency',
-    'ask', // for compatibility with stitch-mode opts
-    'mode', // mode field for thread type
   ]);
 
   const skillInput: Record<string, unknown> = {};

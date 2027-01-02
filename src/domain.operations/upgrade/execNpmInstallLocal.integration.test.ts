@@ -6,10 +6,8 @@ import { ContextCli } from '@src/domain.objects/ContextCli';
 
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  detectPackageManager,
-  execNpmInstallLocal,
-} from './execNpmInstallLocal';
+import { detectPackageManager } from './detectPackageManager';
+import { execNpmInstallLocal } from './execNpmInstallLocal';
 
 describe('execNpmInstallLocal', () => {
   given('a directory with package.json', () => {

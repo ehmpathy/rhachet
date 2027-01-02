@@ -1,0 +1,235 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.mods.walk given: [case1] a repo with two sound mods, walked through four paths when: [t0] path 1: they run init with the fault in place then: the step matches its snapshot 1`] = `
+"$ rhx init --roles surfer lifeguard
+🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
+🔧 init 2 role(s)...
+
+📚 link role repo=test/role=surfer
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=test/readme.md
+   │  ├─ + .agent/repo=test/.gitignore
+   │  ├─ + .agent/repo=test/role=surfer/readme.md
+   │  ├─ + .agent/repo=test/role=surfer/boot.yml
+   │  ├─ + .agent/repo=test/role=surfer/briefs
+   │  └─ + .agent/repo=test/role=surfer/skills
+   └─ stats
+      ├─ 4 brief(s)
+      └─ 2 skill(s)
+
+📚 link role repo=test/role=lifeguard
+   ├─ links
+   │  ├─ ✓ .agent/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
+   │  ├─ + .agent/repo=test/role=lifeguard/readme.md
+   │  ├─ + .agent/repo=test/role=lifeguard/boot.yml
+   │  ├─ + .agent/repo=test/role=lifeguard/briefs
+   │  └─ + .agent/repo=test/role=lifeguard/skills
+   └─ stats
+      ├─ 1 brief(s)
+      └─ 1 skill(s)
+
+🧢 .agent/repo=.mods
+   ├─ rendered
+   │  └─ role=lifeguard
+   │
+   └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
+
+✨ 2 role(s) linked
+✨ 2 role(s) initialized
+
+🧢 .agent/repo=.mods
+   └─ skipped, booted as published until cured
+      └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
+         └─ solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
+
+🧠 brain://repo=ambient
+   └─ boot.md
+      └─ created — 2 roles
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+exit=0"
+`;
+
+exports[`roles.mods.walk given: [case1] a repo with two sound mods, walked through four paths when: [t1] path 1: they enroll a clone of both roles then: the step matches its snapshot 1`] = `
+"$ rhx enroll claude --roles surfer,lifeguard
+🧢 .agent/repo=.mods
+   └─ skipped, booted as published until cured
+      └─ role=surfer — ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
+         └─ solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
+
+ℹ no claude login at /PATH_STRIPPED — run /login inside the clone, or set ANTHROPIC_API_KEY
+ℹ no grove at /PATH_STRIPPED — box defaults did not apply; create it to share them with every clone
+
+😶 clone enrolled
+   ├─ 🎙️ rhx clone say @:__SERIAL8__ --what "…"
+   └─ 🎧 rhx clone get @:__SERIAL8__ --tail 50
+exit=0"
+`;
+
+exports[`roles.mods.walk given: [case1] a repo with two sound mods, walked through four paths when: [t2] path 1: they read the boot the enroll rendered then: the notice and the count match their snapshot 1`] = `
+"$ read the <mod.skipped> block of .agent/.actors/actor.via.repo=ambient/brain/.claude/boot.md
+<mod.skipped of="surfer">
+role surfer boots as published in this repo — its mod is skipped until it is cured
+mod = .agent/repo=.mods/role=surfer/
+✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
+solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
+</mod.skipped>
+count of 'modded: whistle twice, then wave' = 1
+exit=0"
+`;
+
+exports[`roles.mods.walk given: [case1] a repo with two sound mods, walked through four paths when: [t3] path 1: a session stops then: the step matches its snapshot 1`] = `
+"$ rhx roles cost --all --when hook.onStop
+🧢 roles cost --all --when hook.onStop
+   ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
+   │  └─ role=surfer
+   │     ├─ ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
+   │     └─ solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
+   │
+   └─ ask your human before you delete a mod
+exit=2"
+`;
+
+exports[`roles.mods.walk given: [case1] a repo with two sound mods, walked through four paths when: [t4] path 2: the lifeguard mod loses its boot.yml, and a session stops then: the step matches its snapshot 1`] = `
+"$ rhx roles cost --all --when hook.onStop
+🧢 roles cost --all --when hook.onStop
+   ├─ ✋ ConstraintError: 2 mod faults, held at the first stop of each turn until cured
+   │  ├─ role=lifeguard
+   │  │  ├─ ✋ ConstraintError: the mod of role=lifeguard is refused: it holds no boot.yml
+   │  │  └─ solve = add .agent/repo=.mods/role=lifeguard/boot.yml with \`of: <repo>/lifeguard\`
+   │  │
+   │  └─ role=surfer
+   │     ├─ ✋ ConstraintError: the mod of role=surfer is refused: it holds briefs/rule.require.surf-wux.md, a path the role does not hold, and no say or ref names it
+   │     └─ solve = to shadow, move it to the held path; to add, say it in the mod boot.yml (briefs.say: [briefs/rule.require.surf-wux.md]) (did you mean: briefs/rule.require.surf-wax.md)
+   │
+   └─ ask your human before you delete a mod
+exit=2"
+`;
+
+exports[`roles.mods.walk given: [case1] a repo with two sound mods, walked through four paths when: [t5] path 3: the C4 fault is cured, and a session stops then: the step matches its snapshot 1`] = `
+"$ rhx roles cost --all --when hook.onStop
+🧢 roles cost --all --when hook.onStop
+   ├─ ✋ ConstraintError: 1 mod fault, held at the first stop of each turn until cured
+   │  └─ role=lifeguard
+   │     ├─ ✋ ConstraintError: the mod of role=lifeguard is refused: it holds no boot.yml
+   │     └─ solve = add .agent/repo=.mods/role=lifeguard/boot.yml with \`of: <repo>/lifeguard\`
+   │
+   └─ ask your human before you delete a mod
+exit=2"
+`;
+
+exports[`roles.mods.walk given: [case1] a repo with two sound mods, walked through four paths when: [t6] path 3: the C1 fault is cured, and a session stops then: the step matches its snapshot 1`] = `
+"$ rhx roles cost --all --when hook.onStop
+exit=0"
+`;
+
+exports[`roles.mods.walk given: [case1] a repo with two sound mods, walked through four paths when: [t7] path 3: they enroll again, both cured then: the step matches its snapshot 1`] = `
+"$ rhx enroll claude --roles surfer,lifeguard
+🧢 .agent/repo=.mods
+   ├─ rendered
+   │  └─ role=surfer
+   │
+   └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
+
+ℹ no claude login at /PATH_STRIPPED — run /login inside the clone, or set ANTHROPIC_API_KEY
+ℹ no grove at /PATH_STRIPPED — box defaults did not apply; create it to share them with every clone
+
+😶 clone enrolled
+   ├─ 🎙️ rhx clone say @:__SERIAL8__ --what "…"
+   └─ 🎧 rhx clone get @:__SERIAL8__ --tail 50
+exit=0"
+`;
+
+exports[`roles.mods.walk given: [case1] a repo with two sound mods, walked through four paths when: [t8] path 4: the view record is corrupt, and they boot surfer by hand then: the notice matches its snapshot 1`] = `
+"$ rhx roles boot --repo test --role surfer | awk '/<mod\\.skipped/,/<\\/mod\\.skipped>/'
+<mod.skipped of="surfer">
+role surfer boots as published in this repo — its mod is skipped until it is cured
+mod = .agent/repo=.mods/role=surfer/
+💥 MalfunctionError: the modded view record is unreadable
+solve = delete .agent/repo=test/role=surfer/.modded.json, then run rhx init --roles +test/surfer to re-link the role
+</mod.skipped>
+exit=0"
+`;
+
+exports[`roles.mods.walk given: [case1] a repo with two sound mods, walked through four paths when: [t9] path 4: the printed fix, step 1, they delete the record then: the step matches its snapshot 1`] = `
+"$ rm .agent/repo=test/role=surfer/.modded.json
+exit=0"
+`;
+
+exports[`roles.mods.walk given: [case1] a repo with two sound mods, walked through four paths when: [t10] path 4: the printed fix, step 2, they re-link the role then: the step matches its snapshot 1`] = `
+"$ rhx init --roles +test/surfer
+📚 roles linked anew, to the packages installed now
+   └─ test/surfer
+
+🧢 .agent/repo=.mods
+   ├─ rendered
+   │  └─ role=surfer
+   │
+   └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
+
+
+🔧 init roles (incremental)
+   └─ untouched (2)
+
+📚 link role repo=test/role=surfer
+   ├─ links
+   │  ├─ ✓ .agent/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=test/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=test/.gitignore (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/boot.yml (unchanged)
+   │  ├─ ✓ .agent/repo=test/role=surfer/briefs (unchanged)
+   │  └─ ✓ .agent/repo=test/role=surfer/skills (unchanged)
+   └─ stats
+      ├─ 4 brief(s)
+      └─ 2 skill(s)
+
+🧠 brain://repo=ambient
+   ├─ boot.md
+   │  └─ upgraded — 2 roles
+   └─ drift
+      └─ no change
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🧢 apply hooks to enrolled actors...
+   └─ repo=ambient
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+exit=0"
+`;
+
+exports[`roles.mods.walk given: [case1] a repo with two sound mods, walked through four paths when: [t11] path 4: they boot surfer by hand, cured then: the counts match their snapshot 1`] = `
+"$ rhx roles boot --repo test --role surfer | grep -c '<mod.skipped'
+0
+$ rhx roles boot --repo test --role surfer | grep -c 'mind the reef'
+1
+exit=0"
+`;

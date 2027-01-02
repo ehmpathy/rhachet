@@ -1,6 +1,7 @@
 import { MalfunctionError } from 'helpful-errors';
 
 import { getHomeHash } from '@src/infra/host/getHomeHash';
+import { getOneUserRuntimeDir } from '@src/infra/host/getOneUserRuntimeDir';
 
 import { getLoginSessionId } from './getLoginSessionId';
 
@@ -20,27 +21,17 @@ import { getLoginSessionId } from './getLoginSessionId';
 export const getKeyrackDaemonSocketPath = (input?: {
   owner?: string | null;
 }): string => {
-  // guard: getuid only available on POSIX (linux)
-  if (typeof process.getuid !== 'function') {
+  // guard: a runtime dir is by uid, which only POSIX (linux) has
+  const runtimeDir = getOneUserRuntimeDir();
+  if (runtimeDir === null) {
     throw new MalfunctionError(
       'keyrack daemon requires POSIX (linux) — process.getuid is unavailable',
       { platform: process.platform },
     );
   }
 
-  // get XDG_RUNTIME_DIR or fallback
-  const uid = process.getuid();
-  const runtimeDir = process.env['XDG_RUNTIME_DIR'] ?? `/run/user/${uid}`;
-
   // get login session id for current process
   const sessionId = getLoginSessionId({ pid: process.pid });
-
-  // validate runtime dir is set
-  if (!runtimeDir) {
-    throw new MalfunctionError('XDG_RUNTIME_DIR is unset and fallback failed', {
-      uid,
-    });
-  }
 
   // get home hash for per-HOME isolation
   const homeHash = getHomeHash();

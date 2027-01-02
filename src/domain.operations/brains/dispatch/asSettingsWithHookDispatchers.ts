@@ -13,10 +13,11 @@ import { isHookReplacedByDispatch } from './isHookReplacedByDispatch';
  * .note = every prior dispatcher hook and every role hook leaves (`isHookReplacedByDispatch`),
  *   since a role hook kept beside a dispatcher would run twice; a hand-added hook stays as it is
  * .note = an event whose matcher entry already holds hooks takes the dispatcher at its end
+ * .note = `rules: null` = no manifest is there, so no dispatcher is added
  */
 export const asSettingsWithHookDispatchers = (input: {
   settings: ClaudeCodeSettings;
-  rules: HookDispatchRule[];
+  rules: HookDispatchRule[] | null;
   manifestPathRel: string;
 }): ClaudeCodeSettings => {
   type Hooks = NonNullable<ClaudeCodeSettings['hooks']>;

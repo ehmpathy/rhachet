@@ -1,11 +1,13 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
+import { asRoleModDir } from '@src/domain.operations/role/asRoleModDir';
 import { PREFIX_ROLE_DIR } from '@src/domain.operations/role/constants';
 import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 import { isErrnoEnoent } from '@src/infra/filesystem/isErrnoEnoent';
 
 import { readdirSync } from 'node:fs';
 import { asRoleModsDir } from './asRoleModsDir';
+import { isRoleModOfMechAlone } from './isRoleModOfMechAlone';
 
 /**
  * .what = the errnos of a mods path the caller can repair: a file where the dir belongs, a dir
@@ -96,6 +98,8 @@ const asRoleModEntriesPartitioned = (input: {
  *
  * .note = it never refuses a stray or a fault; each caller decides whether one gates or is named
  * .note = both lists are sorted, so the walk and every report it feeds are stable on any fs
+ * .note = a mod dir with a `mech.yml` alone is no entry here: it mods no brief and no skill, and the
+ *   budgets' own reader looks it up by the role's name
  */
 export const getAllRoleModEntries = (input: {
   cwd: string;
@@ -108,5 +112,15 @@ export const getAllRoleModEntries = (input: {
   const modsDir = asRoleModsDir({ cwd: input.cwd });
   const { entries, fault } = getAllEntriesOrFault({ dir: modsDir });
   const { slugs, strays } = asRoleModEntriesPartitioned({ entries });
-  return { modsDir, slugs, strays, fault };
+  return {
+    modsDir,
+    slugs: slugs.filter(
+      (role) =>
+        !isRoleModOfMechAlone({
+          modDir: asRoleModDir({ cwd: input.cwd, role }),
+        }),
+    ),
+    strays,
+    fault,
+  };
 };

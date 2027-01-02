@@ -3,6 +3,7 @@ import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 import { ContextCli } from '@src/domain.objects/ContextCli';
 import type { HasRepo } from '@src/domain.objects/HasRepo';
 import { Role } from '@src/domain.objects/Role';
+import type { HasHooksRead } from '@src/domain.objects/RoleHooksRead';
 import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 import { setHookDispatchersViaAdapter } from '@src/domain.operations/brains/dispatch/setHookDispatchersViaAdapter';
 
@@ -68,7 +69,8 @@ const REPO_ROOT = join(__dirname, '../../../..');
 /**
  * .what = a role with two hooks the dispatcher runs as declared (`foreign`), so no role file is owed
  */
-const ROLE: HasRepo<Role> = {
+const ROLE: HasHooksRead<HasRepo<Role>> = {
+  hooksRead: 'whole',
   ...new Role({
     slug: 'tester',
     name: 'Tester',

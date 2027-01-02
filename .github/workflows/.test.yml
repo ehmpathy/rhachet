@@ -65,6 +65,9 @@ jobs:
           path: ./node_modules
           key: ${{ needs.install.outputs.node-modules-cache-key }}
 
+      - name: set rust # the build compiles the gate
+        uses: ./.github/actions/set-rust
+
       - name: build
         run: npm run build # build before test:types, to ensure .dist/ artifacts are importable for blackbox tests
 
@@ -221,6 +224,9 @@ jobs:
       - name: start:livedb:dev
         run: npm run start:livedb:dev --if-present
 
+      - name: set rust # the build compiles the gate
+        uses: ./.github/actions/set-rust
+
       - name: build
         run: npm run build
 
@@ -232,11 +238,25 @@ jobs:
         env:
           SECRETS_JSON: ${{ toJSON(secrets) }}
 
+      - name: test:gate # the crate's own tests, once
+        if: matrix.shard.type == 'explicit'
+        run: npm run test:gate
+
+      - name: set user manager
+        if: matrix.shard.type == 'explicit'
+        uses: ./.github/actions/set-user-manager
+
+      - name: set rootless docker
+        if: matrix.shard.type == 'explicit'
+        uses: ./.github/actions/set-rootless-docker
+
+      # an explicit shard is one whose tests need a cgroup of their own, so jest itself runs below the user manager.
+      # and one at a time: a test that burns its cores would skew the one beside it
       - name: test:integration (explicit ${{ matrix.shard.index }})
         if: matrix.shard.type == 'explicit'
         run: |
           patterns='${{ join(matrix.shard.patterns, '|') }}'
-          THOROUGH=true npm run test:integration -- --testPathPatterns="$patterns" --json --outputFile=jest-results.json
+          THOROUGH=true systemd-run --user --scope --quiet npm run test:integration -- --testPathPatterns="$patterns" --runInBand --json --outputFile=jest-results.json
 
       - name: test:integration (dynamic ${{ matrix.shard.shard }}/${{ matrix.shard.total }})
         if: matrix.shard.type == 'dynamic'
@@ -301,6 +321,9 @@ jobs:
       - name: start:livedb:dev
         run: npm run start:livedb:dev --if-present
 
+      - name: set rust # the build compiles the gate
+        uses: ./.github/actions/set-rust
+
       - name: build
         run: npm run build
 
@@ -323,12 +346,21 @@ jobs:
 
       # an explicit shard is hand-picked for ISOLATION — a suite that needs the runner to
       # itself (a real brain-cli spawn, a port bind). so it runs SERIAL: a parallel worker
-      # would reintroduce the contention the shard exists to remove
+      # would reintroduce the contention the shard exists to remove. and below the user manager,
+      # as a person's own shell is, since a limit is kept by the cgroups that it hands over
+      - name: set user manager
+        if: matrix.shard.type == 'explicit'
+        uses: ./.github/actions/set-user-manager
+
+      - name: set rootless docker
+        if: matrix.shard.type == 'explicit'
+        uses: ./.github/actions/set-rootless-docker
+
       - name: test:acceptance (explicit ${{ matrix.shard.index }})
         if: matrix.shard.type == 'explicit'
         run: |
           patterns='${{ join(matrix.shard.patterns, '|') }}'
-          THOROUGH=true npm run test:acceptance -- --testPathPatterns="$patterns" --runInBand --json --outputFile=jest-results.json
+          THOROUGH=true systemd-run --user --scope --quiet npm run test:acceptance -- --testPathPatterns="$patterns" --runInBand --json --outputFile=jest-results.json
 
       - name: test:acceptance (dynamic ${{ matrix.shard.shard }}/${{ matrix.shard.total }})
         if: matrix.shard.type == 'dynamic'

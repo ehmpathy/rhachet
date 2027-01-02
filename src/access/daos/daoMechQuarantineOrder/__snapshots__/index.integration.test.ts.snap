@@ -1,0 +1,25 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`daoMechQuarantineOrder given: [case1] an order of each reach, in each place when: [t0] it is set in the tree then: its paths are as the gate has them 1`] = `
+[
+  "repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=call/clone=all.json",
+  "repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=all/clone=all.json",
+  "repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=cron%3A%2F%2FPT1H/clone=1a2b-3c.json",
+  "repo=all/role=all/skill=all/trigg=hook%3A%2F%2Fbrain.onStop/clone=all.json",
+  "repo=%61ll/role=%61ll/skill=%61ll/trigg=sock%3A%2F%2Fall/clone=%61ll.json",
+  "repo=a/role=b/shell=inits%2Fclaude.hooks%2Fx.sh/trigg=hook%3A%2F%2Fbrain.onTool/clone=all.json",
+  "repo=a/role=b/shell=0a1b2c3d/trigg=all/clone=all.json",
+]
+`;
+
+exports[`daoMechQuarantineOrder given: [case1] an order of each reach, in each place when: [t1] it is set in the grove then: its paths are as the gate has them 1`] = `
+[
+  "repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=call/clone=all.json",
+  "repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=all/clone=all.json",
+  "repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=cron%3A%2F%2FPT1H/clone=1a2b-3c.json",
+  "repo=all/role=all/skill=all/trigg=hook%3A%2F%2Fbrain.onStop/clone=all.json",
+  "repo=%61ll/role=%61ll/skill=%61ll/trigg=sock%3A%2F%2Fall/clone=%61ll.json",
+  "repo=a/role=b/shell=inits%2Fclaude.hooks%2Fx.sh/trigg=hook%3A%2F%2Fbrain.onTool/clone=all.json",
+  "repo=a/role=b/shell=0a1b2c3d/trigg=all/clone=all.json",
+]
+`;

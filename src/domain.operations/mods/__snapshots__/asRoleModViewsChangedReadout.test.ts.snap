@@ -13,7 +13,7 @@ exports[`asRoleModViewsChangedReadout given: [case3.4] a render that skipped a m
 "🧢 .agent/repo=.mods
    └─ skipped, booted as published until cured
       └─ role=surfer — ✋ ConstraintError: the mod names another version
-         └─ fix = set of: to test/surfer@1.0.0"
+         └─ solve = set of: to test/surfer@1.0.0"
 `;
 
 exports[`asRoleModViewsChangedReadout given: [case3.6] a render that changed a view, skipped a mod, and met an unplaced mod when: [t0] the readout is rendered then: it matches its snapshot 1`] = `

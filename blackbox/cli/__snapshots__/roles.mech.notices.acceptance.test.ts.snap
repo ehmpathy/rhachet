@@ -1,0 +1,94 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t1] a hook on a tool call goes past its wall then: the next stop is refused with it 1`] = `
+"⚡ 1 mech struck
+   └─ note.tool on hook://brain.onTool · strike = 1 of 3 in 1h
+      ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT2S
+      └─ solve = have it end sooner; see rhx roles mech cost --skill note.tool
+         └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;
+
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t2] a plain hook goes past its wall, and it is no stop then: the turn goes on, and the person sees one line of it 1`] = `
+"🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/note.talk.sh on hook://brain.onTalk, since it went past its budget, \`time.wall\` · the rest is told at a stop
+"
+`;
+
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t4] a skill strikes out then: a boot names it, and goes on 1`] = `
+"⚡ 1 mech quarantined
+   └─ skill://repo=.this/role=any/skill=tide.wait
+      ├─ reason = 3 strikes in 1h
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
+      │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
+      ├─ on call · in <tree>
+      ├─ refused by = rhx
+      ├─ since __TIMESTAMP__ · <age> ago
+      ├─ solve = have it end sooner; see rhx roles mech cost --skill tide.wait
+      │  └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+      └─ once its reason is gone, lift it with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.wait --trigg call --mode apply
+"
+`;
+
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t4] a skill strikes out then: each turn is told once, with the command that lifts it 1`] = `
+"⚡ 1 mech quarantined
+   └─ skill://repo=.this/role=any/skill=tide.wait
+      ├─ reason = 3 strikes in 1h
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
+      │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
+      ├─ on call · in <tree>
+      ├─ refused by = rhx
+      ├─ since __TIMESTAMP__ · <age> ago
+      ├─ solve = have it end sooner; see rhx roles mech cost --skill tide.wait
+      │  └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+      ├─ once its reason is gone, lift it with
+      │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.wait --trigg call --mode apply
+      └─ someone is on it? quiet this for a while
+         └─ rhx roles mech quarantine snooze --skill skill://repo=.this/role=any/skill=tide.wait --trigg call --for PT15M --reason '<who is on it>'
+🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
+"
+`;
+
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t4] a skill strikes out then: once snoozed, a boot alone names it 1`] = `
+"⚡ 1 mech quarantined
+   └─ skill://repo=.this/role=any/skill=tide.wait
+      ├─ reason = 3 strikes in 1h
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
+      │  ├─ __TIMESTAMP__ · <span> of time.wall PT2S
+      │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
+      ├─ on call · in <tree>
+      ├─ refused by = rhx
+      ├─ since __TIMESTAMP__ · <age> ago
+      ├─ snoozed till __TIMESTAMP__, by a person
+      │  └─ reason = kai is on it
+      ├─ solve = have it end sooner; see rhx roles mech cost --skill tide.wait
+      │  └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+      └─ once its reason is gone, lift it with
+         └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=tide.wait --trigg call --mode apply
+"
+`;
+
+exports[`roles.mech.notices.acceptance given: [case1] a clone at work, and all is well when: [t7] the shell of the clone leaves a process alive then: the person is told, with its kill, and the stop goes on 1`] = `"{"systemMessage":"⚡ 1 left alive by the shell of this clone, with no budget on it\\n   └─ sleep 307\\n      └─ if it is not to be there, end it with kill <pid>\\n"}"`;
+
+exports[`roles.mech.notices.acceptance given: [case3] a disk that takes no write when: [t0] a skill goes past its wall then: it is ended all the same, and names what was lost 1`] = `
+"💥 MalfunctionError: tide.wait was cancelled at its budget, but its strike could not be written
+   ├─ skill = skill://repo=.this/role=any/skill=tide.wait
+   ├─ trigg = call
+   ├─ key = time.wall PT2S, from its role's budget.per.default, since it has no budget of its own · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ dir = <tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine
+   ├─ cause = EACCES: permission denied, mkdir '<tree>/.agent/.cache/repo=rhachet/skill=mech/quarantine'
+   │  └─ solve = make that dir one you may write in, and the next strike lands as usual
+   ├─ cpu share = <how it was paced>
+   └─ solve = have it end sooner; see rhx roles mech cost --skill tide.wait
+      └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+💥 MalfunctionError: a record of tide.wait could not be written
+   ├─ skill = skill://repo=.this/role=any/skill=tide.wait
+   ├─ dir = <home>/.rhachet/ledger
+   ├─ cause = EACCES: permission denied, open '<home>/.rhachet/ledger/<day>.jsonl'
+   └─ solve = make that dir one you may write in, and the next record lands as usual
+"
+`;

@@ -1,0 +1,43 @@
+name: set-rootless-docker
+description: start a docker of the runner's own, whose containers systemd can put in a slice of the runner's. asks for set-user-manager before it
+
+runs:
+  using: composite
+  steps:
+    # the docker that a runner comes with is root's, and none of its containers can go in a person's slice.
+    # root is ci's setup alone: rhachet asks no one for it
+    - name: get what it is made of
+      shell: bash
+      run: |
+        sudo apt-get update --quiet
+        sudo apt-get install --yes --quiet uidmap slirp4netns dbus-user-session
+        if ! command -v dockerd-rootless-setuptool.sh; then
+          sudo install -m 0755 -d /etc/apt/keyrings
+          sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker-rootless.asc
+          . /etc/os-release
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker-rootless.asc] https://download.docker.com/linux/ubuntu $VERSION_CODENAME stable" \
+            | sudo tee /etc/apt/sources.list.d/docker-rootless.list
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --quiet --no-install-recommends docker-ce-rootless-extras
+        fi
+        grep -q "^$USER:" /etc/subuid || sudo usermod --add-subuids 100000-165535 "$USER"
+        grep -q "^$USER:" /etc/subgid || sudo usermod --add-subgids 100000-165535 "$USER"
+
+    # ubuntu lets no one but root make a user namespace, unless it is told to
+    - name: start it, and wait till it answers
+      shell: bash
+      run: |
+        sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+        dockerd-rootless-setuptool.sh install --force
+        export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"
+        echo "DOCKER_HOST=$DOCKER_HOST" >> "$GITHUB_ENV"
+        for _ in $(seq 50); do
+          docker info > /dev/null 2>&1 && break
+          sleep 0.2
+        done
+        docker info --format '{{.CgroupDriver}} v{{.CgroupVersion}} {{.SecurityOptions}}'
+
+    # no test pulls an image by itself
+    - name: pull the image that the tests run
+      shell: bash
+      run: docker pull bash:3.2

@@ -60,7 +60,7 @@ if [ ! -f "$HOOK" ]; then
   echo "✋ ConstraintError: $HOOK not found" >&2
   echo "   ├─ ran = ${INVOCATION}" >&2
   echo "   ├─ cwd = $(pwd)" >&2
-  echo "   └─ fix = run from the repo root" >&2
+  echo "   └─ solve = run from the repo root" >&2
   exit 2
 fi
 eval "$(sed -n '/^EDGE=/p' "$HOOK")"
@@ -87,7 +87,7 @@ while IFS= read -r file; do
     set -e
     if [ "$code" -gt 1 ]; then
       echo "💥 MalfunctionError: the shape '$name' from $HOOK did not compile as a regex" >&2
-      echo "   └─ fix = repair that shape in $HOOK" >&2
+      echo "   └─ solve = repair that shape in $HOOK" >&2
       exit 1
     fi
     lines=$(printf '%s\n' "$matched" | cut -d: -f1)
@@ -108,5 +108,5 @@ if [ "$hits" -eq 0 ]; then
   exit 0
 fi
 echo "✋ ConstraintError: $hits staged secret key shapes" >&2
-echo "   └─ fix = remove each, and rotate any key that ever left this machine; a test key composes via asTestKeyText" >&2
+echo "   └─ solve = remove each, and rotate any key that ever left this machine; a test key composes via asTestKeyText" >&2
 exit 2

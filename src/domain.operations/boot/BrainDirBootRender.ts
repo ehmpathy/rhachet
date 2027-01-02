@@ -1,4 +1,5 @@
 import type { RoleContentDefect } from '@src/domain.objects/RoleContentDefect';
+import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 
 import type { BootStats } from './BootStats';
 
@@ -13,6 +14,11 @@ export type BrainDirBootScope =
   | { kind: 'actors' };
 
 /**
+ * .what = a role whose render threw, and what it threw
+ */
+export type RoleBootSkipped = { ref: RoleLinkRef; error: Error };
+
+/**
  * .what = one corpus written into one brain dir
  * .why = init, upgrade, roles link and enroll each print one census line per render
  */
@@ -20,6 +26,11 @@ export type BrainDirBootRender = {
   scope: BrainDirBootScope;
   bootMdPath: string;
   stats: BootStats;
+  /**
+   * .what = each role this boot was written without, since its render threw
+   * .why = one broken role never stops a brain's boot; whoever asked for the render tells of it
+   */
+  skipped: RoleBootSkipped[];
   agentsMdReset: boolean;
   /**
    * .what = true where this render WROTE boot.md for the first time
@@ -65,8 +76,8 @@ export type BootDriftSweep = {
 
 /**
  * .what = one drift the fan-out could not deliver: the path at fault, why, and the cause
- * .why = a fault names where and why a clone misses the drift; each one raises the exit code of
- *        the sync that met it
+ * .why = a fault names where and why a clone misses the drift; the sync that met it tells of
+ *        each, and fails over none
  * .note = `path` is the clone boot dir whose drift write failed
  */
 export type BootDriftFault = {

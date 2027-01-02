@@ -15,6 +15,7 @@ import {
 } from '@src/domain.operations/boot/getAllBootSayResources';
 import { getAllRoleContentDefectsAtSource } from '@src/domain.operations/boot/getAllRoleContentDefectsAtSource';
 import { getAllRoleFilesToRead } from '@src/domain.operations/boot/getAllRoleFilesToRead';
+import { isRoleFocusReplayed } from '@src/domain.operations/init/prep/isRoleFocusReplayed';
 import { assertRoleModdedViewFresh } from '@src/domain.operations/mods/assertRoleModdedViewFresh';
 import { assertRoleModSparesNativeRole } from '@src/domain.operations/mods/assertRoleModSparesNativeRole';
 import { getOneRoleModVerdict } from '@src/domain.operations/mods/getOneRoleModVerdict';
@@ -140,7 +141,10 @@ export const getOneRoleBootContent = async (input: {
     slugRole: input.slugRole,
     subjects: subjectsAsked,
     config: bootConfig,
-    focusFrom: 'recorded',
+    focusFrom:
+      subjects.length > 0 && isRoleFocusReplayed({ ref, cwd: input.cwd })
+        ? 'replayed'
+        : 'recorded',
   });
 
   // decide what to say and what to ref

@@ -84,7 +84,12 @@ export const setRepoStopSweepArmForCloneBirth = async (input: {
       { repoPath: input.repoPath, brainDir, home: getHomeDir() },
       async () => {
         const synced = await syncAllRoleHooksIntoEachBrainRepl(
-          { roles: [carrier], brains: [brain], configTargetDir },
+          // `part`: only the sweep is in view, so no hook of the role's own is taken away here
+          {
+            roles: [{ ...carrier, hooksRead: 'part' }],
+            brains: [brain],
+            configTargetDir,
+          },
           context,
         );
         const swapped = await setHookDispatchersForTarget(

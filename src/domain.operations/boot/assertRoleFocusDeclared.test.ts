@@ -90,6 +90,8 @@ describe('assertRoleFocusDeclared', () => {
             );
             expect(error.message).toContain('end its live clones');
             expect(error.message).toContain('rhx init --roles +mechanic::');
+            expect(error.message).not.toContain('--prep');
+            expect(error.message).not.toContain('prepare:rhachet');
             expect(error.message).not.toContain('focus one of');
             expect(error.message).toMatchSnapshot();
           },
@@ -99,31 +101,46 @@ describe('assertRoleFocusDeclared', () => {
   });
 
   given(
-    '[case1.b] a typed focus on init, which `prepare:rhachet` may have run (U6)',
+    '[case1.b] a recorded focus that `prepare:rhachet` names too, and runs again (U6)',
     () => {
       when('[t0] the focus names an undeclared subject', () => {
         then(
-          'the hint names the typo fix and the replay fix with --prep',
+          'the hint names the replay, and the one command that rewrites it with --prep',
           async () => {
             const error = await getError(() =>
               assertRoleFocusDeclared({
                 slugRole: 'mechanic',
                 subjects: ['gone'],
                 config: SPEC_SUBJECTED,
-                focusFrom: 'typed.init',
+                focusFrom: 'replayed',
               }),
             );
             expect(error).toBeInstanceOf(ConstraintError);
-            expect(error.message).toContain(
-              'focus one of: mechanic::code.prod, mechanic::flow',
-            );
             expect(error.message).toContain('prepare:rhachet');
             expect(error.message).toContain(
               'rhx init --prep --roles +mechanic::<one of code.prod, flow>',
             );
+            expect(error.message).not.toContain('rhx init --roles');
+            expect(error.message).toContain('end its live clones');
             expect(error.message).toMatchSnapshot();
           },
         );
+      });
+
+      when('[t1] the role declares no subjects any more', () => {
+        then('the command names it whole, with --prep', async () => {
+          const error = await getError(() =>
+            assertRoleFocusDeclared({
+              slugRole: 'mechanic',
+              subjects: ['gone'],
+              config: SPEC_SIMPLE,
+              focusFrom: 'replayed',
+            }),
+          );
+          expect(error.message).toContain(
+            '`rhx init --prep --roles +mechanic`',
+          );
+        });
       });
     },
   );

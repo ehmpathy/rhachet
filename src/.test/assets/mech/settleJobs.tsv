@@ -1,0 +1,15 @@
+# each line that a settler is given: who writes it, its case, the line, and what the settler has of it
+# the gate's are judged in `settle.rs`, the dispatcher's in `hooks.dispatch.jobs.integration.test.ts`, all in `asMechSettleJobs.test.ts`
+gate	an invocation	invocation<tab>0a1b2c3d-123-42	invocation
+gate	widths	awake<tab>repo<tab>role/a%09b	awake
+gate	a keeper's box	kills<tab>skill://repo=a/role=b/skill=c	kills
+gate	the ledger	ledger	ledger
+dispatcher	ended, in no clone	unwatched<tab>skill://repo=.this/role=any/skill=tide.guard<tab>hook://brain.onTool<tab>npx rhx tide.guard<tab>.this/any<tab><tab>no-node<tab>2<tab>1500	unwatched
+dispatcher	timedout, a tab and a percent in its call	unwatched<tab>skill://repo=.this/role=any/skill=tide.guard<tab>hook://brain.onStop<tab>npx rhx tide.guard --at 5%25 --by%09kai<tab>.this/any<tab>1a2b3c4d-0000-4000-8000-000000000001<tab>arch<tab>timedout<tab>5000	unwatched
+none	an invocation by a path	invocation<tab>../../etc	unread
+none	an invocation with no name	invocation	unread
+none	widths with none	awake	unread
+none	a box of no skill	kills<tab>shell://a	unread
+none	a hook with no wall	unwatched<tab>skill://repo=.this/role=any/skill=tide.guard<tab>hook://brain.onTool<tab>npx rhx tide.guard<tab>.this/any<tab><tab>no-node<tab>2	unread
+none	a hook with a cause of no one's	unwatched<tab>skill://repo=.this/role=any/skill=tide.guard<tab>hook://brain.onTool<tab>npx rhx tide.guard<tab>.this/any<tab><tab>moon<tab>2<tab>1500	unread
+newer	a word of a newer gate	moon<tab>full	unknown

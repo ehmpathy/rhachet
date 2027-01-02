@@ -1,4 +1,5 @@
 import { getHomeHash } from '@src/infra/host/getHomeHash';
+import { getOneUserRuntimeDir } from '@src/infra/host/getOneUserRuntimeDir';
 
 /**
  * .what = derive the unix domain socket path for one clone, or null on a host
@@ -21,10 +22,8 @@ export const getCloneSocketPath = (input: {
   serial: string;
 }): string | null => {
   // a unix socket needs a POSIX runtime dir keyed by uid — absent on non-POSIX
-  if (typeof process.getuid !== 'function') return null;
-
-  const uid = process.getuid();
-  const runtimeDir = process.env['XDG_RUNTIME_DIR'] ?? `/run/user/${uid}`;
+  const runtimeDir = getOneUserRuntimeDir();
+  if (runtimeDir === null) return null;
 
   // per-HOME isolation + cross-host detection (the shared host-identity digest)
   const homeHash = getHomeHash();

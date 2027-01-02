@@ -54,7 +54,7 @@ export const getActorsManifest = (input: {
         });
       throw new ConstraintError('actors.yml has invalid yaml', {
         path,
-        hint: 'fix the yaml at the line the error names',
+        hint: 'mend the line where it breaks',
         excerpt,
       });
     }

@@ -25,10 +25,8 @@ const registry = {
         onBrain: {
           onBoot: [
             {
-              // a `--manifest` boot, never `--role`: a role that boots itself from a hook is
-              // refused at publish, since boot.md already renders it
-              command:
-                './node_modules/.bin/rhachet roles boot --manifest .behavior/boot.yml',
+              // one call of a skill: a hook that is any other command is refused at publish
+              command: './node_modules/.bin/rhachet run --skill say-hello',
               timeout: 'PT60S',
             },
           ],

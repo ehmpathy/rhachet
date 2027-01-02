@@ -1,6 +1,8 @@
 import { asKeyrackDaemonPidPath } from '@src/domain.operations/keyrack/daemon/infra/asKeyrackDaemonPidPath';
 import { getKeyrackDaemonSocketPath } from '@src/domain.operations/keyrack/daemon/infra/getKeyrackDaemonSocketPath';
 import { createKeyrackDaemonServer } from '@src/domain.operations/keyrack/daemon/svc/src/infra/createKeyrackDaemonServer';
+import { delMechNamesOfEnv } from '@src/domain.operations/mech/invocation/delMechNamesOfEnv';
+import { setProcOutOfMechInvocation } from '@src/domain.operations/mech/invocation/setProcOutOfMechInvocation';
 import { delFileSync } from '@src/infra/filesystem/delFileSync';
 import { getHomeHash } from '@src/infra/host/getHomeHash';
 
@@ -17,6 +19,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
  */
 export const startKeyrackDaemon = (input?: { socketPath?: string }): void => {
   const socketPath = input?.socketPath ?? getKeyrackDaemonSocketPath();
+
+  // leave the invocation that woke it, or it would be ended with that one, and count on its budget.
+  // .note = where the kernel says no, it serves all the same, for as long as that invocation lasts
+  setProcOutOfMechInvocation({ into: 'rhachet.keyrack' });
 
   // compute home hash for daemon identity
   const homeHash = getHomeHash();
@@ -132,10 +138,12 @@ export const spawnKeyrackDaemonBackground = (input?: {
 
   // spawn a detached process
   // .note = explicitly pass env to ensure subprocess inherits test overrides
+  const env = { ...process.env };
+  delMechNamesOfEnv({ env });
   const child = spawn(execPath, ['-e', daemonScript], {
     detached: true,
     stdio: 'ignore',
-    env: process.env,
+    env,
   });
 
   // unref so parent can exit

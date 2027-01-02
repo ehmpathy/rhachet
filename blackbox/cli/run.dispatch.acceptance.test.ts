@@ -34,11 +34,12 @@ describe('shell dispatch', () => {
             .split('|')
             .map((one) => one.trim())
             .sort(),
-        ).toEqual(['boot', 'cost']);
+        ).toEqual(['boot', 'cost', 'mech', 'skills', 'triggs']);
       });
 
-      then('the same two verbs are routed as TOP-LEVEL aliases', () => {
-        // the alias set and the fast-path set are the same two verbs
+      then('only boot and cost are routed as TOP-LEVEL aliases', () => {
+        // the alias set is the two verbs that a hook fires at each start and each stop; the other
+        //   verbs of the fast path are reached by `roles`, and by `mech`, and need no short alias
         const [, caseAlias] =
           /\n\s{2}([a-z|]+)\)\s*\n\s*# the short alias/.exec(dispatcher) ?? [];
         expect(caseAlias).toBeDefined();
@@ -69,7 +70,7 @@ describe('shell dispatch', () => {
       then('it is the BUN entry that answered, not a jit fallthrough', () => {
         // the bun roles entry (`invoke.bun.entry.roles.ts`) describes one command; jit, the whole cli
         expect(result.stdout).toContain('roles cost');
-        expect(result.stdout).not.toContain('weave threads');
+        expect(result.stdout).not.toContain('enroll brains');
       });
 
       then('the help render matches its snapshot', () => {
@@ -90,7 +91,7 @@ describe('shell dispatch', () => {
       then('it serves the command from the bun entry', () => {
         expect(result.status).toEqual(0);
         expect(result.stdout).toContain('roles boot');
-        expect(result.stdout).not.toContain('weave threads');
+        expect(result.stdout).not.toContain('enroll brains');
       });
 
       then('it lists every option a caller may pass', () => {
@@ -182,7 +183,13 @@ describe('shell dispatch', () => {
 
       then('the alias and the long form emit ONE identical render', () => {
         // the alias splices the group back in, so it declares no second contract
-        expect(resultAlias.stdout).toEqual(resultLong.stdout);
+        // .note = the skills' half names the second it is asked at, so that alone is masked
+        const asTimeless = (text: string): string =>
+          text.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '<time>');
+        expect(resultAlias.stdout).toContain('⚡ roles mech cost');
+        expect(asTimeless(resultAlias.stdout)).toEqual(
+          asTimeless(resultLong.stdout),
+        );
       });
     });
   });

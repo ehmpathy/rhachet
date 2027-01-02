@@ -20,7 +20,8 @@
 # guarantee:
 #   - reads dist/ as built; refuses if dist/.build.stamp is absent (exit 2)
 #   - lays dist/ and the tracked text bins (rhx, run, run.jit,
-#     hooks.dispatch.sh) over the published package
+#     hooks.dispatch.sh with its parts, mech.refuse/) over the published
+#     package. it carries no mech.gate, a binary, so no budget is kept there
 #   - routes bin/run.bun to run.jit: the bun .bc binaries embed code at
 #     compile time, and a text patch cannot carry a rebuilt binary, so
 #     the published .bc would run the unpatched code
@@ -56,7 +57,7 @@ done
 # the patch needs a home
 if [[ -z "$INTO" ]]; then
   echo "✋ ConstraintError: --into is required" >&2
-  echo "   └─ fix: rhx pnpm.patch.cut --into patches/rhachet@<version>.patch" >&2
+  echo "   └─ solve = rhx pnpm.patch.cut --into patches/rhachet@<version>.patch" >&2
   exit 2
 fi
 
@@ -64,7 +65,7 @@ fi
 GITROOT="$(git rev-parse --show-toplevel)"
 if [[ ! -f "$GITROOT/dist/.build.stamp" ]]; then
   echo "✋ ConstraintError: no build to patch with (dist/.build.stamp absent)" >&2
-  echo "   └─ fix: npm run build, then rerun" >&2
+  echo "   └─ solve = npm run build, then rerun" >&2
   exit 2
 fi
 
@@ -95,6 +96,10 @@ cp -R "$GITROOT/dist" "$PKG/dist"
 rm -f "$PKG/dist/.build.stamp"
 for BIN in rhx run run.jit hooks.dispatch.sh; do
   cp "$GITROOT/bin/$BIN" "$PKG/bin/$BIN"
+done
+for BIN in hooks.dispatch mech.refuse; do
+  rm -rf "${PKG:?}/bin/$BIN"
+  cp -RL "$GITROOT/bin/$BIN" "$PKG/bin/$BIN"
 done
 
 # route the bun fast path through jit, since the .bc binaries hold the published code

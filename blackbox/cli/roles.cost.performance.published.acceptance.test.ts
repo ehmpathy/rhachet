@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
@@ -33,6 +33,9 @@ describe('rhachet roles cost performance (published)', () => {
     when('[t0] roles cost --repo perf-repo --role perf-role', () => {
       let avgMs: number;
 
+      // it reads the box's ledger too, and a real one is as big as its week was busy
+      const home = genTempDir({ slug: 'perf-cost-home' });
+
       beforeAll(() => {
         avgMs = measureAverageMs({
           runs: 30,
@@ -42,6 +45,7 @@ describe('rhachet roles cost performance (published)', () => {
               ['roles', 'cost', '--repo', 'perf-repo', '--role', 'perf-role'],
               {
                 cwd: repo.path,
+                env: { ...process.env, HOME: home },
                 stdio: 'pipe',
               },
             );

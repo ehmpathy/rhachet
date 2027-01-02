@@ -1,0 +1,28 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asRoleBootsSkippedLines given: [case1] one role that two boots lack, and a third boot that is whole when: [t0] the lines are made then: it is told once, with why, the fix, and each boot 1`] = `
+"✋ ConstraintError: surfschool/surfer is left out of boot.md
+   ├─ role not linked
+   ├─ hint = run rhx init
+   └─ the brain boots without it, in
+      ├─ brain://repo=ambient
+      └─ brain://slug=diver"
+`;
+
+exports[`asRoleBootsSkippedLines given: [case2] a fault that names a list when: [t0] the lines are made then: the list is one leaf per item, never compact json 1`] = `
+"✋ ConstraintError: surfschool/surfer is left out of boot.md
+   ├─ no such subject
+   ├─ declared
+   │  ├─ paddle
+   │  └─ wax
+   ├─ hint = focus one of them
+   └─ the brain boots without it, in
+      └─ brain://repo=ambient"
+`;
+
+exports[`asRoleBootsSkippedLines given: [case4] a fault that no one classed when: [t0] the lines are made then: the header calls it ours, and its own class is kept 1`] = `
+"💥 MalfunctionError: surfschool/surfer is left out of boot.md
+   ├─ TypeError: wax is undefined
+   └─ the brain boots without it, in
+      └─ brain://repo=ambient"
+`;

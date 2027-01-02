@@ -1,4 +1,4 @@
-import { given, then, when } from 'test-fns';
+import { given, then, useThen, when } from 'test-fns';
 
 import { Role, RoleRegistry } from '@src/domain.objects';
 import { ActorDeclared } from '@src/domain.objects/ActorDeclared';
@@ -363,6 +363,52 @@ describe('castIntoRoleRegistryManifest', () => {
       });
     });
   });
+
+  given(
+    '[case6] one role with a `mech` in its build, and one with none',
+    () => {
+      const packageRoot = '/packages/rhachet-roles-eco';
+      const genRole = (slug: string): Role =>
+        new Role({
+          slug,
+          name: slug,
+          purpose: 'keep the reef',
+          readme: { uri: `${packageRoot}/dist/roles/${slug}/readme.md` },
+          traits: [],
+          briefs: { dirs: { uri: `${packageRoot}/dist/roles/${slug}/briefs` } },
+          skills: { dirs: { uri: `${packageRoot}/dist/roles/${slug}/skills` } },
+        });
+      const registry = new RoleRegistry({
+        slug: 'eco',
+        readme: { uri: `${packageRoot}/readme.md` },
+        roles: [
+          new Role({
+            ...genRole('ecologist'),
+            mech: {
+              skills: { 'eco.burn': { keeper: { reason: 'it is up' } } },
+            },
+          }),
+          genRole('ranger'),
+        ],
+      });
+
+      when('[t0] castIntoRoleRegistryManifest is called', () => {
+        const manifest = useThen('it succeeds', async () =>
+          castIntoRoleRegistryManifest({ registry, packageRoot, actors: [] }),
+        );
+
+        then('the one names its mech.yml, beside its readme', () => {
+          expect(manifest.roles[0]?.mech).toEqual(
+            'dist/roles/ecologist/mech.yml',
+          );
+        });
+
+        then('the other has no `mech` key, byte for byte as before', () => {
+          expect(Object.keys(manifest.roles[1] ?? {})).not.toContain('mech');
+        });
+      });
+    },
+  );
 });
 
 describe('serializeRoleRegistryManifest', () => {

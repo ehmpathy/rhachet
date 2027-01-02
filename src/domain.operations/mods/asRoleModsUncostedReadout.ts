@@ -10,8 +10,8 @@ import { getOneTreeSpine } from '@src/utils/getOneTreeSpine';
  *        absent; this block names each, so the sweep shows every edited role (usecase 4)
  *
  * .note = no such role → no lines; an unmodded repo's sweep is unchanged
- * .note = a role the roster already priced is named by its row's mark, so the caller passes
- *   only the refs with no row; one state never reads twice on one screen
+ * .note = a role the roster already priced is named on its own line there, so the caller passes
+ *   only the refs it could not price; one role never reads twice on one screen
  */
 export const asRoleModsUncostedReadout = (input: {
   refsWithoutSpec: RoleLinkRef[];
@@ -24,23 +24,23 @@ export const asRoleModsUncostedReadout = (input: {
     refs.map((ref) => `${ref.repo}/${ref.role}`);
   const groups = [
     {
-      mark: '[~] modded, with no boot.yml to cost (rhx roles boot shows what its mod does)',
+      head: '[~] modded, with no boot.yml to cost (rhx roles boot shows what its mod does)',
       labels: asLabels(input.refsWithoutSpec),
     },
     {
-      mark: '[~] modded, view not current (rhx init --hooks)',
+      head: '[~] modded, view not current (rhx init)',
       labels: asLabels(input.refsStale),
     },
     {
-      mark: '[~] modded, refused (rhx roles boot names why)',
+      head: '[~] modded, refused (rhx roles boot names why)',
       labels: asLabels(input.refsRefused),
     },
     {
-      mark: "[~] a mod over no linked role (rhx init --roles <repo>/<role>, or delete the mod with your human's ok)",
+      head: "[~] a mod over no linked role (rhx init --roles <repo>/<role>, or delete the mod with your human's ok)",
       labels: input.slugsUnplaced.map((slug) => `role=${slug}`),
     },
     {
-      mark: 'an entry that names no role (rename it to role=<slug>, or move it out)',
+      head: 'an entry that names no role (rename it to role=<slug>, or move it out)',
       labels: input.entriesStray,
     },
   ].filter((group) => group.labels.length > 0);
@@ -50,7 +50,7 @@ export const asRoleModsUncostedReadout = (input: {
     '🧢 .agent/repo=.mods',
     ...groups.flatMap((group, index) =>
       asGroupLines({
-        mark: group.mark,
+        head: group.head,
         labels: group.labels,
         position: { index, length: groups.length },
       }),
@@ -59,14 +59,14 @@ export const asRoleModsUncostedReadout = (input: {
 };
 
 /**
- * .what = one mark branch, with its labels as leaves, sorted
+ * .what = one head branch, with its labels as leaves, sorted
  */
 const asGroupLines = (input: {
-  mark: string;
+  head: string;
   labels: string[];
   position: { index: number; length: number };
 }): string[] => [
-  `   ${getOneTreeElbow(input.position)} ${input.mark}`,
+  `   ${getOneTreeElbow(input.position)} ${input.head}`,
   ...asTreeBranchLines({
     rows: [...input.labels].sort(),
     indent: `   ${getOneTreeSpine(input.position)}`,

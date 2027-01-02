@@ -14,6 +14,10 @@ import { getOneHookDispatchRuleOfBrainHook } from './getOneHookDispatchRuleOfBra
  *   supplier once placed each hook. the two must agree, or a role hook fires under another event
  *   than it did before the dispatcher. this suite goes red the day the supplier places a shape
  *   differently (e.g. `when: 'after'` under PostToolUse), so core follows it in the same change
+ *
+ * .note = a boot with a filter is not in this list, since the two differ on purpose: the supplier puts
+ *   `PostCompact` where claude has `compact`, so such a hook never ran. `[case6]` pins that split,
+ *   and core's own matcher is proven in the unit test (F437)
  */
 const HOOK_SHAPES: Array<{ description: string; hook: BrainHook }> = [
   {
@@ -23,17 +27,6 @@ const HOOK_SHAPES: Array<{ description: string; hook: BrainHook }> = [
       event: 'onBoot',
       command: 'echo boot',
       timeout: 'PT5S',
-    }),
-  },
-  {
-    description:
-      'an onBoot hook keyed on a session source (`PostCompact`), as a live role declares',
-    hook: new BrainHook({
-      author: 'repo=test/role=tester',
-      event: 'onBoot',
-      command: 'echo postcompact',
-      timeout: 'PT5S',
-      filter: { what: 'PostCompact' },
     }),
   },
   {
@@ -157,4 +150,42 @@ describe('getOneHookDispatchRuleOfBrainHook, against the installed claude suppli
       });
     }),
   );
+
+  given('[case6] an onBoot hook keyed on `PostCompact` (F437)', () => {
+    const hook = new BrainHook({
+      author: 'repo=test/role=tester',
+      event: 'onBoot',
+      command: 'echo postcompact',
+      timeout: 'PT5S',
+      filter: { what: 'PostCompact' },
+    });
+
+    when('[t0] core and the supplier each place it', () => {
+      const placed = useBeforeAll(async () => ({
+        supplier: await getPlacementBySupplier({
+          hook,
+          slug: 'dispatch-supplier-parity-postcompact',
+        }),
+        rule: getOneHookDispatchRuleOfBrainHook({
+          hook,
+          repoPath: genTempDir({
+            slug: 'dispatch-supplier-parity-repo-postcompact',
+          }),
+        }),
+      }));
+
+      then('both place it under the one claude boot event', () => {
+        expect(placed.rule.event).toEqual(placed.supplier.event);
+        expect(placed.rule.timeoutSeconds).toEqual(placed.supplier.timeout);
+      });
+
+      then(
+        'they differ on purpose in the matcher: the supplier has the role word, which no claude `source` says; core adds `compact`',
+        () => {
+          expect(placed.supplier.matcher).toEqual('PostCompact');
+          expect(placed.rule.matcher).toEqual('PostCompact|compact');
+        },
+      );
+    });
+  });
 });

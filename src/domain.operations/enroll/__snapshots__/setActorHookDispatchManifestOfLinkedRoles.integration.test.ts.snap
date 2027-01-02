@@ -1,0 +1,8 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setActorHookDispatchManifestOfLinkedRoles given: [case2] an actor with a rule of each of two roles when: [t4] a line of its manifest is one that no one can read then: it is written anew, and told 1`] = `
+"✗ .agent/.actors/actor.via.slug=peer/brain/.claude/hooks.dispatch.manifest
+   ├─ 💥 MalfunctionError: a hook manifest had lines that no one could read, and they were dropped
+   ├─ lines = 1
+   └─ hint = run \`rhx init\` to write each hook of its roles anew"
+`;

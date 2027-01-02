@@ -1,7 +1,7 @@
+import { asErrorHeadline } from '@src/infra/errors/asErrorHeadline';
 import { getOneTreeElbow } from '@src/utils/getOneTreeElbow';
 import { getOneTreeSpine } from '@src/utils/getOneTreeSpine';
 
-import { asErrorHeadline } from './asErrorHeadline';
 import { asRoleModFaultFix } from './asRoleModFaultFix';
 import { asRoleModFaultLabel } from './asRoleModFaultLabel';
 
@@ -27,7 +27,7 @@ export const asRoleModRefusalsUpgradeReadout = (input: {
       const fix = asRoleModFaultFix({ error: one.error });
       return [
         `   ${getOneTreeElbow(position)} ${asRoleModFaultLabel(one)} — ${asErrorHeadline({ error: one.error })}`,
-        ...(fix ? [`   ${getOneTreeSpine(position)}└─ fix = ${fix}`] : []),
+        ...(fix ? [`   ${getOneTreeSpine(position)}└─ solve = ${fix}`] : []),
       ];
     }),
   ];

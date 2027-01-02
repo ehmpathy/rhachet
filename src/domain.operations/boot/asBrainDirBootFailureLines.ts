@@ -1,7 +1,7 @@
-import { HelpfulError } from 'helpful-errors';
-
 import { asErrorClassText } from '@src/utils/asErrorClassText';
+import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 
+import { asBootFaultFieldNodes } from './asBootFaultFieldNodes';
 import { asBrainDirBootScopeLabel } from './asBrainDirBootScopeLabel';
 import type { BrainDirBootFailure } from './BrainDirBootRender';
 
@@ -22,65 +22,17 @@ import type { BrainDirBootFailure } from './BrainDirBootRender';
 export const asBrainDirBootFailureLines = (input: {
   failure: BrainDirBootFailure;
 }): string[] => {
-  const { cause } = input.failure;
-  const label = asBrainDirBootScopeLabel({ scope: input.failure.scope });
-  const headline = `✗ ${label} not synced`;
-
-  // the class name is the one token a reader greps: a HelpfulError's message already opens with
-  // its `<glyph> <ClassName>:`, and an unclassified cause gets its bare class so it stays findable
-  const classLine = asErrorClassText({ error: cause });
-
-  // every metadata field the throw site supplied, the hint last so the fix reads final
-  const metadata: Record<string, unknown> =
-    cause instanceof HelpfulError ? (cause.metadata ?? {}) : {};
-  const keysOrdered = [
-    ...Object.keys(metadata).filter((key) => key !== 'hint'),
-    ...('hint' in metadata ? ['hint'] : []),
-  ];
-
-  // the class line, then one branch per field; the last branch closes the trunk
-  const branches = [
-    { lines: [classLine] },
-    ...keysOrdered.map((key) => ({
-      lines: asFieldLines({ key, value: metadata[key] }),
-    })),
-  ];
-  const branchLines = branches.flatMap((branch, index) => {
-    const isLast = index === branches.length - 1;
-    const [head, ...rest] = branch.lines;
-    return [
-      `   ${isLast ? '└─' : '├─'} ${head}`,
-      ...rest.map((line) => `   ${isLast ? '  ' : '│ '} ${line}`),
-    ];
-  });
-  return [headline, ...branchLines];
-};
-
-/**
- * .what = the lines for one metadata field: `key = value`, or the key over one leaf per item
- * .why = a compact json list (`["a","b"]`) reads as a blob; one leaf per item scans
- */
-const asFieldLines = (input: { key: string; value: unknown }): string[] => {
-  const { key, value } = input;
-  if (!Array.isArray(value) || value.length === 0)
-    return [`${key} = ${asFieldWords({ value })}`];
+  const { cause, scope } = input.failure;
   return [
-    key,
-    ...value.map(
-      (item, index) =>
-        `${index === value.length - 1 ? '└─' : '├─'} ${asFieldWords({ value: item })}`,
-    ),
+    `✗ ${asBrainDirBootScopeLabel({ scope })} not synced`,
+    ...asTreeNodeLines({
+      nodes: [
+        // the class name is the one token a reader greps: a HelpfulError's message already opens with
+        // its `<glyph> <ClassName>:`, and an unclassified cause gets its bare class so it stays findable
+        asErrorClassText({ error: cause }),
+        ...asBootFaultFieldNodes({ error: cause }),
+      ],
+      indent: '   ',
+    }),
   ];
-};
-
-/**
- * .what = the words for one metadata value
- * .why = an Error serializes to `{}` under JSON.stringify, so a `cause` field would print blank;
- *        its class and message are the reason a human needs
- */
-const asFieldWords = (input: { value: unknown }): string => {
-  if (typeof input.value === 'string') return input.value;
-  if (input.value instanceof Error)
-    return `${input.value.constructor.name}: ${input.value.message}`;
-  return JSON.stringify(input.value);
 };

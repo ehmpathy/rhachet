@@ -1,0 +1,9 @@
+#!/bin/sh
+# .what = stand in for systemd-run inside an invocation: each call that starts aught is refused
+# .why  = see ../mech.refuse.sh
+. "${0%/*}/../mech.refuse.sh"
+
+case "$1" in
+  --version | --help | -h) mech_pass systemd-run "$@" ;;
+esac
+mech_refuse systemd-run

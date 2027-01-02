@@ -1,0 +1,11 @@
+# provenance = self-referential source template; enables `rhx route.guard.upgrade` idempotency
+provenance:
+  uri: node_modules/rhachet-roles-bhuild/dist/domain.operations/behavior/init/templates/4.1.roadmap.guard
+
+# brain = the brain the driver runs on for this stone; every stone drives on opus 5.6
+brain: claude-opus-5-6[1m]
+
+# guard for roadmap stone
+#
+# carries only the brain, which is the same on every stone of this route.
+# no reviews and no judges, so the stone passes once its artifact is present.

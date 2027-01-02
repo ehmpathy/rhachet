@@ -172,11 +172,12 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
       );
 
       // the fixture plants a role dir with no package behind it, so the hook discovery that
-      //   follows the render cannot load `rhachet-roles-fixturepkg` and exits 1. a real linked
-      //   role has its package; the render and its receipt run before that discovery
+      //   follows the render cannot load `rhachet-roles-fixturepkg`: it says so, and the init goes on.
+      //   a real linked role has its package; the render and its receipt run before that discovery
       then('the rerender is never refused on the defect: its one fault is the fixture package', () => {
         expect(run.stderr).not.toContain('ConstraintError');
-        expect(run.stdout).toContain("Cannot find module 'rhachet-roles-fixturepkg'");
+        expect(run.status).toEqual(0);
+        expect(run.stdout).toContain('rhachet-roles-fixturepkg is not installed here');
         expect(run.stdout).toContain('✨ hooks');
       });
 
@@ -420,8 +421,11 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
   given('[case7.1] a brief that quotes the boundary literal, booted as a ref only', () => {
     const scene = useBeforeAll(async () => {
       const repo = genRepoWithRoleContentDefect({ kind: 'boundary-literal' });
-      // no boot.yml: the brief boots as a path-only ref, so its body never reaches the corpus
-      rmSync(join(repo.dir, '.agent', 'repo=.this', 'role=any', 'boot.yml'));
+      // its boot.yml says it as a ref: a path alone boots, so its body never reaches the corpus
+      writeFileSync(
+        join(repo.dir, '.agent', 'repo=.this', 'role=any', 'boot.yml'),
+        'briefs:\n  ref:\n    - briefs/core.md\n',
+      );
       return repo;
     });
 
@@ -444,6 +448,40 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
 
       then('the stop holds on naught: exit 0, no defect named', () => {
         expect(run.status).toEqual(0);
+        expect(run.stderr).not.toContain('boundary');
+        expect(run.stdout).not.toContain('👉 boot set aside');
+      });
+    });
+  });
+
+  given('[case7.1.1] a brief that quotes the boundary literal, in a role with no boot.yml', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = genRepoWithRoleContentDefect({ kind: 'boundary-literal' });
+      // no boot.yml: no boot has the role, so its body never reaches the corpus
+      rmSync(join(repo.dir, '.agent', 'repo=.this', 'role=any', 'boot.yml'));
+      return repo;
+    });
+
+    when('[t0] init rerenders every brain dir', () => {
+      const run = useThen('it returns', () =>
+        invokeIn({ scene, args: ['init', '--hooks'] }),
+      );
+
+      then('no defect is named: only a booted body can split the prefix', () => {
+        expect(run.status).toEqual(0);
+        expect(run.stderr).not.toContain('👉 boot set aside');
+        expect(run.stderr).not.toContain('.agent/repo=.this/role=any/briefs/core.md');
+      });
+    });
+
+    when('[t1] the onStop sweep runs', () => {
+      const run = useThen('it returns', () =>
+        invokeIn({ scene, args: ARGS_STOP }),
+      );
+
+      then('the stop is refused for the absent boot.yml, and names no content defect', () => {
+        expect(run.status).toEqual(2);
+        expect(run.stderr).toContain('it has no boot.yml');
         expect(run.stderr).not.toContain('boundary');
         expect(run.stdout).not.toContain('👉 boot set aside');
       });
@@ -558,7 +596,7 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
         const receipt = asRoleContentDefectReceiptBlock({ output: run.stderr });
         expect(receipt).toContain(pathNamed);
         expect(receipt).not.toContain('no stop sweep is armed');
-        expect(receipt).toContain('a stop holds until each owned row is repaired');
+        expect(receipt).toContain('a stop holds until each owned one is repaired');
       });
 
       then('the armed receipt is locked: it announces the hold the stop below prints', () => {

@@ -25,7 +25,7 @@ export const assertRoleKindDirLinksOnly = (input: {
     {
       kindDir: input.kindDir,
       file,
-      fix: 'move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init --hooks',
+      fix: 'move the file out (to .agent/repo=.mods/ if it is a mod), then run rhx init',
     },
   );
 };

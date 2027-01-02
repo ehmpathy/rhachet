@@ -1,0 +1,31 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`what a report says of a keeper cost: a disk key that was taken out is told by that keeper 1`] = `
+"├─ skill://repo=surfschool/role=surfer/skill=wax.board · call · 1 invocation · no budget · 0 strikes
+│  ├─ keeper = the wax stays warm
+│  ├─ time.wall     = no budget · p95 2s · max 2s
+│  ├─ time.cpu      = no budget · p95 0.5s · max 0.5s
+│  ├─ iron.cpu.rate = no budget · p95 CORE 0.25 · max CORE 0.25, at least
+│  ├─ iron.ram.size = no budget · p95 MiB 40 · max MiB 40
+│  ├─ proc.width    = no budget · p95 TASK 1 · max TASK 1
+│  ├─ proc.depth    = no budget · p95 TASK 3 · max TASK 3
+│  └─ iron.disk.size of its package isn't kept, since keepers take no disk limit yet
+└─ no budget = no limit binds it. set one in its role's mech.yml, or in this repo's .agent/budget.mech.yml, from these figures"
+`;
+
+exports[`what a report says of a keeper statistics: one that is up is in its sum, where no one invoked it in the span 1`] = `
+"├─ kept up by keepers, in none of the above
+│  └─ skill://repo=surfschool/role=surfer/skill=wax.board · cpu 10s
+├─ in the sum of this repo, the most ram first
+│  └─ skill://repo=surfschool/role=surfer/skill=wax.board · keeper, up now · ram MiB 880 in its box
+└─ the watch itself
+   └─ no figure of its cost is on record in that span"
+`;
+
+exports[`what a report says of a keeper statistics: who is alive is a block of its own, with since when, or not 1`] = `
+"├─ alive now, and on no record yet, the oldest first
+│  ├─ skill://repo=surfschool/role=surfer/skill=wax.board · call · alive since 2026-12-29T[time, minute 00], 1h · in /a/tree
+│  └─ skill://repo=surfschool/role=surfer/skill=wax.board · cron://PT1H · alive now · in /a/peer
+└─ the watch itself
+   └─ no figure of its cost is on record in that span"
+`;

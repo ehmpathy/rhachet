@@ -32,7 +32,6 @@ const PREPARE_EFFECT_GLYPH: Record<
  */
 export const persistPrepareEntries = async (
   input: {
-    hooks: boolean;
     roles: string[];
   },
   context: ContextCli,
@@ -65,7 +64,6 @@ export const persistPrepareEntries = async (
  */
 const persistPrepareEntriesWithinLock = (
   input: {
-    hooks: boolean;
     roles: string[];
   },
   context: ContextCli,
@@ -89,7 +87,6 @@ const persistPrepareEntriesWithinLock = (
       ? (pkg.devDependencies as Record<string, string>)
       : null;
   const prepareCommand = getPrepareCommand({
-    hooks: input.hooks,
     roles: input.roles,
     pkgName,
     devDependencies,

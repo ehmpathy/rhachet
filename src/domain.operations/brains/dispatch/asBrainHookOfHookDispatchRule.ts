@@ -3,6 +3,7 @@ import { BrainHookFilter } from '@src/domain.objects/BrainHookFilter';
 import type { HookDispatchRule } from '@src/domain.objects/HookDispatchRule';
 
 import { asBrainHookEventOfClaudeEvent } from './asBrainHookEventOfClaudeEvent';
+import { asHookFilterWhatOfRule } from './asHookFilterWhatOfRule';
 
 /**
  * .what = the declared hook a manifest rule reads back as
@@ -24,9 +25,10 @@ export const asBrainHookOfHookDispatchRule = (input: {
     timeout: { seconds: rule.timeoutSeconds },
     ...(hasFilter && {
       filter: new BrainHookFilter({
-        what: rule.matcher,
+        what: asHookFilterWhatOfRule({ rule }),
         ...(rule.when && { when: rule.when }),
       }),
     }),
+    form: rule.form,
   });
 };

@@ -1,0 +1,19 @@
+# the gate's word that an invocation began is `began`, the pair of `ended`; `go` is left to the pipe that lets a hook's shell run (F346). applied once
+once more after its invocation's file has its name, and before `go`: so	once more after its invocation's file has its name, and before `began`: so
+| `go` | just before the invocation may begin | from here the gate owns the invocation |	| `began` | just before its first process may start | it counts as begun, whatever comes next: the gate owns it, and no one else runs it |
+the end of the stream, before `go` |	the end of the stream, before `began` |
+the end of the stream, after `go`, and no word since	the end of the stream, after `began`, and no word since
+gate puts it in a node, writes `go`, and watches it from outside; refused, it writes `no`, and the rule ends unrun	gate puts it in a node, says `began`, writes `go` to that pipe, and watches the rule from outside; refused, it writes `no` there, and the rule ends unrun. `began` is for the dispatcher and `go` for the rule, in that order: a gate that dies between the two leaves an invocation that is `lost`, never one that the dispatcher runs as if it hadn't begun (F346)
+| at `go`, the child becomes the skill | inside |	| at `began`, the child becomes the skill | inside |
+a gate that fails before `go` costs no one a call	a gate that fails before `began` costs no one a call
+a gate that dies after `go`	a gate that dies after `began`
+whose gate isn't there or failed before `go`,	whose gate isn't there or failed before `began`,
+the invoker is there still? then `go`, else	the invoker is there still? then `began`, else
+the gate itself ended past `go` → `lost`	the gate itself ended past `began` → `lost`
+starts over from its first check, before `go`	starts over from its first check, before `began`
+no gate here, or it fails before `go` →	no gate here, or it fails before `began` →
+the end of the words, after `go`, or by the watchdog	the end of the words, after `began`, or by the watchdog
+the gate ended past `go`: `lost`	the gate ended past `began`: `lost`
+a gate ended by `kill -9` past `go`: `lost`	a gate ended by `kill -9` past `began`: `lost`, and so too between its `began` and the rule's `go`, where the rule never runs
+no gate on the box, or one that fails before `go`:	no gate on the box, or one that fails before `began`:
+a gate under `kill -STOP`, before its `go` and after it	a gate under `kill -STOP`, before its `began` and after it

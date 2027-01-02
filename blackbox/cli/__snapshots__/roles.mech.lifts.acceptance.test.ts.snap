@@ -1,0 +1,100 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`roles.mech.lifts.acceptance given: [case1] a skill that three strikes quarantined when: [t0] its budget is raised past what it needs, with no del then: it stays quarantined 1`] = `
+"✋ ConstraintError: nap.short is quarantined
+   ├─ reason = 3 strikes in 1h
+   │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.3S
+   │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.3S
+   │  └─ __TIMESTAMP__ · <span> of time.wall PT0.3S
+   ├─ quarantined by = the roles mech quarantine, since __TIMESTAMP__
+   ├─ skill = skill://repo=.this/role=any/skill=nap.short
+   ├─ trigg = call
+   ├─ tree = <tree>
+   ├─ refused by = rhx · this invocation never started
+   ├─ solve = have it end sooner; see rhx roles mech cost --skill nap.short
+   │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+   └─ once its reason is gone, lift it with
+      └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.short --trigg call --mode apply
+"
+`;
+
+exports[`roles.mech.lifts.acceptance given: [case2] skills with a width when: [t0] four are alive, and one crashes then: and that was the one place it left 1`] = `
+"✋ ConstraintError: stand.by has 4 invocations live, as many as its budget allows
+   ├─ skill = skill://repo=.this/role=any/skill=stand.by
+   ├─ trigg = call
+   ├─ key = proc.width TASK 4 · at work TASK 4
+   ├─ 4 have that room, the oldest first
+   │  ├─ skill://repo=.this/role=any/skill=stand.by · call · alive since <when>, <age>
+   │  ├─ skill://repo=.this/role=any/skill=stand.by · call · alive since <when>, <age>
+   │  ├─ skill://repo=.this/role=any/skill=stand.by · call · alive since <when>, <age>
+   │  └─ and 1 more, by rhx roles mech statistics --by skill
+   ├─ strike = 1 of 3 in 1h
+   └─ solve = call it once and share the result; see rhx roles mech cost --skill stand.by
+      └─ raise proc.width in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.lifts.acceptance given: [case4] a skill with a disk budget, that enrolls a clone when: [t0] it is called then: that enroll exits 2, and names the fix 1`] = `
+"
+🪨 run solid skill repo=.this/role=any/skill=crew.up
+
+
+✋ ConstraintError: this skill may write in its own dir alone, by its iron.disk key, and a clone needs more
+
+{
+  "hint": "enroll it before, or from a skill with no disk key",
+  "dir": "<tree>/.agent/.cache/repo=.this/role=any/skill=crew.up"
+}
+
+[args] enroll,claude,--async
+
+it said 2
+"
+`;
+
+exports[`roles.mech.lifts.acceptance given: [case5] skills that reach their wall at a slow pace when: [t0] its own rate slows it then: the message says how long it was slowed, and by what 1`] = `
+"✋ ConstraintError: burn.on was cancelled at its budget
+   ├─ skill = skill://repo=.this/role=any/skill=burn.on
+   ├─ trigg = call
+   ├─ key = time.wall PT3S · measured <span>
+   ├─ killed = <count> at once, processes and threads
+   ├─ strike = 1 of 3 in 1h
+   ├─ cpu share = <how it was paced>
+   └─ solve = have it end sooner; see rhx roles mech cost --skill burn.on
+      └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
+"
+`;
+
+exports[`roles.mech.lifts.acceptance given: [case6] a checkout that stands on an older commit when: [t1] git is amid a rebase, and an init runs then: one branch says what git is at, how many it left, and what is to be done 1`] = `
+"   └─ git is amid a rebase
+      ├─ 3 that this commit has not are left as they are
+      ├─ 1 not installed yet
+      └─ once it is over, rhx init takes away what was meant to go, and installs the rest
+"
+`;
+
+exports[`roles.mech.lifts.acceptance given: [case7] a keeper on a hook that the repo limits lower when: [t3] its role can no more be read then: an init names the fault, and says what binds 1`] = `
+"🔭 search for linked roles with hooks...
+   ├─ .this/any
+   └─ .this/dock
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+🔧 init
+   ├─ mechs = hooks, crons, socks
+   ├─ 1 skill of .this/any with no budget
+   │  ├─ say.hello
+   │  └─ rhx roles mech cost --role .this/any says what each one uses
+   ├─ 1 skill of .this/dock with no budget
+   │  ├─ guard.tide
+   │  └─ rhx roles mech cost --role .this/dock says what each one uses
+   └─ 1 fault
+      └─ .agent/repo=.this/role=dock/mech.yml:2
+         ├─ it has invalid yaml. mend the line where it breaks · the parser says "Flow sequence in block collection must be sufficiently indented and end with a ]"
+         └─ meanwhile, what it last had, till it is fixed
+
+"
+`;

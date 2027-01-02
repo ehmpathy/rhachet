@@ -1,0 +1,91 @@
+# what the word sweep left in the blueprint: the noun `run`, the fields `called` and `run`, and each bare `id` (F342, F343). applied once
+caps: 'run'	caps: 'invocation'
+is given its id once	is given its slug once
+an event's `runs`	an event's `entries`
+the installed by id and	the installed by slug and
+of two alike an id runs	of two alike an installed one runs
+knows the entry by its id	knows the entry by its slug
+two entries that one event ran	two entries that served one event
+one that never became an invocation among them	one that never began among them
+one time a skill was called, whatever called it, and how that ended	one time a skill was invoked, begun or not, and how that ended
+called: MechInvoked	invoked: MechInvoked
+called: Omit<MechInvoked	invoked: Omit<MechInvoked
+the skill that was called, and on what	the skill that was invoked, and on what
+who called, or did it	who invoked it, or did it
+run: MechInvocationReport	report: MechInvocationReport
+(run) =>	(report) =>
+run.used	report.used
+run.around	report.around
+with its skill never called	with its skill never invoked
+there the skill was called, and refused	there the skill was invoked, and refused
+place for one more run	place for one more invocation
+a number, an id, or a word of a closed list	a number, a slug of ours, or a word of a closed list
+is an `invocation` that has an invocation: with its long fields empty it weighs some 1,940 bytes	is an `invocation` that began: with its long fields empty it weighs some 1,950 bytes
+names its invocation, `run.id`, or a `keeper-stop` its breach, `id`:	names its invocation, or a `keeper-stop` its breach, each by its `slug`:
+`called.invoke` · `called.entry`	`invoked.invoke` · `invoked.entry`
+| `called`, of an `event-refused`	| `invoked`, of an `event-refused`
+a human called, or nobody was enrolled	a human invoked it, or nobody was enrolled
+| `run` | it never began	| `report` | it never began
+cost 11 runs	cost 11 invocations
+each of its invocations reads `served`	each of its entries reads `served`
+an event that still has an invocation owed	an event still owed to an entry
+runs: Record<string, {	entries: Record<string, {
+status: 'kept' | 'ran' | 'failed'	status: 'kept' | 'served' | 'failed'
+by entry: its `<entry8>`	what each entry has made of it, by that entry's slug, `<entry8>`
+its last invocation, by name:	its last invocation, by slug:
+run: string | null	invocation: string | null
+its entry's id, so	its entry's slug, so
+has a new id, so a new unit	has a new slug, so a new unit
+and its id stays	and its slug stays
+each owed run whose entry that sock's unit	each event it owes at an entry that that sock's unit
+with an id of its own	with a slug of its own
+fifty runs	fifty invocations
+<the box's own id>	<the box's node number>
+the box's own id is its node's number in the kernel, new each time	the box's node number is the kernel's own for that node, new each time
+with a new id and a figure of 0	with a new number and a figure of 0
+a boot id or a box id that differs	a boot id or a node number that differs
+forty runs	forty invocations
+it ends runs there	it ends invocations there
+a fenced run	a fenced invocation
+a worktree's runs	a worktree's invocations
+says of which runs	says of which invocations
+runs: string[]	invocations: string[]
+all of which invocation at once	all of which run at once
+the session's id	the session's exid
+an id that no unit names	a slug that no unit names
+the newest run	the newest invocation
+run here says so	invocation here says so
+runs with no measure	invocations with no measure
+as runs are alive	as invocations are alive
+an invocation's id is its own	an invocation's slug is its own
+the nearest run	the nearest invocation
+leaves runs on places	leaves invocations on places
+with runs on places	with invocations on places
+runs' own files	invocations' own files
+mech/{run,keepers	mech/{invocation,keepers
+runs that lacked a wall	invocations that lacked a wall
+getOneHookOfCaller	getOneHookOfInvoker
+found by its id	found by its slug
+rare → settle, `run`	rare → settle, `invocation`
+mid-run	mid-invocation
+its failed runs `kept`	each entry at which it is `failed`: `kept`
+first one's runs	first one's invocations
+an invokee's **run**	an invokee's **invocation**
+12,270 hook runs	12,270 hook invocations
+a costly run	a costly act
+keeps its id	keeps its slug
+one person's runs	one person's processes
+200 runs at once	200 invocations at once
+start and end runs	start and end invocations
+a peer's run as	a peer's invocation as
+a loud run	a loud invocation
+the fourth run in all	the fourth invocation in all
+an X run	an X invocation
+a slowed run	a slowed invocation
+both runs are gone	both invocations are gone
+at the third: 11 runs, 11 runs, then one	at the third: 11 invocations, 11, then one
+all of them bad: 11 runs at each	all of them bad: 11 invocations at each
+its id is as it was	its slug is as it was
+two entries, two ids	two entries, two slugs
+stop, or run of that keeper	stop, or invocation of that keeper
+gates over runs that sleep	gates over invocations that sleep

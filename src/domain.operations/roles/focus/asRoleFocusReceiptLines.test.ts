@@ -11,6 +11,7 @@ describe('asRoleFocusReceiptLines', () => {
             changes: [],
             alwaysShed: [],
             rolesAwaitRepair: [],
+            rolesLeftOut: [],
           }),
         ).toEqual([]);
       });
@@ -27,6 +28,7 @@ describe('asRoleFocusReceiptLines', () => {
       ],
       alwaysShed: ['mechanic'],
       rolesAwaitRepair: [],
+      rolesLeftOut: [],
     });
 
     when('[t0] the receipt renders', () => {
@@ -58,6 +60,7 @@ describe('asRoleFocusReceiptLines', () => {
       ],
       alwaysShed: [],
       rolesAwaitRepair: [],
+      rolesLeftOut: [],
     });
 
     when('[t0] the receipt renders', () => {
@@ -82,6 +85,7 @@ describe('asRoleFocusReceiptLines', () => {
       ],
       alwaysShed: [],
       rolesAwaitRepair: ['lean'],
+      rolesLeftOut: [],
     });
 
     when('[t0] the receipt renders', () => {
@@ -93,6 +97,30 @@ describe('asRoleFocusReceiptLines', () => {
 
       then('a focus on a sound role reads as applied', () => {
         expect(lines).toContain('   └─ reviewer focused at ::flow');
+      });
+    });
+  });
+
+  given('[case5] a recorded focus of a role that the boot leaves out', () => {
+    const lines = asRoleFocusReceiptLines({
+      changes: [
+        { role: 'mechanic', kind: 'held', from: ['gone'], to: ['gone'] },
+      ],
+      alwaysShed: [],
+      rolesAwaitRepair: [],
+      rolesLeftOut: ['mechanic'],
+    });
+
+    when('[t0] the receipt renders', () => {
+      then('that focus never reads as applied', () => {
+        expect(lines[1]).toContain('mechanic held at ::gone');
+        expect(lines[1]).toContain(
+          'and not in effect, since boot.md leaves the role out',
+        );
+      });
+
+      then('the receipt matches its snapshot', () => {
+        expect(lines.join('\n')).toMatchSnapshot();
       });
     });
   });

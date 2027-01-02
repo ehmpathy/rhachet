@@ -1,0 +1,41 @@
+# the peer of index.of=figures.v2026_12_30.blueprint.tsv for the vision, the criteria, the constraints, and the briefs (F347 to F350). applied once
+| `at` · `tree` | when it was so, for an invocation as it ended; and in which worktree |	| `occurredAt` · `observedAt` | when it was so, for an invocation as it ended; and when rhachet learned of it, and wrote this. the two are apart where a fact is found late, as a kill of the night that is read by day; and alike where no one can say when it was so (F348) |
+| `overhead.cpu` · `.ram` | what the watch itself used for this record, its ram the most at once.	| `overhead.time.cpu` · `.iron.ram.size.max` | what the watch itself used for this record, its ram the most at once.
+| `used.wall` · `.cpu` · `.depth` · `.width` | what it used by itself, in a keeper's box too |	| `used.time.wall` · `.time.cpu` · `.proc.width` · `.proc.depth.max` | what it used by itself, in a keeper's box too. each figure of a record is named as its key is in a budget (F347) |
+| `used.ram.most` · `.cache` | the most ram at once,	| `used.iron.ram.size.max` · `.cache` | the most ram at once,
+| `around.disk` | how full the skill's own dir was, and the two disk sums over it, each by size and by rate:	| `used.iron.disk` · `around.disk` | how full the skill's own dir was; and the two disk sums over it, each by size and by rate:
+`skill`, `trigg`, `key`, `value`, `at`	`skill`, `trigg`, `key`, `value`, `occurredAt`
+`--why '<who is on it>'`, required	`--reason '<who is on it>'`, required
+no `--why`, or none there to snooze	no `--reason`, or none there to snooze
+for PT15M --why '<who is on it>'	for PT15M --reason '<who is on it>'
+for PT15M --why \'<who is on it>\'	for PT15M --reason \'<who is on it>\'
+for PT15M --why "@:mechanic is on it"	for PT15M --reason "@:mechanic is on it"
+for PT15M --why '@:mechanic is on it'	for PT15M --reason '@:mechanic is on it'
+or with no --why'	or with no --reason'
+there is no --why, or naught there	there is no --reason, or naught there
+| `snooze`, no `--why`, or a	| `snooze`, no `--reason`, or a
+who snoozed it, till when, and why	who snoozed it, till when, and the reason
+entry on its sock has a filter; the `body` is opaque (`[i017]`)	entry on its sock has a filter; the `body` is opaque (`[i017]`). an `occurredAt`, when it happened upstream, may be there, as an iso stamp; one that is no stamp is refused, exit 2 (F348)
+{ exid, skill, status, keptAt, tries, invocation }	{ exid, skill, status, occurredAt, observedAt, tries, invocation }
+- has an `exid` and a `body`, and a `kind` where an entry on its sock filters	- has an `exid` and a `body`, a `kind` where an entry on its sock filters, and no `occurredAt` that is not an iso stamp (F348)
+- a worktree that is gone: `rhx init` drops its quarantines	- a worktree that is deleted: its quarantines and strikes are in it, so they go with it, with no init and no recorded lift. one moved keeps them; one made again at that path starts clean; `git clean -fdx` there takes them too (F349)
+- `rhx init` drops the markers of a worktree that is gone	- so a worktree's markers go as it is deleted, and move as it is moved. `git clean -fdx` there takes them too: a skill that strikes had stopped runs again, under its budget, till three more
+a file, one per quarantine, all in one dir, so `quarantine get --scope grove` lists every one:	a file, one per quarantine, in the worktree it is of:
+~/.rhachet/quarantine/repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=call/tree=<dir>/clone=all.json	.agent/.cache/repo=rhachet/skill=mech/quarantine/repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=call/clone=all.json
+- what a selector leaves out is written `all`. `tree=all` is the grove	- what a selector leaves out is written `all`. one of the whole grove is on the same path under `~/.rhachet/quarantine/`, which also has a link to each worktree that had one, so `quarantine get --scope grove` lists every one
+- the trigg's uri and the tree's dir are percent-encoded in the path	- the trigg's uri is percent-encoded in the path
+by hand. every marker sits under `~/.rhachet/quarantine/`	by hand. a worktree's sit in it, under `.agent/.cache/repo=rhachet/skill=mech/quarantine/`; the whole grove's under `~/.rhachet/quarantine/`
+~/.rhachet/quarantine/repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=call/tree=%2Fhome%2Fcamper%2Fgit%2Fehmpathy%2F_worktrees%2Frhachet.beav.feat-a/clone=all.json	.agent/.cache/repo=rhachet/skill=mech/quarantine/repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=call/clone=all.json, in feat-a itself
+~/.rhachet/quarantine/repo=ehmpathy/role=mechanic/skill=git.repo.bundle/trigg=cron%3A%2F%2FPT1H/tree=%2Fhome%2Fcamper%2Fgit%2Fehmpathy%2Frhachet/clone=all.json	.agent/.cache/repo=rhachet/skill=mech/quarantine/repo=ehmpathy/role=mechanic/skill=git.repo.bundle/trigg=cron%3A%2F%2FPT1H/clone=all.json
+~/.rhachet/quarantine/repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=cron%3A%2F%2FPT1H/tree=%2Fhome%2Fcamper%2Fgit%2Fuladkasach%2Fnheuron/clone=all.json	/home/camper/git/uladkasach/nheuron/.agent/.cache/repo=rhachet/skill=mech/quarantine/repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=cron%3A%2F%2FPT1H/clone=all.json
+/home/camper/.rhachet/quarantine/repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=call/tree=%2Fhome%2Fcamper%2Fgit%2Fuladkasach%2Fnheuron/clone=all.json	/home/camper/git/uladkasach/nheuron/.agent/.cache/repo=rhachet/skill=mech/quarantine/repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=call/clone=all.json
+dir = /home/camper/.rhachet/quarantine	dir = /home/camper/git/uladkasach/nheuron/.agent/.cache/repo=rhachet/skill=mech/quarantine
+reads the markers from `~/.rhachet/quarantine/`, where each names its worktree, or `all`.	reads this worktree's markers in it, under `.agent/.cache/`, and the whole grove's from `~/.rhachet/quarantine/` (F349).
+**one marker per worktree, all in one place on the box.** a marker is a file per skill, trigg, worktree, and clone:	**one marker per worktree, and in it.** a marker is a file per skill, trigg, and clone, below `.agent/.cache/`, which git ignores (F349):
+`~/.rhachet/quarantine/repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=call/tree=<dir>/clone=all.json`.	`…/skill=mech/quarantine/repo=ehmpathy/role=prioritizer/skill=eco.burn/trigg=call/clone=all.json`. it goes as the worktree is deleted.
+skill + trigg, per worktree. the path writes `all` for what a marker leaves out (`tree=all` is a `set` by hand	skill + trigg, per worktree. the path writes `all` for what a marker leaves out (one that is `set` by hand
+with `--scope grove`), and a trigg's uri and a worktree's dir are percent-encoded there	with `--scope grove` is under `~/.rhachet/` instead), and a trigg's uri is percent-encoded there
+a clone that exits runs a recorded `del` of what was set for it alone, and `rhx init` does so for a worktree	a clone that exits runs a recorded `del` of what was set for it alone, as `rhx init` does for one
+| has no `exid`, or no `body` | `refused`, the absent part named | 2 | does not run |	| has no `exid`, or no `body`; or an `occurredAt` that is no iso stamp | `refused`, that part named | 2 | does not run |
+| no `exid`, no `body`, or no `kind` where one is needed | `refused` | 2 | naught |	| no `exid`, no `body`, no `kind` where one is needed, or an `occurredAt` that is no iso stamp | `refused` | 2 | naught |
+the event line is `{ exid, kind, body }`,	the event line is `{ exid, kind, body }`, with an `occurredAt` where its sender knows when it happened (F348),

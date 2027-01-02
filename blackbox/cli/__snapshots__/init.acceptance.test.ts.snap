@@ -1,5 +1,129 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`rhachet init given: [case2] repo with broken roles package and valid roles package when: [t0] init --roles tester (skips broken package) then: stdout shows total errors 1`] = `
+"🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
+🔧 init 1 role(s)...
+
+⚠️  1 package(s) failed to load:
+   ✗ rhachet-roles-broken:
+      > ✋ ConstraintError: rhachet.repo.yml not found
+
+📚 link role repo=test/role=tester
+   ├─ links
+   │  ├─ + .agent/readme.md
+   │  ├─ + .agent/repo=.this/readme.md
+   │  ├─ + .agent/repo=test/readme.md
+   │  ├─ + .agent/repo=test/.gitignore
+   │  ├─ + .agent/repo=test/role=tester/readme.md
+   │  ├─ + .agent/repo=test/role=tester/briefs
+   │  ├─ + .agent/repo=test/role=tester/skills
+   │  └─ + .agent/repo=test/role=tester/inits
+   └─ stats
+      ├─ 1 brief(s)
+      ├─ 1 skill(s)
+      └─ 1 init(s)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+⚠️  1 error(s) occurred
+
+🧠 brain://repo=ambient
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+
+💥 MalfunctionError: 1 hook discovery error
+   ├─ ✗ test/tester [load]
+   │  └─ Error: Cannot find module '/TMP_REPO/node_modules/rhachet-roles-test/index.js'. Please verify that the package.json has a valid "main" entry
+   ├─ hooks left as they were = test/tester
+   └─ solve = rhx upgrade --roles test/tester
+
+🫧 no other role has hooks
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+"
+`;
+
+exports[`rhachet init given: [case3] repo with broken import package (has manifest, broken import) when: [t0] init --roles broken (role link succeeds via manifest) then: stdout shows role linked 1`] = `
+"🧠 brain://repo=ambient
+   └─ linked
+      └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
+
+🔧 init 1 role(s)...
+
+📚 link role repo=broken-import/role=broken
+   └─ links
+      ├─ + .agent/readme.md
+      ├─ + .agent/repo=.this/readme.md
+      ├─ + .agent/repo=broken-import/readme.md
+      ├─ + .agent/repo=broken-import/.gitignore
+      └─ + .agent/repo=broken-import/role=broken/readme.md
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+🧠 brain://repo=ambient
+   └─ boot.md
+      └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+
+💥 MalfunctionError: 1 hook discovery error
+   ├─ ✗ broken-import/broken [load]
+   │  └─ Error: Cannot find module 'nonexistent-package-that-will-never-exist'
+   ├─ hooks left as they were = broken-import/broken
+   └─ solve = rhx upgrade --roles broken-import/broken
+
+🫧 no other role has hooks
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+"
+`;
+
+exports[`rhachet init given: [case3] repo with broken import package (has manifest, broken import) when: [t1] init --roles broken --hooks (hooks flow imports and fails) then: stdout shows no roles with hooks (error prevented load) 1`] = `
+"
+🔧 init 1 role(s)...
+
+📚 link role repo=broken-import/role=broken
+   └─ links
+      ├─ ✓ .agent/readme.md (unchanged)
+      ├─ ✓ .agent/repo=.this/readme.md (unchanged)
+      ├─ ✓ .agent/repo=broken-import/readme.md (unchanged)
+      ├─ ✓ .agent/repo=broken-import/.gitignore (unchanged)
+      └─ ✓ .agent/repo=broken-import/role=broken/readme.md (unchanged)
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
+
+🔭 search for linked roles with hooks...
+
+💥 MalfunctionError: 1 hook discovery error
+   ├─ ✗ broken-import/broken [load]
+   │  └─ Error: Cannot find module 'nonexistent-package-that-will-never-exist'
+   ├─ hooks left as they were = broken-import/broken
+   └─ solve = rhx upgrade --roles broken-import/broken
+
+🫧 no other role has hooks
+
+🪝 \`--hooks\` is no longer needed, since every init installs them
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+"
+`;
+
 exports[`rhachet init given: [case4] repo with rhachet-roles packages installed when: [t0] init --roles tester then: full stdout matches snapshot 1`] = `
 "🧠 brain://repo=ambient
    └─ linked
@@ -29,9 +153,45 @@ exports[`rhachet init given: [case4] repo with rhachet-roles packages installed 
    └─ boot.md
       └─ created — 1 role
 
+🔭 search for linked roles with hooks...
+
+💥 MalfunctionError: 1 hook discovery error
+   ├─ ✗ test/tester [load]
+   │  └─ Error: Cannot find module '/TMP_REPO/node_modules/rhachet-roles-test/dist/index.js'. Please verify that the package.json has a valid "main" entry
+   ├─ hooks left as they were = test/tester
+   └─ solve = rhx upgrade --roles test/tester
+
+🫧 no other role has hooks
+
 💡 tip
    ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
    └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
+
+"
+`;
+
+exports[`rhachet init given: [case4] repo with rhachet-roles packages installed when: [t1] init without --roles flag, in a repo that links no role yet then: the whole screen is as a person reads it 1`] = `
+"usage: rhachet init --roles <role...>
+
+available roles:
+  tester  (from rhachet-roles-test)
+
+examples:
+  rhachet init --roles tester
+  rhachet init --roles test/tester
+
+"
+`;
+
+exports[`rhachet init given: [case5] --prep flag behavior when: [t0] --prep without --roles then: stderr contains error about --prep requires --roles 1`] = `
+"
+✋ ConstraintError: --prep requires --roles
+
+{
+  "prep": true
+}
+
+[args] init,--prep
 
 "
 `;

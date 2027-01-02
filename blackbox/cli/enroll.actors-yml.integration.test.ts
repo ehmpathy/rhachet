@@ -13,6 +13,7 @@ import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
 import { setupRichStubBrainPath } from '@/blackbox/.test/infra/enrollCloneHarness';
 import { endClonesBakedIn } from '@/blackbox/.test/infra/endClonesBakedIn';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
+import { getAllHookDispatchManifestRows } from '@/blackbox/.test/infra/getAllHookDispatchManifestRows';
 import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
@@ -421,8 +422,8 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
         expect(run.stderr).not.toContain('not enrolled in');
         expect(run.status).toEqual(0);
       });
-      then("the repo actor's settings hold its own roles' hooks, and no peer's", () => {
-        const authors = getAllHookAuthors({
+      then("the repo actor's settings hold its own roles' hooks, and no peer's", async () => {
+        const authors = await getAllHookAuthors({
           dir: scene.dir,
           actorDirName: 'actor.via.slug=crew',
         });
@@ -441,9 +442,9 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
         }),
       );
 
-      then("the peer's settings hold its role's hooks, derived from the linked roles", () => {
+      then("the peer's settings hold its role's hooks, derived from the linked roles", async () => {
         expect(run.status).toEqual(0);
-        const authors = getAllHookAuthors({
+        const authors = await getAllHookAuthors({
           dir: scene.dir,
           actorDirName: 'actor.via.slug=peer',
         });
@@ -500,12 +501,12 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
         });
       });
 
-      then("the peer's record and settings move to its new roles, with no clone spawned", () => {
+      then("the peer's record and settings move to its new roles, with no clone spawned", async () => {
         expect(run.status).toEqual(0);
         expect(
           getActorRecord({ dir: scene.dir, actorDirName: 'actor.via.slug=peer' }).roles,
         ).toEqual(['tester']);
-        const authors = getAllHookAuthors({
+        const authors = await getAllHookAuthors({
           dir: scene.dir,
           actorDirName: 'actor.via.slug=peer',
         });
@@ -521,8 +522,8 @@ describe('rhx clone @<slug> under .agent/actors.yml (integration)', () => {
         expect(boot).toContain('role=tester');
         expect(boot).not.toContain('role=reviewer');
       });
-      then("the repo actor's settings move to its new roles", () => {
-        const authors = getAllHookAuthors({
+      then("the repo actor's settings move to its new roles", async () => {
+        const authors = await getAllHookAuthors({
           dir: scene.dir,
           actorDirName: 'actor.via.slug=crew',
         });
@@ -957,29 +958,29 @@ const getBootPath = (input: { dir: string; actorDirName: string }): string =>
   join(input.dir, '.agent', '.actors', input.actorDirName, 'brain', '.claude', 'boot.md');
 
 /**
- * .what = every hook author an actor's `settings.of.repo.json` names
+ * .what = every hook author an actor's brain dir names: in `settings.of.repo.json`, and in the manifest beside it
+ * .why = a clone runs both, so a peer's hook in either one is a leak
  */
-const getAllHookAuthors = (input: {
+const getAllHookAuthors = async (input: {
   dir: string;
   actorDirName: string;
-}): string[] => {
+}): Promise<string[]> => {
+  const claudeDir = join(
+    input.dir,
+    '.agent',
+    '.actors',
+    input.actorDirName,
+    'brain',
+    '.claude',
+  );
   const settings = JSON.parse(
-    readFileSync(
-      join(
-        input.dir,
-        '.agent',
-        '.actors',
-        input.actorDirName,
-        'brain',
-        '.claude',
-        'settings.of.repo.json',
-      ),
-      'utf-8',
-    ),
+    readFileSync(join(claudeDir, 'settings.of.repo.json'), 'utf-8'),
   ) as {
     hooks?: Record<string, Array<{ hooks: Array<{ author?: string }> }>>;
   };
-  return Object.values(settings.hooks ?? {}).flatMap((entries) =>
-    entries.flatMap((entry) => entry.hooks.map((hook) => hook.author ?? '')),
-  );
+  const wired = Object.values(settings.hooks ?? {})
+    .flat()
+    .flatMap((wire) => wire.hooks);
+  const rules = await getAllHookDispatchManifestRows({ claudeDir });
+  return [...wired, ...rules].flatMap((hook) => hook.author ?? []);
 };

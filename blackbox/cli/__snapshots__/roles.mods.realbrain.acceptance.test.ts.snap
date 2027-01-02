@@ -20,19 +20,32 @@ exports[`roles mods reach a real brain (acceptance, real haiku) given: [case1] a
       ├─ 4 brief(s)
       └─ 2 skill(s)
 
-✨ 1 role(s) linked
-✨ 1 role(s) initialized
-
 🧢 .agent/repo=.mods
    ├─ rendered
    │  └─ role=surfer
+   │
    └─ a live clone keeps the boot it read at session start; re-enroll it to pick up the change
+
+✨ 1 role(s) linked
+✨ 1 role(s) initialized
 
 🧠 brain://repo=ambient
    ├─ linked
    │  └─ .claude → .agent/.actors/actor.via.repo=ambient/brain/.claude
    └─ boot.md
       └─ created — 1 role
+
+🔭 search for linked roles with hooks...
+   └─ .this/any
+
+🪝 apply hooks to brains...
+
+✨ hooks
+   └─ no changes needed
+
+💡 tip
+   ├─ declare these roles in .agent/actors.yml, and \`rhx init\` reads them
+   └─ see https://github.com/ehmpathy/rhachet/blob/main/.agent/repo=.this/role=user/briefs/actors/howto.author-actors-yml.md
 
 ",
 }

@@ -90,7 +90,7 @@ const withBrainDirSettingsShieldWithinLock = async <T>(
       'the settings writer left settings.json as json that is not an object',
       {
         brainDir,
-        hint: 'rerun `rhx init --hooks`; if it fails again, report this output as a bug of the brain hooks adapter',
+        hint: 'rerun `rhx init`; if it fails again, report this output as a bug of the brain hooks adapter',
       },
     );
   return settled.value;

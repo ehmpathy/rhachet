@@ -14,7 +14,7 @@ stays.
   every other key it holds stays as written (`inventory.of=requirements.case=29`). the wisher
   confirmed this amendment, 2026-10-16
 - `rhx init --roles …` and `rhx upgrade` put the repo actor's brain dir in the layout BEFORE the
-  role inits run: the legacy repo actor dir moves, `<repo>/.claude` links to the brain dir, and the
+  role inits run: the repo actor dir of the former name moves, `<repo>/.claude` links to the brain dir, and the
   layout findsert runs. the boot render, the delta re-derive, the active actor sweep and the hook
   sync stay after the inits
 - so a permission init that adds its allows to `settings.of.repo.json` (the
@@ -27,7 +27,7 @@ stays.
 
 - `src/domain.operations/actor/enrolled/setBrainDirSettingsLayout.ts` — `setBrainDirSettingsLayoutWithinLock`
   refuses a non-file `settings.of.repo.json` (`ConstraintError`), then findserts `{}` when absent
-- `src/domain.operations/init/boots/setRepoActorBrainDirLayout.ts` — the legacy move, the
+- `src/domain.operations/init/boots/setRepoActorBrainDirLayout.ts` — the move of the former dir, the
   `<repo>/.claude` link and the layout findsert, as one step; `setRepoActorBrainDir` calls it after
   its render. `setRepoActorBrainDirLayoutBeforeInits` defers a classed fault to the boot sync, which
   re-runs the step and reports it
@@ -47,10 +47,10 @@ stays.
 | tier | test | status |
 |---|---|---|
 | integration | `src/domain.operations/actor/enrolled/setBrainDirSettingsLayout.integration.test.ts` [case1] — a fresh brain dir gets `settings.of.repo.json` `{}`; [case8] — an extant one is untouched; [case9] — a symlink is refused and naught changes | ✅ green, 2026-10-12 |
-| integration | `src/domain.operations/init/boots/setRepoActorBrainDirLayout.integration.test.ts` [case1] — a fresh repo gets the repo actor dir, the `<repo>/.claude` link, the grove arrows and a `settings.of.repo.json` that holds only `claudeMdExcludes`, and a rerun is a no-op; [case2] — a legacy `actor.via.slug=.default` dir moves to `actor.via.repo=ambient`; [case3] — an extant `settings.of.repo.json` keeps every key, gains only `claudeMdExcludes`, and a rerun leaves it byte-identical | ✅ green, 2026-10-19 |
-| integration | `src/contract/cli/invokeRolesInit.integration.test.ts` [case3] — `rhx roles init` on a legacy repo: the init finds `settings.of.repo.json` in place, its write holds, and `settings.json` is the grove link | ✅ green, 2026-10-13 |
+| integration | `src/domain.operations/init/boots/setRepoActorBrainDirLayout.integration.test.ts` [case1] — a fresh repo gets the repo actor dir, the `<repo>/.claude` link, the grove arrows and a `settings.of.repo.json` that holds only `claudeMdExcludes`, and a rerun is a no-op; [case2] — a `actor.via.slug=.default` dir of the former name moves to `actor.via.repo=ambient`; [case3] — an extant `settings.of.repo.json` keeps every key, gains only `claudeMdExcludes`, and a rerun leaves it byte-identical | ✅ green, 2026-10-19 |
+| integration | `src/contract/cli/invokeRolesInit.integration.test.ts` [case3] — `rhx roles init` on a repo whose actor dir has the former name: the init finds `settings.of.repo.json` in place, its write holds, and `settings.json` is the grove link | ✅ green, 2026-10-13 |
 | integration | `src/domain.operations/brains/getBrainsDetectedAndSupplied.integration.test.ts` [case1]–[case3] — claude kept when supplied or faulted, skipped when unsupplied | ✅ green, 2026-10-12 |
-| acceptance | `blackbox/cli/role-inits-meet-split-layout.acceptance.test.ts` [case1] — a legacy repo, one `rhx init --roles tester --hooks`: the init's allow and the synced hooks both sit in `settings.of.repo.json`, `settings.json` is the arrow, home untouched; [case2] — a migrated repo with no hook sync gets `settings.of.repo.json`; [case3] — the same as [case1] via one `rhx upgrade` | ✅ green, 2026-10-12 |
+| acceptance | `blackbox/cli/role-inits-meet-split-layout.acceptance.test.ts` [case1] — a repo whose actor dir has the former name, one `rhx init --roles tester --hooks`: the init's allow and the synced hooks both sit in `settings.of.repo.json`, `settings.json` is the arrow, home untouched; [case2] — a migrated repo with no such file gets `settings.of.repo.json`; [case3] — the same as [case1] via one `rhx upgrade` | ✅ green, 2026-10-12 |
 
 the tester init in the acceptance proof refuses unless `<repo>/.claude` is already the link and
 `settings.of.repo.json` is already present, so a regression of the order or the guarantee fails the

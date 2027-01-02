@@ -1,0 +1,31 @@
+hash8	/home/kai/surf	72838c07
+hash8	/home/kai/été 🐢	55ca4eb8
+hash8	repo=.this/role=any	48310d75
+dir	skill://repo=.this/role=any/skill=say.hello	.agent/.cache/repo=.this/role=any/skill=say.hello
+dir	skill://repo=surf-school/role=surfer/skill=wax_board-2	.agent/.cache/repo=surf-school/role=surfer/skill=wax_board-2
+dir	shell://repo=.this/role=any/file=hooks/tide.guard.sh	.agent/.cache/repo=.this/role=any/shell=hooks%2Ftide.guard.sh
+dir	shell://repo=.this/role=any/file=all	.agent/.cache/repo=.this/role=any/shell=%61ll
+dir	shell://repo=.this/role=any/file=a b/100%.sh	.agent/.cache/repo=.this/role=any/shell=a%20b%2F100%25.sh
+dir	shell://repo=.this/role=any/call=5c1f09aa	.agent/.cache/repo=.this/role=any/shell=5c1f09aa
+dir	say.hello	-
+dir	skill://repo=.this/role=any	-
+dir	skill://repo=.this/role=any/skill=	-
+dir	skill://repo=/role=any/skill=say.hello	-
+dir	skill://repo=.this/role=any/skill=say/hello	-
+dir	skill://role=any/repo=.this/skill=say.hello	-
+dir	shell://repo=.this/role=any/skill=say.hello	-
+dir	shell://repo=.this/role=any/file=/abs/tide.sh	-
+dir	shell://repo=.this/role=any/call=zz	-
+dir	shell://repo=.this/role=any/call=5C1F09AA	-
+trigg	call	call
+trigg	cron://PT1H	cron
+trigg	sock://github.events	sock
+trigg	hook://brain.onTool	hook
+trigg	calls	-
+trigg	tide://PT1H	-
+trigg	cron:PT1H	-
+field	rhx say.hello --name kai	rhx say.hello --name kai
+field	a\tb\nc\rd	a%09b%0Ac%0Dd
+field	100% %09	100%25 %2509
+field	back\\slash\\n	back\\slash\\n
+field	été 🐢	été 🐢

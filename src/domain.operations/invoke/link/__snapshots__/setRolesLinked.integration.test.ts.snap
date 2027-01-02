@@ -1,0 +1,18 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`setRolesLinked given: [case1] a role with one skills dir, a mech.yml, and a peer that would not link when: [t0] both are linked then: the tree of the one that linked reads as it always has 1`] = `
+"📚 link role repo=surfschool/role=surfer
+   ├─ links
+   │  ├─ ✓ .agent/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=.this/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=surfschool/readme.md (unchanged)
+   │  ├─ ✓ .agent/repo=surfschool/.gitignore (unchanged)
+   │  ├─ + .agent/repo=surfschool/role=surfer/readme.md
+   │  ├─ + .agent/repo=surfschool/role=surfer/mech.yml
+   │  ├─ + .agent/repo=surfschool/role=surfer/briefs
+   │  └─ + .agent/repo=surfschool/role=surfer/skills
+   └─ stats
+      ├─ 1 brief(s)
+      └─ 1 skill(s)
+"
+`;

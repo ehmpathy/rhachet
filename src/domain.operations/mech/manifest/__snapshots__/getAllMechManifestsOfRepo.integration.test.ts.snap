@@ -1,0 +1,39 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`getAllMechManifestsOfRepo given: [case40] each case above when: [t0] each fault is told then: each is as its reader gets it, with one cure 1`] = `
+"its package's file has a slip: unread, and it is the package's
+  .agent/repo=surfschool/role=surfer/mech.yml:2 · it has invalid yaml. mend the line where it breaks · the parser says "Flow map in block collection must be sufficiently indented and end with a }"
+  meanwhile: as its last version decides
+
+its mod has a slip: unread, and it is ours
+  .agent/repo=.mods/role=surfer/mech.yml:2 · it has invalid yaml. mend the line where it breaks · the parser says "Flow map in block collection must be sufficiently indented and end with a }"
+  meanwhile: as its last version decides
+
+its link leads nowhere, and its package names a file: unread
+  .agent/repo=surfschool/role=surfer/mech.yml:- · its package has one, and the link to it is out of step. run \`rhx init\`
+  meanwhile: as its last version decides
+
+it has no link, and its package names a file: unread
+  .agent/repo=surfschool/role=surfer/mech.yml:- · its package has one, and the link to it is out of step. run \`rhx init\`
+  meanwhile: as its last version decides
+
+its package is not installed, and is asked for: unread
+  .agent/repo=surfschool/role=surfer/mech.yml:- · its package, rhachet-roles-surfschool, is not installed. run \`pnpm install\`
+  meanwhile: as its last version decides
+
+a dir where its file goes: unread, and ours to take out
+  .agent/repo=surfschool/role=surfer/mech.yml:- · it is a dir, where a file goes. take the dir out
+  meanwhile: as its last version decides
+
+two of its slug, and no \`of:\`: over none, and told
+  .agent/repo=.mods/role=surfer/mech.yml:- · 2 linked roles are called 'surfer', so it is over none. say which in a \`boot.yml\` beside it, as \`of: diveschool/surfer\` or \`of: surfschool/surfer\`
+  meanwhile: each role as its package has it
+
+an \`of:\` that no role here fits: over none, and told
+  .agent/repo=.mods/role=surfer/mech.yml:- · it is over 'reefschool/surfer', and no such role is linked. write \`of: surfschool/surfer\` in the \`boot.yml\` beside it
+  meanwhile: each role as its package has it
+
+no linked role of its slug: over none, and told
+  .agent/repo=.mods/role=surfer/mech.yml:- · no package's role called 'surfer' is linked. link one, by \`rhx init --roles <repo>/surfer\`, or take the mod out. a role of this repo has its own \`mech.yml\`
+  meanwhile: each role as its package has it"
+`;

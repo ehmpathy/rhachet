@@ -11,6 +11,7 @@ import { getPreprocessedRoleArgv } from '@src/domain.operations/roles/deltas/get
 import { defineGlobalOptions } from './defineGlobalOptions';
 import { emitCliErrorAndExit } from './emitCliErrorAndExit';
 import { exitCleanOnClosedPipe } from './exitCleanOnClosedPipe';
+import { setRolesVerbsIntoProgram } from './setRolesVerbsIntoProgram';
 
 /**
  * .what = registers one top-level command onto the program
@@ -41,6 +42,9 @@ const COMMAND_REGISTRARS: Record<
     async () => (await import('./invokeRepoCompile')).invokeRepoCompile,
   ],
   roles: [async () => (await import('./invokeRoles')).invokeRoles],
+  get: [async () => (await import('./invokeGet')).invokeGet],
+  set: [async () => (await import('./invokeSet')).invokeSet],
+  del: [async () => (await import('./invokeDel')).invokeDel],
   list: [async () => (await import('./invokeList')).invokeList],
   readme: [async () => (await import('./invokeReadme')).invokeReadme],
   run: [async () => (await import('./invokeRun')).invokeRun],
@@ -99,7 +103,7 @@ const _invoke = async (input: { args: string[] }): Promise<void> => {
   program
     .name('rhachet')
     .description(
-      'rhachet cli interface. weave threads 🧵 of thought, stitched 🪡 with a rhachet ⚙️',
+      'rhachet cli interface. enroll brains 🧠 into actors 🎭 with roles 🧢, for reliable thought ⚙️',
     )
     .enablePositionalOptions(); // required for subcommand passThroughOptions
 
@@ -113,6 +117,7 @@ const _invoke = async (input: { args: string[] }): Promise<void> => {
     getAllRegistrarLoadersForArgv({ args }).map((load) => load()),
   );
   for (const register of registrars) register({ program }, context);
+  await setRolesVerbsIntoProgram({ program, args });
 
   // assure unique roles when explicit config is available
   if (context.config.usage.isExplicit()) {

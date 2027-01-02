@@ -297,7 +297,7 @@ describe('rhx enroll, content defects never halt a clone birth (integration)', (
         expect(run.stderr).toContain('👉 boot set aside');
         expect(run.stderr).not.toContain('the one notice');
         expect(run.stderr).toContain(
-          'a stop holds this clone until each owned row is repaired',
+          'a stop holds this clone until each owned one is repaired',
         );
       });
 
@@ -611,7 +611,7 @@ describe('rhx enroll, content defects never halt a clone birth (integration)', (
         expect(run.stderr).not.toContain('no stop sweep is armed');
         expect(run.stderr).not.toContain('the one notice');
         expect(run.stderr).toContain(
-          'a stop holds this clone until each owned row is repaired',
+          'a stop holds this clone until each owned one is repaired',
         );
       });
     });

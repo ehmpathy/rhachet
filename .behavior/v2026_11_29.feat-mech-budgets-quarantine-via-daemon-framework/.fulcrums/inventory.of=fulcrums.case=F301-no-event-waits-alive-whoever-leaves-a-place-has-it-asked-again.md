@@ -1,0 +1,32 @@
+# F301 — no event waits alive; whoever leaves a place has it asked again
+
+- **amended by F307**: a wake that finds the lock taken leaves its word, an event's too
+- **amended by F309**: a `room` line is answered
+- **amended by F311**: whoever leaves a place looks only where there is room; the wake takes the name away, never whoever sent the line; and it starts no more than there is room for
+- **amended by F313**: `last-run-alive` waits for that one run, by a name of its own, and never for room. a gate leaves its name and ends, with no second try: its wake looks once all is done
+- **sharpened 2026-12-30**: an event's `why` is the end of the last run that had it, whether or not a try was spent. only one that no run of a wake had reads as full. so a split of a hundred that loses its place midway leaves none of what it ran to a `room` wake. its cost: a sound event that shared a run with a bad line waits for the next event or init
+- **fork**: an event that finds its skill full stood in line, in a wake and a gate, for up to ten minutes. what serves it with no process alive meanwhile?
+  - (a) as it is: F185's (c), with F284, F288, F292, and F293 to keep what it knew fresh
+  - (b) each run that ends wakes every sock its skill reads, whether or not one waits: a process per run, for naught most times
+  - (c) the event's gate leaves an empty file, named by its entry, in the `wanted/` dir of the width that was full, tries once more, and ends. whoever leaves a place looks there, and has that sock woken
+- **taken**: (c), as ruled
+  - **the order closes the race**: one side writes its name and then tries; the other lets go and then looks. so the event has the place, or its name is seen
+  - **every run looks**, as it ends, at the three widths above it, whether or not it took a place there. so one that began with no width set is covered too
+  - **a gate that lets go of a place it never ran in looks too**, save at the width that turned it away itself: else it would wake its own sock without end
+  - **who takes a name away is who sends the line**, `room <entry8>`, so one leaver, one wake per entry. all names there go at once, since the first may be of an entry that can't run now
+  - **a wake sent for room looks at that entry alone, and at its events that wait for room**, by their `why`. one that had a bad try, or was cut short, isn't touched. an empty line would have asked for each event owed: with five clones, a width of two, and a dead credential, each failed run would wake the last failed event, and three tries would be spent in seconds
+  - **which events wait for room is read off `why`**, and no field beside it says so. so a run cut by a sum has a word of its own, `role-spent` or `repo-spent`, apart from `role-full`, "found no place"
+  - **a run that keeps an event back by `last-run-alive` is waited for the same way**: the wake leaves its name at that run's own width, and asks once more whether it is over. so F278's extra line to each sock goes
+  - **"has a place" and "is over" are two facts**: a run that was told to end has let go of its place, and may take 5 s more to be over. a width asks the first, a wake the second. a gate writes `over` before it looks for names, so a quick wake never reads the run that woke it as alive
+  - a leaver ended by `kill -9` looks at naught: whoever reaps it does. a line that is lost all the same leaves the event `kept`, for the next event or init, and a stop tells of it after ten minutes
+- **the rung**: eliminate. gone: the outcome `room`, `mech still`, `--waited`, `--still`, `sockRoomLook`. the line to a sock and the pair's mark were there
+- **what it costs**
+  - a look is one short dir per width as a run ends. where a name is there, a bun start and a wake, some 300 ms, on no one's time
+  - a place that frees is any caller's for those 300 ms. by F302 a direct call never takes an event's place in its skill's width; in a role's or a repo's sum it may, and then the event asks again as the next one ends
+  - a width that was raised is seen by the next run that ends, the next event, or an init, and not within a minute
+- **a hook** still waits 2 s at most, since a brain waits on it (F157), and F284 still says what it asks anew
+- **amends**: F185, F226, F278, F282, F284, F288, F292, F293
+- **rework**: clean · **revoke**: two-way
+- **confidence**: 95%
+- **where**: blueprint, contracts 8, 12, 13, 16, 18, 19, 20, codepaths a and d, the tests for width; usecase 10; matrix 2; `[i005]`, `[i018]`
+- **verdict**: ruled 2026-12-30, (c); its details best-guessed

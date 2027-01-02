@@ -215,7 +215,7 @@ describe('asSettingsWithHookDispatchers', () => {
             type: 'command',
             command: commandOf(event),
             timeout:
-              HOOK_DISPATCH.timeoutFloorSeconds +
+              HOOK_DISPATCH.timeoutWireSeconds +
               HOOK_DISPATCH.timeoutMarginSeconds,
             author: HOOK_DISPATCH.author,
           });

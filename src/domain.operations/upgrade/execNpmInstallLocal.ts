@@ -1,46 +1,12 @@
 import type { ContextCli } from '@src/domain.objects/ContextCli';
 
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { assertNpmInstallSucceeded } from './assertNpmInstallSucceeded';
+import { detectPackageManager } from './detectPackageManager';
 import {
   execNpmInstall,
   type NpmInstallLifecycleHooks,
 } from './execNpmInstall';
 import type { spawnNpmInstall } from './spawnNpmInstall';
-
-/**
- * .what = detects package manager based on lock files
- * .why = use pnpm if pnpm-lock.yaml present, npm if package-lock.json present
- *
- * .note = prefers pnpm-lock.yaml over package-lock.json if both exist
- *
- * ⚠️ a LOCKFILE read, deliberately — where the global target runs `getPnpmPresence`, a
- *   live tri-state probe with a bound and a retry. the asymmetry is a real position, not
- *   an oversight: a `pnpm-lock.yaml` in the project is direct evidence pnpm produced this
- *   tree, so the answer is already on disk and a probe would re-derive it. the global
- *   target has no such artifact to read — it asks about a store no project owns, so only
- *   a live PATH read can answer at all.
- *
- * 🚨 the cost, stated: a lockfile present with pnpm absent or wedged on PATH gets no
- *   `unreadable` notice. it falls to `asNpmInstallFailureKind`'s `unclassified` row, which
- *   is honest but coarser than what the global target surfaces.
- */
-export const detectPackageManager = (input: {
-  cwd: string;
-}): 'pnpm' | 'npm' => {
-  const hasPnpmLock = existsSync(join(input.cwd, 'pnpm-lock.yaml'));
-  const hasNpmLock = existsSync(join(input.cwd, 'package-lock.json'));
-
-  // prefer pnpm if its lock file exists
-  if (hasPnpmLock) return 'pnpm';
-
-  // fallback to npm if its lock file exists
-  if (hasNpmLock) return 'npm';
-
-  // default to pnpm if no lock file found
-  return 'pnpm';
-};
 
 /**
  * .what = executes local package install for packages at latest version
@@ -70,10 +36,7 @@ export const execNpmInstallLocal = (
   options?: {
     /**
      * .what = the lockfile read this operation composes
-     * .why = a REAL `existsSync` is a filesystem boundary, so a unit row that drives it must
-     *   either cross that boundary or `jest.mock('node:fs')` — and the second is the mock
-     *   antipattern (`rule.forbid.unit.remote-boundaries`). the seam lets the composition be
-     *   proven with a typed fake, while the real read is exercised at the integration tier.
+     * .why = it reads the disk, and a unit test crosses no such boundary
      */
     detect?: typeof detectPackageManager;
 

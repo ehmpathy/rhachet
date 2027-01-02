@@ -79,7 +79,7 @@ export const asPrepareRhachetRolesDelta = (input: {
   })();
 
   // no `--roles` flag → the roles join the end of the init command's own segment, so a
-  // chained entry (`rhx init --hooks && echo done`) patches the init, never what follows
+  // chained entry (`rhx init && echo done`) patches the init, never what follows
   if (flagIndex === -1) {
     const initIndex = tokens.findIndex(
       (token, index) =>

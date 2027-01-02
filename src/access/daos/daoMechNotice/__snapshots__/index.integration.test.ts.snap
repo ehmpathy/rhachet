@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`daoMechNotice given: [case1] a notice of each kind when: [t0] each is written, twice then: there is one file per fact, by its kind and what it is about 1`] = `
+[
+  "init-failed.init",
+  "invocation-unwatched.-%20skill%3A%2F%2Frepo%3Dehmpathy%2Frole%3Dprioritizer%2Fskill%3Deco.burn",
+  "invocation-unwatched.1a2b3c4d-0000-4000-8000-000000000001%20skill%3A%2F%2Frepo%3Dehmpathy%2Frole%3Dprioritizer%2Fskill%3Deco.burn",
+  "write-lost.skill%3A%2F%2Frepo%3Dehmpathy%2Frole%3Dprioritizer%2Fskill%3Deco.burn",
+  "keeper-ended.skill%3A%2F%2Frepo%3Dehmpathy%2Frole%3Dprioritizer%2Fskill%3Deco.burn",
+  "process-outside.skill%3A%2F%2Frepo%3Dehmpathy%2Frole%3Dprioritizer%2Fskill%3Deco.burn.1798552800000",
+  "struck.skill%3A%2F%2Frepo%3Dehmpathy%2Frole%3Dprioritizer%2Fskill%3Deco.burn.0f39a785.0a1b2c3d-2-2",
+]
+`;

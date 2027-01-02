@@ -1,5 +1,5 @@
 import type { ProcedureInput } from 'as-procedure';
-import { ConstraintError, UnexpectedCodePathError } from 'helpful-errors';
+import { ConstraintError } from 'helpful-errors';
 import {
   deSerialBase64,
   deSerialJSON,
@@ -8,62 +8,23 @@ import {
 } from 'serde-fns';
 
 import type { InvokeOpts } from '@src/domain.objects/InvokeOpts';
-import { getRoleRegistriesByConfigExplicit } from '@src/domain.operations/config/getRoleRegistriesByConfigExplicit';
 
 import { performInCurrentThreadForActor } from './performInCurrentThreadForActor';
-import { performInCurrentThreadForStitch } from './performInCurrentThreadForStitch';
 
 /**
  * .what = executes the performance of a skill within a currently isolated thread
- * .why = branches between stitch-mode and actor-mode based on RHACHET_INVOKE_MODE env
- * .how =
- *   - reads mode from environment variable
- *   - stitch-mode: performs via performInCurrentThreadForStitch (thread.stitch)
- *   - actor-mode: performs via performInCurrentThreadForActor (brain.act)
+ * .why = one attempt runs as one process, so its side effects are its own
  */
 export const executePerformInIsolatedThread = async (input: {
   opts: InvokeOpts<{
     config: string;
     role: string;
     skill: string;
-    // stitch-mode fields
-    ask?: string;
-    // actor-mode fields
     brain?: string;
     output?: string;
   }>;
 }): Promise<void> => {
-  // read mode from environment variable; failfast if not declared
-  const mode =
-    process.env.RHACHET_INVOKE_MODE ??
-    UnexpectedCodePathError.throw(
-      'RHACHET_INVOKE_MODE should have been set by performInIsolatedThread.invoke',
-      { env: process.env },
-    );
-
-  // branch based on mode
-  if (mode === 'stitch') {
-    // grab the registries for the current options
-    const registries = await getRoleRegistriesByConfigExplicit({
-      opts: input.opts,
-    });
-
-    // perform in the current thread via stitch-mode
-    await performInCurrentThreadForStitch({ opts: input.opts, registries });
-    return;
-  }
-
-  if (mode === 'actor') {
-    // perform via actor.act in isolated thread
-    await performInCurrentThreadForActor({ opts: input.opts });
-    return;
-  }
-
-  // unexpected mode
-  UnexpectedCodePathError.throw(`unknown RHACHET_INVOKE_MODE: ${mode}`, {
-    mode,
-    opts: input.opts,
-  });
+  await performInCurrentThreadForActor({ opts: input.opts });
 };
 
 /**

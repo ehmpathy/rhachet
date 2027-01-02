@@ -63,6 +63,11 @@ if [ "$1" = "boot" ] || [ "$1" = "cost" ]; then
   exec "$SCRIPT_DIR/run" roles "$RHACHET_SUBCOMMAND" "$@"
 fi
 
+# short-circuit the roles group, and get, set, and del (top-level rhachet commands, not skills)
+if [ "$1" = "roles" ] || [ "$1" = "get" ] || [ "$1" = "set" ] || [ "$1" = "del" ]; then
+  exec "$SCRIPT_DIR/run" "$@"
+fi
+
 # short-circuit keyrack commands (via jit path, not bun binary)
 if [ "$1" = "keyrack" ]; then
   shift
@@ -98,15 +103,16 @@ if [ "$1" = "init" ]; then
   shift
   # role-name alias: when the tail carries only role tokens (bare names like
   # `learner`, or sigils like `+learner` / `-learner`) and no recognized init
-  # flag, expand to `init --keys --hooks --roles <tokens>` so the enrolled role
-  # is ready-to-use (keyrack manifest + brain hooks) in one command.
+  # flag, expand to `init --keys --roles <tokens>` so the enrolled role is
+  # ready-to-use (keyrack manifest + brain hooks) in one command. every init
+  # installs the hooks, so no flag asks for them.
   # mode select: any recognized flag => explicit flag mode (pass through as-is);
-  # otherwise (tokens only) => alias mode (inject --keys --hooks --roles).
-  # .note = no args => pass through so `rhx init` still prints usage.
+  # otherwise (tokens only) => alias mode (inject --keys --roles).
+  # .note = no args => pass through: it installs what the roles here declare.
   HAS_INIT_FLAG=false
   for INIT_ARG in "$@"; do
     case "$INIT_ARG" in
-      --roles|--keys|--hooks|--config|--prep|--mode|-h|--help)
+      --roles|--keys|--hooks|--config|--prep|--mode|--mechs|--mechs=*|-h|--help)
         HAS_INIT_FLAG=true
         break
         ;;
@@ -117,7 +123,7 @@ if [ "$1" = "init" ]; then
     exec "$SCRIPT_DIR/run" init "$@"
   fi
   # alias mode — role tokens only, inject the ready-to-use flags
-  exec "$SCRIPT_DIR/run" init --keys --hooks --roles "$@"
+  exec "$SCRIPT_DIR/run" init --keys --roles "$@"
 fi
 
 # default: proxy to run --skill

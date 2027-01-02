@@ -99,6 +99,7 @@ describe('genBrainCliConfigArtifact', () => {
     when('[t0] a hash actor enrolled with only the mechanic role', () => {
       const result = useBeforeAll(async () =>
         genBrainCliConfigArtifact({
+          by: 'enroll',
           enrollment: new BrainCliEnrollmentManifest({
             brain: 'claude',
             roles: ['mechanic'],
@@ -163,6 +164,7 @@ describe('genBrainCliConfigArtifact', () => {
     when('[t1] the repo actor itself', () => {
       const result = useBeforeAll(async () =>
         genBrainCliConfigArtifact({
+          by: 'enroll',
           enrollment: new BrainCliEnrollmentManifest({
             brain: 'claude',
             roles: ['mechanic', 'driver', 'ergonomist'],
@@ -245,6 +247,7 @@ describe('genBrainCliConfigArtifact', () => {
     when('[t0] enroll with mechanic role', () => {
       const result = useBeforeAll(async () =>
         genBrainCliConfigArtifact({
+          by: 'enroll',
           enrollment: new BrainCliEnrollmentManifest({
             brain: 'claude',
             roles: ['mechanic'],
@@ -272,6 +275,7 @@ describe('genBrainCliConfigArtifact', () => {
     when('[t0] enroll with mechanic role', () => {
       const result = useBeforeAll(async () =>
         genBrainCliConfigArtifact({
+          by: 'enroll',
           enrollment: new BrainCliEnrollmentManifest({
             brain: 'claude',
             roles: ['mechanic'],
@@ -298,6 +302,7 @@ describe('genBrainCliConfigArtifact', () => {
       then('throws error', async () => {
         await expect(
           genBrainCliConfigArtifact({
+            by: 'enroll',
             enrollment: new BrainCliEnrollmentManifest({
               brain: 'openai',
               roles: ['mechanic'],
@@ -328,6 +333,7 @@ describe('genBrainCliConfigArtifact', () => {
     when('[t0] enroll with architect role that has no hooks', () => {
       const result = useBeforeAll(async () =>
         genBrainCliConfigArtifact({
+          by: 'enroll',
           enrollment: new BrainCliEnrollmentManifest({
             brain: 'claude',
             roles: ['architect'],
@@ -385,6 +391,7 @@ describe('genBrainCliConfigArtifact', () => {
 
               try {
                 const derived = genBrainCliConfigArtifact({
+                  by: 'enroll',
                   enrollment: new BrainCliEnrollmentManifest({
                     brain: 'claude',
                     roles: ['mechanic'],
@@ -450,6 +457,7 @@ describe('genBrainCliConfigArtifact', () => {
     when('[t0] enroll with mechanic role', () => {
       const result = useBeforeAll(async () =>
         genBrainCliConfigArtifact({
+          by: 'enroll',
           enrollment: new BrainCliEnrollmentManifest({
             brain: 'claude',
             roles: ['mechanic'],
@@ -482,6 +490,7 @@ describe('genBrainCliConfigArtifact', () => {
     when('[t0] the clone spawn is rendered', () => {
       const spawn = useBeforeAll(async () => {
         const { configPath } = await genBrainCliConfigArtifact({
+          by: 'enroll',
           enrollment: new BrainCliEnrollmentManifest({
             brain: 'claude',
             roles: ['mechanic'],
@@ -550,6 +559,7 @@ describe('genBrainCliConfigArtifact', () => {
 
       const result = useBeforeAll(async () => {
         const { configPath } = await genBrainCliConfigArtifact({
+          by: 'enroll',
           enrollment: new BrainCliEnrollmentManifest({
             brain: 'claude',
             roles: ['mechanic'],
@@ -583,6 +593,7 @@ describe('genBrainCliConfigArtifact', () => {
 
       then('a second enroll leaves the file byte-identical', async () => {
         await genBrainCliConfigArtifact({
+          by: 'enroll',
           enrollment: new BrainCliEnrollmentManifest({
             brain: 'claude',
             roles: ['mechanic'],
@@ -605,6 +616,7 @@ describe('genBrainCliConfigArtifact', () => {
 
       const result = useBeforeAll(async () => {
         const { configPath } = await genBrainCliConfigArtifact({
+          by: 'enroll',
           enrollment: new BrainCliEnrollmentManifest({
             brain: 'claude',
             roles: ['mechanic'],
@@ -673,6 +685,7 @@ describe('genBrainCliConfigArtifact', () => {
 
       // the pre-upgrade file: what an enroll wrote before, so its excludes are in place
       await genBrainCliConfigArtifact({
+        by: 'enroll',
         enrollment: new BrainCliEnrollmentManifest({
           brain: 'claude',
           roles: ['mechanic'],
@@ -690,6 +703,7 @@ describe('genBrainCliConfigArtifact', () => {
     when('[t0] the repo actor is enrolled', () => {
       const result = useBeforeAll(async () => {
         await genBrainCliConfigArtifact({
+          by: 'enroll',
           enrollment: new BrainCliEnrollmentManifest({
             brain: 'claude',
             roles: ['mechanic'],
@@ -743,6 +757,7 @@ describe('genBrainCliConfigArtifact', () => {
       });
       const genRepoActor = () =>
         genBrainCliConfigArtifact({
+          by: 'enroll',
           enrollment: new BrainCliEnrollmentManifest({
             brain: 'claude',
             roles: ['mechanic'],
@@ -819,6 +834,7 @@ describe('genBrainCliConfigArtifact', () => {
     when('[t0] the repo actor is written', () => {
       const result = useBeforeAll(async () =>
         genBrainCliConfigArtifact({
+          by: 'enroll',
           enrollment: new BrainCliEnrollmentManifest({
             brain: 'claude',
             roles: ['mechanic'],

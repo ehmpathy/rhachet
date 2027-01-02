@@ -1,5 +1,6 @@
+import { isSkippableProcError } from '@src/infra/proc/isSkippableProcError';
+
 import { readdirSync, readlinkSync } from 'node:fs';
-import { isSkippableProcError } from './isSkippableProcError';
 
 /**
  * .what = does any fd of this process link to the target socket inode?

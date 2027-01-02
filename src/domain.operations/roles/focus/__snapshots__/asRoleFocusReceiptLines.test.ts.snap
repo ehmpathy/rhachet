@@ -13,3 +13,8 @@ exports[`asRoleFocusReceiptLines given: [case3] a held focus re-typed as is (E2)
 "🧢 focus
    └─ mechanic unchanged at ::flow"
 `;
+
+exports[`asRoleFocusReceiptLines given: [case5] a recorded focus of a role that the boot leaves out when: [t0] the receipt renders then: the receipt matches its snapshot 1`] = `
+"🧢 focus
+   └─ mechanic held at ::gone, from the repo's record (rhx init --roles +mechanic widens it), and not in effect, since boot.md leaves the role out"
+`;

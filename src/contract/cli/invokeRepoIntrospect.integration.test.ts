@@ -75,6 +75,7 @@ const mechanic = new Role({
     },
   },
   boot: { uri: testDir + '/src/roles/mechanic/boot.yml' },
+  mech: { budget: { per: { default: { time: { wall: 'PT2M' } } } } },
 });
 
 const registry = new RoleRegistry({
@@ -108,6 +109,11 @@ exports.getRoleRegistry = () => registry;
     });
 
     const program = new Command('rhachet');
+    /**
+     * .mock = console.log, a spy that keeps each line and prints none
+     * .why = the command tells its steps on stdout, and a test reads what it told
+     * .real = the words and their order are the command's own; only the print is left out
+     */
     const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
 
     beforeEach(() => {
@@ -528,13 +534,33 @@ exports.getRoleRegistry = () => registry;
           'src/roles/mechanic/skills/test-skill.sh',
         );
         if (existsSync(skillPath)) rmSync(skillPath);
+        rmSync(pathToSpec, { force: true });
       });
 
+      const pathToSpec = `${testDir}/src/roles/mechanic/boot.yml`;
+      const pathToYml = `${testDir}/rhachet.repo.yml`;
+
       then('command succeeds and yml generated', async () => {
+        writeFileSync(
+          pathToSpec,
+          "budget: { tokens: 5000 }\nbriefs: { say: ['**/*.md'] }\n",
+        );
         await program.parseAsync(['repo', 'introspect'], { from: 'user' });
 
-        const outputPath = resolve(testDir, 'rhachet.repo.yml');
-        expect(existsSync(outputPath)).toBe(true);
+        expect(existsSync(pathToYml)).toBe(true);
+        expect(
+          readFileSync(`${testDir}/src/roles/mechanic/mech.yml`, 'utf8'),
+        ).toContain('wall: PT2M');
+      });
+
+      then('🔴 with no boot.yml, it is refused before any write', async () => {
+        const error = await getError(
+          program.parseAsync(['repo', 'introspect'], { from: 'user' }),
+        );
+        expect(error?.message).toContain('by 1 fault in 1 role');
+        expect(error?.message).toContain('boot.yml');
+        expect(existsSync(pathToYml)).toBe(false);
+        expect(error?.message).toMatchSnapshot('no-boot-yml-error');
       });
     });
 
@@ -644,6 +670,11 @@ exports.getRoleRegistry = () => registry;
 
     when('[t15] a role whose boot payload exceeds its declared budget', () => {
       const pathToSpec = resolve(testDir, 'src/roles/mechanic/boot.yml');
+      /**
+       * .mock = console.error, a spy that keeps each line and prints none
+       * .why = a refusal may tell its cause on stderr, and a run of this suite is no place for it
+       * .real = the words and their order are the command's own; only the print is held back
+       */
       const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
       beforeEach(() => {
@@ -771,7 +802,7 @@ exports.getRoleRegistry = () => registry;
       beforeEach(() => {
         writeFileSync(
           resolve(dirRole, 'boot.yml'),
-          "briefs:\n  say: ['briefs/core.md']\n  ref: ['briefs/quote.md']\n",
+          "budget:\n  tokens: 5000\nbriefs:\n  say: ['briefs/core.md']\n  ref: ['briefs/quote.md']\n",
         );
         writeFileSync(resolve(dirRole, 'briefs/core.md'), '# core\n');
         writeFileSync(

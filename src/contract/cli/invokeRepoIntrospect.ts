@@ -7,6 +7,7 @@ import { getActorsPublishedOfRegistry } from '@src/domain.operations/actor/manif
 import { assertRegistryHasNoContentDefects } from '@src/domain.operations/manifest/assertRegistryHasNoContentDefects';
 import { assertRegistryHooksNoNpx } from '@src/domain.operations/manifest/assertRegistryHooksNoNpx';
 import { assertRegistryHooksNoRoleBoot } from '@src/domain.operations/manifest/assertRegistryHooksNoRoleBoot';
+import { assertRegistryRolesSound } from '@src/domain.operations/manifest/assertRegistryRolesSound';
 import { assertRegistrySkillsExecutable } from '@src/domain.operations/manifest/assertRegistrySkillsExecutable';
 import { assertRegistryWithinBudget } from '@src/domain.operations/manifest/assertRegistryWithinBudget';
 import {
@@ -14,10 +15,12 @@ import {
   serializeRoleRegistryManifest,
 } from '@src/domain.operations/manifest/castIntoRoleRegistryManifest';
 import { findsertPackageJsonManifestConfig } from '@src/domain.operations/manifest/findsertPackageJsonManifestConfig';
+import { setMechFileOfRole } from '@src/domain.operations/mech/manifest/setMechFileOfRole';
+import { getOwnRhachetVersion } from '@src/domain.operations/upgrade/getOwnRhachetVersion';
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 
 /**
  * .what = adds the "repo introspect" command to the CLI
@@ -94,6 +97,9 @@ export const invokeRepoIntrospect = ({
       //   supplier's build is the one place it is caught
       await assertRegistryHasNoContentDefects({ registry, dirRepo: gitRoot });
 
+      // refuse each fault that a repo could only live with, all of them at once
+      assertRegistryRolesSound({ registry });
+
       // fail fast if any role's boot payload exceeds the budget it declares
       //
       // .why = gate 1 of `0.wish.md` requirement 9. it is the only gate whose spec is
@@ -120,9 +126,17 @@ export const invokeRepoIntrospect = ({
         console.log(``);
         console.log(yaml);
       } else {
+        // write each role's `mech.yml` first, so the manifest never names a file that is not there
+        const rhachet = { version: getOwnRhachetVersion() };
+        const mechFiles = registry.roles.flatMap(
+          (role) => setMechFileOfRole({ role, rhachet }) ?? [],
+        );
+
         const outputPath = resolve(cwd, options.output);
         writeFileSync(outputPath, yaml, 'utf8');
         console.log(`   + ${options.output}`);
+        for (const mechFile of mechFiles)
+          console.log(`   + ${relative(gitRoot, mechFile.path)}`);
 
         // findsert manifest config into package.json
         const { changed, additions } = findsertPackageJsonManifestConfig({

@@ -5,6 +5,10 @@ exports[`rhx help commands given: [case1] repo with skills when: [t0] rhx help i
    ├─ commands
    │  ├─ [skill]     run a skill (default)
    │  ├─ list        show available skills
+   │  ├─ get         show what runs at an address, how it went last, and what stops it
+   │  ├─ set         send an event to a sock, or have one that failed run again
+   │  ├─ del         be told no more of an event that failed
+   │  ├─ roles       manage what each role here has (link, init, boot, cost, skills, triggs, mech)
    │  ├─ keyrack     manage credentials
    │  ├─ enroll      enroll a brain cli as a managed, addressable clone
    │  ├─ actor       inspect enrolled actor identities
@@ -25,6 +29,10 @@ exports[`rhx help commands given: [case1] repo with skills when: [t1] rhx --help
    ├─ commands
    │  ├─ [skill]     run a skill (default)
    │  ├─ list        show available skills
+   │  ├─ get         show what runs at an address, how it went last, and what stops it
+   │  ├─ set         send an event to a sock, or have one that failed run again
+   │  ├─ del         be told no more of an event that failed
+   │  ├─ roles       manage what each role here has (link, init, boot, cost, skills, triggs, mech)
    │  ├─ keyrack     manage credentials
    │  ├─ enroll      enroll a brain cli as a managed, addressable clone
    │  ├─ actor       inspect enrolled actor identities
@@ -45,6 +53,10 @@ exports[`rhx help commands given: [case1] repo with skills when: [t2] rhx -h is 
    ├─ commands
    │  ├─ [skill]     run a skill (default)
    │  ├─ list        show available skills
+   │  ├─ get         show what runs at an address, how it went last, and what stops it
+   │  ├─ set         send an event to a sock, or have one that failed run again
+   │  ├─ del         be told no more of an event that failed
+   │  ├─ roles       manage what each role here has (link, init, boot, cost, skills, triggs, mech)
    │  ├─ keyrack     manage credentials
    │  ├─ enroll      enroll a brain cli as a managed, addressable clone
    │  ├─ actor       inspect enrolled actor identities
@@ -65,6 +77,10 @@ exports[`rhx help commands given: [case1] repo with skills when: [t3] rhx --help
    ├─ commands
    │  ├─ [skill]     run a skill (default)
    │  ├─ list        show available skills
+   │  ├─ get         show what runs at an address, how it went last, and what stops it
+   │  ├─ set         send an event to a sock, or have one that failed run again
+   │  ├─ del         be told no more of an event that failed
+   │  ├─ roles       manage what each role here has (link, init, boot, cost, skills, triggs, mech)
    │  ├─ keyrack     manage credentials
    │  ├─ enroll      enroll a brain cli as a managed, addressable clone
    │  ├─ actor       inspect enrolled actor identities

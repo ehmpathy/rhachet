@@ -92,6 +92,28 @@ describe('RoleManifest', () => {
         expect(manifest.inits).toBeUndefined();
       });
     });
+
+    when('[t3] Role with a `mech`', () => {
+      const role = new Role({
+        slug: 'keeper',
+        name: 'Keeper',
+        purpose: 'keeps a server up',
+        readme: { uri: '/path/to/readme.md' },
+        traits: [],
+        briefs: { dirs: { uri: '/path/to/briefs' } },
+        skills: { dirs: { uri: '/path/to/skills' } },
+        mech: { skills: { serve: { keeper: { reason: 'it is up' } } } },
+      });
+
+      then(
+        'Role with a `mech` satisfies RoleManifest, which has a path to it alone',
+        () => {
+          const manifest: RoleManifest = role;
+          expect(manifest.slug).toEqual('keeper');
+          expect(manifest.mechFile).toBeUndefined();
+        },
+      );
+    });
   });
 
   given('[case3] RoleManifest instance', () => {

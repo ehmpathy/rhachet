@@ -1,0 +1,20 @@
+{
+  "key": "9f0d3ffd7cb2fb3e",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "rhachet-roles-bhuild"
+  },
+  "exid": null,
+  "title": "feat(guards): a review lane that forbids duct tape, and asks for the root cause of each fix",
+  "description": "## what\n\nadd a peer review lane to the behavior route's guards that looks for a defect whose symptom was treated and whose cause was left. it forbids duct tape.\n\n## why\n\nno lane asks today whether a fix reaches the cause. the lanes grade tests, snapshots, scope, and terms, so a cap over a wrong number passes all of them, with a test that is green.\n\na real case, from a build of a process watcher:\n\n- a report said that a 17ms call had used 1841 cores\n- the first fix: call any rate above the box's core count \"not known\". it had a unit test, a comment, and a recorded decision at 90% confidence. the comment gave a cause, \"the kernel counts late\", that no one had checked\n- the cause: the count was read 3.1s after the call had ended, and was divided by the call's own 17ms. both times were in the record. the true rate was about 10 cores\n- the real fix: divide by the span between the two reads. a second figure had the same flaw, which the cap would have hid\n- a human caught it with one question: \"can't we just find the true rate?\"\n\n## what the lane blocks\n\n- a wrong value that is clamped, dropped, defaulted, or told as \"unknown\", with no proof of why it was wrong\n- a retry, a sleep, a longer timeout, or a skip, put in over a failure whose cause is not stated\n- a catch or a guard that quiets an error its own code made\n- a mask in a test that hides a value which should be stable\n- a cause that is stated as fact, in a comment, a commit, or a recorded decision, with no evidence cited: a measurement, a source, or a repro\n- a known cause that is put off as an \"accepted friction\" or a followup, when its fix is in reach of this change\n- one place mended, where the same flaw is in its siblings\n\n## what it asks of each fix in the diff\n\n1. what was the symptom, and what is the cause?\n2. what evidence shows that this is the cause, and not a guess?\n3. did the cause change, or only what is seen of it?\n4. where else does the same cause act?\n\nno cause, or no evidence → blocker.\n\n## what it lets pass\n\n- a limit that is itself the requirement, as a budget or a rate limit\n- a guard at a boundary against input that is not ours\n- a workaround for another owner's defect, where the cause is proven, the owner's issue is linked, and the code says when to remove it\n\n## where\n\n- the guards of `3.3.1.blueprint`, `5.1.execution`, and `5.3.verification`. the last matters most, since fixes made in answer to other reviewers land there, in a hurry\n- its rubric should include the recorded decisions of the route, and not the code alone: that is where a guess is written down as a cause\n- rules that it can build on: `rule.require.solve-at-cause` (architect), `rule.forbid.workarounds` (driver), `rule.require.clamp-edge-cases` (mechanic)\n\n## done when\n\n- a route made from the template has the lane on those three stones\n- a fixture with the case above (a cap over a wrong rate, its cause guessed) is rejected, and the same fixture with the real fix is approved",
+  "status": null,
+  "via": "gh.issues",
+  "auth": null,
+  "idem": null,
+  "promise": "task-to-public-repo-is-anonymized",
+  "heldSeq": 32,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "899"
+}
