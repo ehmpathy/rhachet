@@ -181,6 +181,26 @@ export const invokeInit = ({ program }: { program: Command }): void => {
             ).getActorsManifestLinkPlan({ manifest: actorsManifest }, context)
           : null;
 
+        // flag: --hooks => a settings file that does not parse is replaced FIRST, before any pass
+        //   that reads it (the layout, the role inits, the boot sync); the report names the file
+        //   and each key it could not keep
+        if (options.hooks !== undefined) {
+          const { genRepoActorSettingsRepaired } = await import(
+            '../../domain.operations/init/hooks/genRepoActorSettingsRepaired'
+          );
+          const repaired = await genRepoActorSettingsRepaired({
+            repoPath: context.gitroot,
+          });
+          const { asRepoActorSettingsRepairedReportLines } = await import(
+            '../../domain.operations/init/hooks/asRepoActorSettingsRepairedReportLines'
+          );
+          asRepoActorSettingsRepairedReportLines({ repaired }).forEach(
+            (line) => {
+              console.log(line);
+            },
+          );
+        }
+
         // flag: --roles => put the repo actor's brain dir in the split layout BEFORE the role
         //   inits, so an init that writes through `<repo>/.claude` meets the layout it lives in
         //   (inventory.of=requirements.case=8). bare `rhx init` and `--hooks` run no inits.
@@ -328,6 +348,25 @@ export const invokeInit = ({ program }: { program: Command }): void => {
         // it precedes the hook sync, so a repo never drops its boot hooks before boot.md exists.
         //   the render graph loads here, at call time: `init --help` and a bare `init` never
         //   reach it (rule.require.thinnest-import-path)
+        // flag: --hooks => findsert the `-merge` block first, so the report can say it landed;
+        //   the boot sync findserts it too, and finds it
+        if (options.hooks !== undefined) {
+          const { genRepoHooksGitattributes } = await import(
+            '../../domain.operations/init/hooks/genRepoHooksGitattributes'
+          );
+          const gitattributes = await genRepoHooksGitattributes({
+            repoPath: context.gitroot,
+          });
+          const { asRepoHooksGitattributesReportLines } = await import(
+            '../../domain.operations/init/hooks/asRepoHooksGitattributesReportLines'
+          );
+          asRepoHooksGitattributesReportLines({
+            result: gitattributes,
+          }).forEach((line) => {
+            console.log(line);
+          });
+        }
+
         const boots = await (async () => {
           if (deltas === null && !actorsManifest && options.hooks === undefined)
             return { exitCode: 0 as const, repoActorRendered: true };
@@ -349,7 +388,19 @@ export const invokeInit = ({ program }: { program: Command }): void => {
             Array.isArray(options.hooks) && options.hooks.length > 0
               ? options.hooks
               : undefined;
+
           const hookResult = await syncHooksForLinkedRoles({ brains }, context);
+
+          // read the manifest back where the dispatcher reads it, so a `.claude` that leads
+          //   elsewhere fails here, loud, and never as a refusal at each later call
+          if (hookResult.errors.length === 0)
+            (
+              await import(
+                '../../domain.operations/init/hooks/getOneHookManifestAtDispatcherPath'
+              )
+            ).getOneHookManifestAtDispatcherPath({
+              repoPath: context.gitroot,
+            });
           return hookResult.errors.length > 0;
         })();
 

@@ -1,11 +1,13 @@
-import { execSync } from 'child_process';
+import { execSync, spawnSync } from 'child_process';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 
+import { MalfunctionError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genHomeWithGroveState } from '@/blackbox/.test/infra/genHomeWithGroveState';
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
+import { setSceneGitRun } from '@src/.test/assets/setSceneGitRun';
 import {
   getAllHookDispatchManifestRows,
   HOOK_DISPATCH_AUTHOR,
@@ -1180,4 +1182,259 @@ module.exports = { getRoleRegistry };
       });
     },
   );
+
+  given('[case12] a settings file that a merge left with conflict lines', () => {
+    const repo = useBeforeAll(async () =>
+      genTestTempRepo({ fixture: 'with-role-hooks' }),
+    );
+
+    when('[t0] a real merge left the settings unmerged, then init --hooks runs', () => {
+      const scene = useBeforeAll(async () => {
+        invokeWithoutGrove({
+          args: ['init', '--roles', 'tester', '--hooks'],
+          cwd: repo.path,
+        });
+        const settingsPath = path.join(
+          repo.path,
+          '.claude',
+          'settings.of.repo.json',
+        );
+        const git = (input: { args: string[]; exits?: number[] }): void =>
+          setSceneGitRun({
+            cwd: repo.path,
+            args: input.args,
+            exits: input.exits,
+          });
+        const writeSettings = async (input: { key: string }) => {
+          const current = JSON.parse(await fs.readFile(settingsPath, 'utf-8'));
+          await fs.writeFile(
+            settingsPath,
+            JSON.stringify({ ...current, [input.key]: true }, null, 2),
+            'utf-8',
+          );
+        };
+        git({ args: ['config', 'user.email', 'test@example.com'] });
+        git({ args: ['config', 'user.name', 'Test Human'] });
+        git({ args: ['add', '-A', '-f'] });
+        git({ args: ['commit', '-m', 'base', '--quiet'] });
+        git({ args: ['checkout', '-b', 'other', '--quiet'] });
+        await writeSettings({ key: 'keyFromOther' });
+        git({ args: ['commit', '-am', 'other', '--quiet'] });
+        git({ args: ['checkout', '-', '--quiet'] });
+        await writeSettings({ key: 'keyFromHead' });
+        git({ args: ['commit', '-am', 'head', '--quiet'] });
+        git({ args: ['merge', 'other', '--quiet'], exits: [1] });
+        const unmerged = spawnSync('git', ['ls-files', '--unmerged'], {
+          cwd: repo.path,
+          encoding: 'utf-8',
+        }).stdout;
+        if (!unmerged.includes('settings.of.repo.json'))
+          throw new MalfunctionError('the merge left no unmerged settings', {
+            unmerged,
+            hint: 'the scene must make both sides change settings.of.repo.json, so git meets a conflict',
+          });
+        // a hand-done or tool-done textual merge can still leave lines in the file
+        await fs.writeFile(
+          settingsPath,
+          '<<<<<<< HEAD\n{ "keyFromHead": true }\n=======\n{ "keyFromOther": true }\n>>>>>>> other\n',
+          'utf-8',
+        );
+        const result = invokeWithoutGrove({
+          args: ['init', '--hooks'],
+          cwd: repo.path,
+        });
+        const settings = await fs.readFile(settingsPath, 'utf-8');
+        return { result, settings };
+      });
+
+      then('exits with status 0', () => {
+        expect(scene.result.stderr).toEqual('');
+        expect(scene.result.status).toEqual(0);
+      });
+
+      then('the settings file is json again, with no conflict lines', () => {
+        expect(() => JSON.parse(scene.settings)).not.toThrow();
+        expect(scene.settings).not.toContain('<<<<<<<');
+      });
+
+      then('the report says the settings were repaired', () => {
+        expect(scene.result.stdout).toContain('🪝 settings repaired');
+      });
+
+      then('the stdout is locked', () => {
+        expect(asSnapshotSafe(scene.result.stdout)).toMatchSnapshot('stdout');
+      });
+    });
+  });
+
+  given('[case25] a real rebase of two branches that each changed the manifest and the settings', () => {
+    const repo = useBeforeAll(async () =>
+      genTestTempRepo({ fixture: 'with-role-hooks' }),
+    );
+
+    when('[t0] the rebase stops on both files, then init --hooks runs, then the rebase ends', () => {
+      const scene = useBeforeAll(async () => {
+        // the base has the layout and the block of `.gitattributes`, and no role
+        const first = invokeWithoutGrove({
+          args: ['init', '--hooks'],
+          cwd: repo.path,
+        });
+        const gitattributes = await fs.readFile(
+          path.join(repo.path, '.gitattributes'),
+          'utf-8',
+        );
+        const claudeDir = path.join(repo.path, '.claude');
+        const manifestPath = path.join(claudeDir, 'hooks.dispatch.manifest');
+        const settingsPath = path.join(claudeDir, 'settings.of.repo.json');
+        const git = (input: { args: string[]; exits?: number[] }): void =>
+          setSceneGitRun({
+            cwd: repo.path,
+            args: input.args,
+            exits: input.exits,
+          });
+        const changeBoth = async (input: { tag: string }) => {
+          const manifest = await fs.readFile(manifestPath, 'utf-8');
+          await fs.writeFile(
+            manifestPath,
+            `${manifest}# ${input.tag}\n`,
+            'utf-8',
+          );
+          const current = JSON.parse(await fs.readFile(settingsPath, 'utf-8'));
+          await fs.writeFile(
+            settingsPath,
+            JSON.stringify({ ...current, [`key_${input.tag}`]: true }, null, 2),
+            'utf-8',
+          );
+        };
+        git({ args: ['config', 'user.email', 'test@example.com'] });
+        git({ args: ['config', 'user.name', 'Test Human'] });
+        git({ args: ['add', '-A', '-f'] });
+        git({ args: ['commit', '-m', 'base', '--quiet'] });
+        git({ args: ['branch', '-M', 'main'] });
+        git({ args: ['checkout', '-b', 'feat', '--quiet'] });
+        // the feature branch upgrades a role through the real init
+        const upgrade = invokeWithoutGrove({
+          args: ['init', '--roles', 'reviewer', '--hooks'],
+          cwd: repo.path,
+        });
+        await changeBoth({ tag: 'feat' });
+        git({ args: ['add', '-A', '-f'] });
+        git({ args: ['commit', '-m', 'feat', '--quiet'] });
+        git({ args: ['checkout', 'main', '--quiet'] });
+        // the main branch upgrades a different role through the real init
+        const upgradeMain = invokeWithoutGrove({
+          args: ['init', '--roles', 'tester', '--hooks'],
+          cwd: repo.path,
+        });
+        await changeBoth({ tag: 'main' });
+        git({ args: ['add', '-A', '-f'] });
+        git({ args: ['commit', '-m', 'main', '--quiet'] });
+        git({ args: ['checkout', 'feat', '--quiet'] });
+        git({ args: ['rebase', 'main'], exits: [1] });
+        const unmerged = spawnSync('git', ['ls-files', '--unmerged'], {
+          cwd: repo.path,
+          encoding: 'utf-8',
+        }).stdout;
+
+        // the cure, run mid-rebase
+        const cure = invokeWithoutGrove({
+          args: ['init', '--hooks'],
+          cwd: repo.path,
+        });
+        const manifest = await fs.readFile(manifestPath, 'utf-8');
+        const settings = await fs.readFile(settingsPath, 'utf-8');
+
+        // the clone adds the settled files, and the real rebase ends
+        git({ args: ['add', '-A', '-f'] });
+        git({ args: ['rebase', '--continue'] });
+        const branch = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
+          cwd: repo.path,
+          encoding: 'utf-8',
+        }).stdout.trim();
+        const rebaseDir = await fs
+          .stat(path.join(repo.path, '.git', 'rebase-merge'))
+          .then(() => true)
+          .catch(() => false);
+        return {
+          first,
+          gitattributes,
+          upgrade,
+          upgradeMain,
+          unmerged,
+          cure,
+          manifest,
+          settings,
+          branch,
+          rebaseDir,
+        };
+      });
+
+      then('the rebase stopped with an unmerged entry for each file', () => {
+        expect(scene.first.status).toEqual(0);
+        expect(scene.gitattributes).toContain('-merge');
+        expect(scene.unmerged).toContain('hooks.dispatch.manifest');
+        expect(scene.unmerged).toContain('settings.of.repo.json');
+      });
+
+      then('the cure exits 0, and each file is whole, with no conflict lines', () => {
+        expect(scene.cure.status).toEqual(0);
+        expect(scene.manifest).not.toContain('<<<<<<<');
+        expect(scene.manifest).toContain('# rhachet hooks.dispatch manifest v1');
+        expect(scene.upgrade.status).toEqual(0);
+        expect(scene.upgradeMain.status).toEqual(0);
+        // the rules of both upgrades are in the manifest
+        expect(scene.manifest).toContain('reviewer-boot');
+        expect(scene.manifest).toContain('boot-hook-1');
+        expect(scene.settings).toContain('key_main');
+        expect(() => JSON.parse(scene.settings)).not.toThrow();
+        expect(scene.settings).not.toContain('<<<<<<<');
+      });
+
+      then('the rebase ends on its branch', () => {
+        expect(scene.branch).toEqual('feat');
+        expect(scene.rebaseDir).toEqual(false);
+      });
+
+      then('the cure stdout is locked', () => {
+        expect(asSnapshotSafe(scene.cure.stdout)).toMatchSnapshot('stdout');
+      });
+    });
+  });
+
+  given('[case13] a settings file with conflict lines and no unmerged entry', () => {
+    const repo = useBeforeAll(async () =>
+      genTestTempRepo({ fixture: 'with-role-hooks' }),
+    );
+
+    when('[t0] init --hooks runs over the unreadable settings', () => {
+      const scene = useBeforeAll(async () => {
+        invokeWithoutGrove({
+          args: ['init', '--roles', 'tester', '--hooks'],
+          cwd: repo.path,
+        });
+        await fs.writeFile(
+          path.join(repo.path, '.claude', 'settings.of.repo.json'),
+          '<<<<<<< HEAD\n{ "a": 1 }\n=======\n{ "b": 2 }\n>>>>>>> other\n',
+          'utf-8',
+        );
+        return invokeWithoutGrove({
+          args: ['init', '--hooks'],
+          cwd: repo.path,
+        });
+      });
+
+      then('it replaces the file, and names each key it could not keep', () => {
+        expect(scene.status).toEqual(0);
+        expect(scene.stdout).toContain('🪝 settings repaired');
+        expect(scene.stdout).toContain(
+          'keys it could not keep = every key it had',
+        );
+      });
+
+      then('the stdout and stderr are locked', () => {
+        expect(asSnapshotSafe(scene.stdout)).toMatchSnapshot('stdout');
+        expect(asSnapshotSafe(scene.stderr)).toMatchSnapshot('stderr');
+      });
+    });
+  });
 });

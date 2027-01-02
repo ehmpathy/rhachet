@@ -29,9 +29,6 @@ skills:
   not:
     - skills/__snapshots__/**
     - skills/*.test.ts
-    # a probe that measures one route's question is run by name from that route; its roster
-    # line advertises it to every session that will never ask that question
-    - skills/hooks.conflict.probe.sh
 
 briefs:
   # the ref roster is the payload's single largest line item, not the resident docs.

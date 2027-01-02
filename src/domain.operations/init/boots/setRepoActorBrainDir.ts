@@ -10,6 +10,7 @@ import { BRAIN_DIR_BOOT_FILENAMES } from '@src/domain.operations/boot/constants'
 import { setBrainDirBoot } from '@src/domain.operations/boot/setBrainDirBoot';
 import { CLAUDE_SETTINGS_FILENAMES } from '@src/domain.operations/brains/claudeCodeSettings';
 import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
+import { genRepoHooksGitattributes } from '@src/domain.operations/init/hooks/genRepoHooksGitattributes';
 import { getRepoAmbientRoleFoci } from '@src/domain.operations/roles/focus/ambient/getRepoAmbientRoleFoci';
 import { asRoleRefsAtFocus } from '@src/domain.operations/roles/focus/asRoleRefsAtFocus';
 import { asTextWithLinesConverged } from '@src/infra/asTextWithLinesConverged';
@@ -70,7 +71,9 @@ const BRAIN_DIR_GITIGNORE_LINES_RETIRED = [
 
 /**
  * .what = render the ambient roles into the repo actor's brain dir, link `<repo>/.claude`
- *         to it, and make both `.gitignore` edits (D10)
+ *         to it, make both `.gitignore` edits (D10), and findsert the `.gitattributes` `-merge`
+ *         block of the two generated hook files (the write has no report line here; `init --hooks`
+ *         says it)
  * .why = the repo actor holds the ambient roles (`term=ambient`); `<repo>/.claude` is only
  *        a reach path into its brain dir
  *
@@ -142,6 +145,10 @@ export const setRepoActorBrainDir = async (
     brainDir: repoActorBrainDir,
   });
   await genRepoActorGitignoreExclusion({ repoPath: input.repoPath });
+
+  // keep git from conflict lines in the two generated hook files: `-merge`, so a conflict
+  //   keeps one whole side and the next `rhx init --hooks` rewrites it from the roles
+  await genRepoHooksGitattributes({ repoPath: input.repoPath });
 
   return { render, symlink, settings, excludesDropped, enrollConfigs };
 };

@@ -1,0 +1,39 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`getOneHookManifestAtDispatcherPath given: [case2] a manifest written, and \`.claude\` gone when: [t0] the manifest is read back then: a ConstraintError names the path written and the path reached 1`] = `
+{
+  "message": [
+    "✋ ConstraintError: hook dispatch manifest is not at the path the dispatcher reads",
+    "",
+    "{",
+    "  "written": ".agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest",",
+    "  "reached": ".claude/hooks.dispatch.manifest",",
+    "  "hint": "remove \`.claude\` (it leads somewhere else), then rerun \`npx rhx init --hooks\`"",
+    "}",
+  ],
+  "metadata": {
+    "hint": "remove \`.claude\` (it leads somewhere else), then rerun \`npx rhx init --hooks\`",
+    "reached": ".claude/hooks.dispatch.manifest",
+    "written": ".agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest",
+  },
+}
+`;
+
+exports[`getOneHookManifestAtDispatcherPath given: [case3] a manifest written, and \`.claude\` a link to a dir with no manifest when: [t0] the manifest is read back then: a ConstraintError is thrown 1`] = `
+{
+  "message": [
+    "✋ ConstraintError: hook dispatch manifest is not at the path the dispatcher reads",
+    "",
+    "{",
+    "  "written": ".agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest",",
+    "  "reached": ".claude/hooks.dispatch.manifest",",
+    "  "hint": "remove \`.claude\` (it leads somewhere else), then rerun \`npx rhx init --hooks\`"",
+    "}",
+  ],
+  "metadata": {
+    "hint": "remove \`.claude\` (it leads somewhere else), then rerun \`npx rhx init --hooks\`",
+    "reached": ".claude/hooks.dispatch.manifest",
+    "written": ".agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest",
+  },
+}
+`;

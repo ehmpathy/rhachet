@@ -7,6 +7,7 @@ import {
 } from '@src/domain.operations/actor/enrolled/constants';
 import { getActorsRootDir } from '@src/domain.operations/actor/enrolled/getActorsRootDir';
 import { getBrainOndiskDir } from '@src/domain.operations/actor/enrolled/getBrainOndiskDir';
+import { HOOK_DISPATCH } from '@src/domain.operations/brains/dispatch/constants';
 import { getAllPathsGitCannotRestore } from '@src/infra/git/getAllPathsGitCannotRestore';
 import { withRepoMutex } from '@src/infra/lock/withRepoMutex';
 import { setSymlinkSwapped } from '@src/infra/setSymlinkSwapped';
@@ -291,10 +292,17 @@ const setRepoBrainDirSymlinkWithinLock = (input: {
 };
 
 /**
- * .what = the brain dir files a former repo actor holds that are its own, never derived
+ * .what = the brain dir files of a former repo actor that are its own, never derived
  * .note = boot.md is derived from the roles and re-rendered; the arrows are re-findserted
+ * .note = the dispatch manifest is the rules half of the settings: the carried settings wire the
+ *   dispatchers to `.claude/hooks.dispatch.manifest`, so a carry of one without the other would
+ *   leave each wire at an absent manifest, and the dispatcher would refuse every call. the hook
+ *   sync re-narrows the carried rules to the latter's roles
  */
-const REPO_ACTOR_SETTINGS_CARRIED = ['settings.of.repo.json'];
+const REPO_ACTOR_SETTINGS_CARRIED = [
+  'settings.of.repo.json',
+  HOOK_DISPATCH.manifest,
+];
 
 /**
  * .what = copy a former repo actor's own settings into the latter repo actor's brain dir,
