@@ -200,4 +200,37 @@ describe('assertCloneSettingsLayersHoldOnlyEnrolledRoles', () => {
       });
     },
   );
+
+  given(
+    '[case5] a repo checked out under the home, its repo layer with a driver hook',
+    () => {
+      const scene = genScene({
+        slug: 'assert-clone-layers-repo-under-home',
+        repoAuthors: ['repo=ehmpathy/role=mechanic', 'repo=bhrain/role=driver'],
+        groveAuthors: [],
+        repoUnderHome: true,
+      });
+      when('[t0] the guard runs', () => {
+        then(
+          'it fails as a malfunction, never as a fault in the human home file',
+          async () => {
+            const error = await getError(async () =>
+              assertCloneSettingsLayersHoldOnlyEnrolledRoles({
+                args: scene.args,
+                brainDir: scene.brainDir,
+                cwd: scene.repo,
+                roles: ['mechanic'],
+                home: scene.home,
+              }),
+            );
+            expect(error).toBeInstanceOf(MalfunctionError);
+            expect(error.message).toContain('repo=bhrain/role=driver');
+            expect(error.message).toContain('of.repo.json');
+            expect(error.message).toContain('rhx init --hooks');
+            expect(error.message).not.toContain('your home claude');
+          },
+        );
+      });
+    },
+  );
 });

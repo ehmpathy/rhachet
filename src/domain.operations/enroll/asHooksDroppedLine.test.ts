@@ -1,7 +1,8 @@
 import { asHooksDroppedLine } from './asHooksDroppedLine';
 
 describe('asHooksDroppedLine', () => {
-  const fileRel = '.agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json';
+  const fileRel =
+    '.agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json';
 
   describe('given: [case1] two hooks of two roles were dropped', () => {
     describe('when: [t0] the receipt is rendered', () => {
@@ -42,7 +43,8 @@ describe('asHooksDroppedLine', () => {
         kind: 'rules',
         roles: ['bhrain/telepath'],
         count: 1,
-        fileRel: '.agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest',
+        fileRel:
+          '.agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest',
       });
       it('then: the noun is singular', () => {
         expect(line).toContain('dropped 1 rule of roles not linked');
@@ -54,7 +56,9 @@ describe('asHooksDroppedLine', () => {
   describe('given: [case4] naught was dropped', () => {
     describe('when: [t0] the receipt is rendered', () => {
       it('then: there is no receipt', () => {
-        expect(asHooksDroppedLine({ kind: 'hooks', roles: [], count: 0, fileRel })).toBeNull();
+        expect(
+          asHooksDroppedLine({ kind: 'hooks', roles: [], count: 0, fileRel }),
+        ).toBeNull();
       });
     });
   });
