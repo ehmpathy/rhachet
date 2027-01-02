@@ -63,3 +63,24 @@ exports[`rhx enroll drops the hooks of roles not linked (acceptance) given: [cas
 
 "
 `;
+
+exports[`rhx enroll drops the hooks of roles not linked (acceptance) given: [case5] stale entries in both files, in one resume (#941) when: [t0] the resume runs then: two trees are said, the manifest first, then the settings 1`] = `
+"ℹ dropped 3 rules of roles not linked
+├─ roles = bhrain/achiever, bhrain/telepath
+└─ from = .agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest
+ℹ dropped 2 hooks of roles not linked
+├─ roles = bhrain/achiever, bhrain/telepath
+└─ from = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json"
+`;
+
+exports[`rhx enroll drops the hooks of roles not linked (acceptance) given: [case6] the same stale settings, with the json output of a supervisor (#941) when: [t0] the resume runs with --output json then: the tree goes to stderr, and stdout says naught of the drop 1`] = `
+"ℹ dropped 2 hooks of roles not linked
+├─ roles = bhrain/achiever, bhrain/telepath
+└─ from = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json"
+`;
+
+exports[`rhx enroll drops the hooks of roles not linked (acceptance) given: [case7] stale settings, and \`rhx init --hooks\` runs before any enroll (#941) when: [t1] the resume runs after init then: the enroll drops the stale hooks, and says so 1`] = `
+"ℹ dropped 2 hooks of roles not linked
+├─ roles = bhrain/achiever, bhrain/telepath
+└─ from = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json"
+`;

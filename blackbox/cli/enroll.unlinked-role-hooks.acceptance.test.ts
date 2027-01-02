@@ -239,6 +239,16 @@ const getOneDropTreeOfStderr = (input: { stderr: string }): string | null => {
   return lines.slice(at, at + 3).join('\n');
 };
 
+/**
+ * .what = each drop tree on stderr, three lines each, in the order they were said
+ */
+const getAllDropTreesOfStderr = (input: { stderr: string }): string[] => {
+  const lines = input.stderr.split('\n');
+  return lines.flatMap((line, at) =>
+    line.startsWith('ℹ dropped') ? [lines.slice(at, at + 3).join('\n')] : [],
+  );
+};
+
 describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
   given('[case1] repo actor settings that name the hooks of two roles no link names (#941)', () => {
     const dir = genTempDir({ slug: 'enroll-unlinked-hooks-settings' });
@@ -443,6 +453,118 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
         expect(readFileSync(join(dir, SETTINGS_REL), 'utf8')).toContain(
           'hooks.dispatch',
         );
+      });
+    });
+  });
+
+  given('[case5] stale entries in both files, in one resume (#941)', () => {
+    const dir = genTempDir({ slug: 'enroll-unlinked-hooks-both' });
+    const home = genTempDir({ slug: 'enroll-unlinked-hooks-both-home' });
+    const scene = useBeforeAll(async () => {
+      setupInitedRepo({
+        dir,
+        home,
+        roles: ['mechanic', 'driver', 'achiever', 'telepath'],
+      });
+      setFileWithStaleHooks({ dir });
+      setFileWithStaleManifest({ dir });
+      rmSync(join(dir, '.agent', 'repo=bhrain', 'role=achiever'), {
+        force: true,
+        recursive: true,
+      });
+      rmSync(join(dir, '.agent', 'repo=bhrain', 'role=telepath'), {
+        force: true,
+        recursive: true,
+      });
+      return { stubPath: setupStubBrainPath({ dir }) };
+    });
+
+    when('[t0] the resume runs', () => {
+      const run = useThen('it runs', () =>
+        invoke({ dir, home, args: RESUME_ARGS, stubPath: scene.stubPath }),
+      );
+
+      then('the resume is not refused', () => {
+        expect(run.stderr).not.toContain('not enrolled in');
+        expect(run.status).toEqual(0);
+      });
+
+      then('two trees are said, the manifest first, then the settings', () => {
+        const trees = getAllDropTreesOfStderr({ stderr: run.stderr });
+        expect(trees).toHaveLength(2);
+        expect(trees[0]).toContain(MANIFEST_REL);
+        expect(trees[1]).toContain(SETTINGS_REL);
+        expect(trees.join('\n')).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case6] the same stale settings, with the json output of a supervisor (#941)', () => {
+    const dir = genTempDir({ slug: 'enroll-unlinked-hooks-json' });
+    const home = genTempDir({ slug: 'enroll-unlinked-hooks-json-home' });
+    const scene = useBeforeAll(async () => {
+      setupInitedRepo({ dir, home, roles: ['mechanic', 'driver'] });
+      setFileWithStaleHooks({ dir });
+      return { stubPath: setupStubBrainPath({ dir }) };
+    });
+
+    when('[t0] the resume runs with --output json', () => {
+      const run = useThen('it runs', () =>
+        invoke({
+          dir,
+          home,
+          args: [...RESUME_ARGS, '--output', 'json'],
+          stubPath: scene.stubPath,
+        }),
+      );
+
+      then('the tree goes to stderr, and stdout says naught of the drop', () => {
+        expect(run.status).toEqual(0);
+        expect(run.stdout).not.toContain('dropped');
+        expect(getOneDropTreeOfStderr({ stderr: run.stderr })).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case7] stale settings, and `rhx init --hooks` runs before any enroll (#941)', () => {
+    const dir = genTempDir({ slug: 'enroll-unlinked-hooks-init' });
+    const home = genTempDir({ slug: 'enroll-unlinked-hooks-init-home' });
+    const scene = useBeforeAll(async () => {
+      setupInitedRepo({ dir, home, roles: ['mechanic', 'driver'] });
+      setFileWithStaleHooks({ dir });
+      return { stubPath: setupStubBrainPath({ dir }) };
+    });
+
+    when('[t0] init runs over the stale file', () => {
+      const run = useThen('it runs', () =>
+        invoke({
+          dir,
+          home,
+          args: ['init', '--hooks', '--roles', 'mechanic', 'driver'],
+          stubPath: null,
+        }),
+      );
+
+      then('init exits 0, says no drop, and leaves the cure to the enroll', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneDropTreeOfStderr({ stderr: run.stderr })).toBeNull();
+        expect(readFileSync(join(dir, SETTINGS_REL), 'utf8')).toContain(
+          'repo=bhrain/role=achiever',
+        );
+      });
+    });
+
+    when('[t1] the resume runs after init', () => {
+      const run = useThen('it runs', () =>
+        invoke({ dir, home, args: RESUME_ARGS, stubPath: scene.stubPath }),
+      );
+
+      then('the enroll drops the stale hooks, and says so', () => {
+        expect(run.status).toEqual(0);
+        expect(getOneDropTreeOfStderr({ stderr: run.stderr })).toMatchSnapshot();
+        const text = readFileSync(join(dir, SETTINGS_REL), 'utf8');
+        expect(text).not.toContain('repo=bhrain/role=achiever');
+        expect(text).toContain('echo by-hand');
       });
     });
   });
