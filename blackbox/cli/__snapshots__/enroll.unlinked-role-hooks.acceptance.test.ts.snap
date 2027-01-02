@@ -12,7 +12,7 @@ exports[`rhx enroll drops the hooks of roles not linked (acceptance) given: [cas
 └─ from = .agent/.actors/actor.via.repo=ambient/brain/.claude/hooks.dispatch.manifest"
 `;
 
-exports[`rhx enroll drops the hooks of roles not linked (acceptance) given: [case3] the repo stop sweep, with no \`.this\` role linked (#941) when: [t0] the resume runs then: the resume is refused at the spawn check, for the sweep alone 1`] = `
+exports[`rhx enroll drops the hooks of roles not linked (acceptance) given: [case3] the repo stop sweep, with no \`.this\` role linked, known-bad until #988 (#941) when: [t0] the resume runs then: the resume is refused at the spawn check, for the sweep alone 1`] = `
 "ℹ dropped 1 hook of roles not linked
 ├─ roles = bhrain/telepath
 └─ from = .agent/.actors/actor.via.repo=ambient/brain/.claude/settings.of.repo.json

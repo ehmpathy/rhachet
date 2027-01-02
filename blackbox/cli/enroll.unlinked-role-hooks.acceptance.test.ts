@@ -317,7 +317,7 @@ describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
     });
   });
 
-  given('[case3] the repo stop sweep, with no `.this` role linked (#941)', () => {
+  given('[case3] the repo stop sweep, with no `.this` role linked, known-bad until #988 (#941)', () => {
     const dir = genTempDir({ slug: 'enroll-unlinked-hooks-sweep' });
     const home = genTempDir({ slug: 'enroll-unlinked-hooks-sweep-home' });
     const scene = useBeforeAll(async () => {
