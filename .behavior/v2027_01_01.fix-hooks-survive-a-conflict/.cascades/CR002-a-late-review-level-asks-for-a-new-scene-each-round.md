@@ -1,6 +1,6 @@
 ---
 from: self
-repo: ehmpathy/rhachet-roles-bhrain
+repo: ehmpathy/rhachet-roles-bhuild
 task: null
 ---
 # a late review level asks for a new scene each round
@@ -18,10 +18,10 @@ about forty minutes of review and test runs, on one critipath.
 
 ## the layer that should have caught it
 
-the reviewer brief of that lane (`enroll-verif-snapshot-coverage`). it grades a critipath by whether
-a test exists, one trait at a time, so it never says in one round what the whole scene owes. a rule
-that asks the reviewer to name the full given/when/then a critipath needs, once, would let the
-driver build it in one pass.
+the prompt of that lane, `enroll-verif-snapshot-coverage`, in the verification guard template that
+`init.behavior` writes (`templates/5.3.verification.guard`). the prompt asks only "review the diff
+for snapshot coverage", so the reviewer grades a critipath one trait at a time, and never says in
+one round what the whole scene owes. the template is the one layer every route's lane reads.
 
 ## an idea, to be skepticized
 
