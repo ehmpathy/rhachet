@@ -1,0 +1,335 @@
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { genTempDir, given, then, useBeforeAll, useThen, when } from 'test-fns';
+
+import { invokeRhachetCliBinary } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+import {
+  getOneIsRoleLinked,
+  setupRoleFixtureRepo,
+} from '@/blackbox/.test/infra/roleFixtureRepo';
+import { setupStubBrainPath } from '@/blackbox/.test/infra/setupStubBrainPath';
+
+/**
+ * .what = the repo actor's brain dir, relative to a repo
+ */
+const ACTOR_BRAIN_DIR = '.agent/.actors/actor.via.repo=ambient/brain/.claude';
+
+/**
+ * .what = the paths of the two repo actor files a drop rewrites, relative to a repo
+ */
+const SETTINGS_REL = `${ACTOR_BRAIN_DIR}/settings.of.repo.json`;
+const MANIFEST_REL = `${ACTOR_BRAIN_DIR}/hooks.dispatch.manifest`;
+
+/**
+ * .what = the resume a paused crew runs: a bare roleset that is the repo actor's own
+ */
+const RESUME_ARGS = [
+  'enroll',
+  'claude',
+  '--roles',
+  '+driver,+mechanic',
+  '--resume',
+  'a1b2c3d4',
+];
+
+type SettingsOfHooks = {
+  hooks?: Record<string, Array<Record<string, unknown>>>;
+};
+
+/**
+ * .what = the cli, run in a home with no grove, so no role hook reaches the clone from the home
+ */
+const invoke = (input: {
+  dir: string;
+  home: string;
+  args: string[];
+  stubPath?: string;
+}) =>
+  invokeRhachetCliBinary({
+    args: input.args,
+    cwd: input.dir,
+    env: {
+      HOME: input.home,
+      ...(input.stubPath ? { PATH: input.stubPath } : {}),
+    },
+    logOnError: false,
+  });
+
+/**
+ * .what = a repo whose roles are linked, and `init --hooks` run over them
+ */
+const setupInitedRepo = (input: {
+  dir: string;
+  home: string;
+  roles: string[];
+}): void => {
+  setupRoleFixtureRepo({ dir: input.dir });
+  const init = invoke({
+    dir: input.dir,
+    home: input.home,
+    args: ['init', '--hooks', '--roles', ...input.roles],
+  });
+  expect(init.status).toEqual(0);
+};
+
+/**
+ * .what = the hooks of a role no link names, written by hand into the repo actor settings,
+ *         the way a tracked file from another tree carries them; plus one hook with no author
+ */
+const setFileWithStaleHooks = (input: { dir: string }): { text: string } => {
+  const path = join(input.dir, SETTINGS_REL);
+  const settings = JSON.parse(readFileSync(path, 'utf8')) as SettingsOfHooks;
+  const hooks = settings.hooks ?? {};
+  hooks.SessionStart = [
+    ...(hooks.SessionStart ?? []),
+    {
+      matcher: '*',
+      hooks: [
+        {
+          type: 'command',
+          command: 'echo achiever-boot',
+          author: 'repo=bhrain/role=achiever',
+        },
+      ],
+    },
+  ];
+  hooks.Stop = [
+    ...(hooks.Stop ?? []),
+    {
+      hooks: [
+        {
+          type: 'command',
+          command: 'echo telepath-stop',
+          author: 'repo=bhrain/role=telepath',
+        },
+      ],
+    },
+  ];
+  hooks.PreToolUse = [
+    ...(hooks.PreToolUse ?? []),
+    {
+      matcher: '*',
+      hooks: [{ type: 'command', command: 'echo by-hand' }],
+    },
+  ];
+  const text = JSON.stringify({ ...settings, hooks }, null, 2);
+  writeFileSync(path, text);
+  return { text };
+};
+
+/**
+ * .what = a manifest of dispatch rules, and the settings hook that names it, written by hand
+ * .why = the fixture roles carry no hooks, so init writes neither; the manifest is the shape a
+ *         tracked file from another tree carries: rules of a role no link names, and one of a role
+ *         that is linked
+ */
+const setFileWithStaleManifest = (input: { dir: string }): void => {
+  const asRule = (rule: { event: string; role: string }): string =>
+    [
+      rule.event,
+      '*',
+      '5',
+      `repo=bhrain/role=${rule.role}`,
+      'shell',
+      '',
+      '',
+      '',
+      `echo ${rule.role}-${rule.event}`,
+      '',
+    ].join('\x1f');
+  const rules = [
+    { event: 'SessionStart', role: 'driver' },
+    { event: 'SessionStart', role: 'achiever' },
+    { event: 'Stop', role: 'achiever' },
+    { event: 'Stop', role: 'telepath' },
+  ];
+  writeFileSync(
+    join(input.dir, MANIFEST_REL),
+    [
+      '# rhachet hooks.dispatch manifest v1 — written by `rhx init --hooks`; fields split by \\x1f',
+      ...rules.flatMap((rule) => [`# ${rule.event} · * · 5s · ${rule.role}`, asRule(rule)]),
+      '',
+    ].join('\n'),
+  );
+  const path = join(input.dir, SETTINGS_REL);
+  const settings = JSON.parse(readFileSync(path, 'utf8')) as SettingsOfHooks;
+  const hooks = settings.hooks ?? {};
+  hooks.SessionStart = [
+    ...(hooks.SessionStart ?? []),
+    {
+      matcher: '*',
+      hooks: [
+        {
+          type: 'command',
+          command:
+            'bash ./node_modules/rhachet/bin/hooks.dispatch.sh .claude/hooks.dispatch.manifest SessionStart',
+          timeout: 65,
+          author: 'rhachet/hooks.dispatch',
+        },
+      ],
+    },
+  ];
+  writeFileSync(path, JSON.stringify({ ...settings, hooks }, null, 2));
+};
+
+/**
+ * .what = the lines of a dispatch manifest that a role authored, comments skipped
+ */
+const getAllManifestLinesOfRoles = (input: {
+  text: string;
+  roles: string[];
+}): string[] =>
+  input.text
+    .split('\n')
+    .filter((line) => !line.startsWith('#'))
+    .filter((line) =>
+      input.roles.some((role) => line.includes(`repo=bhrain/role=${role}`)),
+    );
+
+describe('rhx enroll drops the hooks of roles not linked (acceptance)', () => {
+  given('[case1] repo actor settings that name the hooks of two roles no link names (#941)', () => {
+    const dir = genTempDir({ slug: 'enroll-unlinked-hooks-settings' });
+    const home = genTempDir({ slug: 'enroll-unlinked-hooks-settings-home' });
+    const scene = useBeforeAll(async () => {
+      setupInitedRepo({ dir, home, roles: ['mechanic', 'driver'] });
+      const stale = setFileWithStaleHooks({ dir });
+      return { stubPath: setupStubBrainPath({ dir }), stale };
+    });
+
+    when('[t0] the resume runs', () => {
+      const run = useThen('it runs', () =>
+        invoke({ dir, home, args: RESUME_ARGS, stubPath: scene.stubPath }),
+      );
+
+      then('neither role is linked, and both have hooks in the file', () => {
+        expect(getOneIsRoleLinked({ dir, role: 'achiever' })).toEqual(false);
+        expect(getOneIsRoleLinked({ dir, role: 'telepath' })).toEqual(false);
+        expect(scene.stale.text).toContain('repo=bhrain/role=achiever');
+      });
+
+      then('the resume is not refused', () => {
+        expect(run.stderr).not.toContain('not enrolled in');
+        expect(run.status).toEqual(0);
+      });
+
+      then('one line says which roles, how many hooks, which file', () => {
+        expect(run.stderr).toContain(
+          `dropped 2 hooks of roles not linked (bhrain/achiever, bhrain/telepath) from ${SETTINGS_REL}`,
+        );
+      });
+
+      then('the file has no hook of either role, and keeps the rest', () => {
+        const text = readFileSync(join(dir, SETTINGS_REL), 'utf8');
+        expect(text).not.toContain('repo=bhrain/role=achiever');
+        expect(text).not.toContain('repo=bhrain/role=telepath');
+        expect(text).toContain('repo=bhrain/role=driver');
+      });
+
+      then('a hook with no author is still there', () => {
+        expect(readFileSync(join(dir, SETTINGS_REL), 'utf8')).toContain(
+          'echo by-hand',
+        );
+      });
+    });
+
+    when('[t1] the same resume runs again', () => {
+      const run = useThen('it runs', () =>
+        invoke({ dir, home, args: RESUME_ARGS, stubPath: scene.stubPath }),
+      );
+
+      then('it exits 0 and says naught of a drop', () => {
+        expect(run.status).toEqual(0);
+        expect(run.stderr).not.toContain('dropped');
+      });
+    });
+
+    when('[t2] git puts the stale file back, and the resume runs', () => {
+      const run = useThen('it runs', () => {
+        writeFileSync(join(dir, SETTINGS_REL), scene.stale.text);
+        return invoke({
+          dir,
+          home,
+          args: RESUME_ARGS,
+          stubPath: scene.stubPath,
+        });
+      });
+
+      then('the drop happens again, and is said again', () => {
+        expect(run.status).toEqual(0);
+        expect(run.stderr).toContain(
+          `dropped 2 hooks of roles not linked (bhrain/achiever, bhrain/telepath) from ${SETTINGS_REL}`,
+        );
+      });
+    });
+  });
+
+  given('[case2] a repo actor manifest that names the rules of two roles whose links are gone (#941)', () => {
+    const dir = genTempDir({ slug: 'enroll-unlinked-hooks-manifest' });
+    const home = genTempDir({ slug: 'enroll-unlinked-hooks-manifest-home' });
+    const scene = useBeforeAll(async () => {
+      setupInitedRepo({
+        dir,
+        home,
+        roles: ['mechanic', 'driver', 'achiever', 'telepath'],
+      });
+      setFileWithStaleManifest({ dir });
+      expect(existsSync(join(dir, MANIFEST_REL))).toEqual(true);
+      const before = readFileSync(join(dir, MANIFEST_REL), 'utf8');
+      const staleLines = getAllManifestLinesOfRoles({
+        text: before,
+        roles: ['achiever', 'telepath'],
+      });
+      // the links go, as they would in a tree the roles were never linked in; the manifest stays
+      rmSync(join(dir, '.agent', 'repo=bhrain', 'role=achiever'), {
+        force: true,
+        recursive: true,
+      });
+      rmSync(join(dir, '.agent', 'repo=bhrain', 'role=telepath'), {
+        force: true,
+        recursive: true,
+      });
+      return { stubPath: setupStubBrainPath({ dir }), staleLines };
+    });
+
+    when('[t0] the resume runs', () => {
+      const run = useThen('it runs', () =>
+        invoke({ dir, home, args: RESUME_ARGS, stubPath: scene.stubPath }),
+      );
+
+      then('both roles have rules in the manifest, and neither is linked', () => {
+        expect(scene.staleLines.length).toBeGreaterThan(0);
+        expect(getOneIsRoleLinked({ dir, role: 'achiever' })).toEqual(false);
+        expect(getOneIsRoleLinked({ dir, role: 'telepath' })).toEqual(false);
+      });
+
+      then('the resume is not refused', () => {
+        expect(run.stderr).not.toContain('not enrolled in');
+        expect(run.status).toEqual(0);
+      });
+
+      then('one line says which roles, how many rules, which file', () => {
+        expect(run.stderr).toContain(
+          `dropped ${scene.staleLines.length} rules of roles not linked (bhrain/achiever, bhrain/telepath) from ${MANIFEST_REL}`,
+        );
+      });
+
+      then('the manifest has no rule of either role, and keeps the rest', () => {
+        const text = readFileSync(join(dir, MANIFEST_REL), 'utf8');
+        expect(
+          getAllManifestLinesOfRoles({
+            text,
+            roles: ['achiever', 'telepath'],
+          }),
+        ).toEqual([]);
+        expect(text).toContain('repo=bhrain/role=driver');
+      });
+
+      then('the settings still name the dispatchers', () => {
+        expect(readFileSync(join(dir, SETTINGS_REL), 'utf8')).toContain(
+          'hooks.dispatch',
+        );
+      });
+    });
+  });
+});
