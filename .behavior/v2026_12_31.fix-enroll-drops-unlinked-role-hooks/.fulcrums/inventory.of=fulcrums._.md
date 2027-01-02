@@ -24,3 +24,10 @@
 | F020 | format and lint pass on the acceptance file | clean | two-way | open | 85% |
 | F021 | the vision demo counts the run on main, and the test does not | clean | two-way | open | 75% |
 | F022 | the flat form of two small transformers and the shared info glyph stay | clean | two-way | open | 75% |
+| F023 | the stub brain is the paved seat of an enroll acceptance test | clean | two-way | open | 75% |
+| F024 | the recorded unit run names one scope | clean | two-way | open | 80% |
+| F025 | the spawn cwd is the repo root at the call site | clean | two-way | open | 70% |
+| F026 | the receipt labels and the flat roles line stay | clean | two-way | open | 75% |
+| F027 | the caselist unit tests follow the data-driven rule | clean | two-way | open | 70% |
+| F028 | the case labels follow the catalog ids | clean | two-way | open | 75% |
+| F029 | the linked token read is proven end to end | clean | two-way | open | 75% |
