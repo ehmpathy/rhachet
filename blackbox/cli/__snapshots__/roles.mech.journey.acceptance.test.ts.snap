@@ -103,7 +103,7 @@ exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in 
    ├─ cpu share = <how it was paced>
    ├─ solve = have it end sooner; see rhx roles mech cost --skill wave.count
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --mode apply
 "
 `;
@@ -121,7 +121,7 @@ exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in 
    │  └─ __TIMESTAMP__ · <span> of time.wall PT3S
    ├─ solve = have it end sooner; see rhx roles mech cost --skill wave.count
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --mode apply
 "
 `;
@@ -136,17 +136,17 @@ exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in 
 exports[`roles.mech.journey.acceptance given: [case1] a role with one skill, in two worktrees of one person when: [t8] the first clone ends its turn then: it is told: which skill, why, how often, and the fix 1`] = `
 "⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=wave.count
-      ├─ on call · in <tree>
-      ├─ refused by = rhx
-      ├─ since __TIMESTAMP__ · <age> ago
       ├─ reason = 3 strikes in 1h
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT3S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT3S
+      ├─ on call · in <tree>
+      ├─ refused by = rhx
+      ├─ since __TIMESTAMP__ · <age> ago
       ├─ refused = 1 call since
       ├─ solve = have it end sooner; see rhx roles mech cost --skill wave.count
       │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-      ├─ then lift the quarantine with
+      ├─ once its reason is gone, lift it with
       │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wave.count --trigg call --mode apply
       └─ someone is on it? quiet this for a while
          └─ rhx roles mech quarantine snooze --skill skill://repo=.this/role=any/skill=wave.count --trigg call --for PT15M --reason '<who is on it>'

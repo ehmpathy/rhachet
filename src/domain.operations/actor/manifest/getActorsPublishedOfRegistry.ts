@@ -47,7 +47,7 @@ export const getActorsPublishedOfRegistry = (input: {
       if (!(error instanceof Error)) throw error;
       throw new ConstraintError('published actors yml has invalid yaml', {
         path,
-        hint: 'fix the yaml at the line the error names; quote each value that opens with `@`',
+        hint: 'mend the line where it breaks; quote each value that opens with `@`',
         excerpt: error.message.split('\n').filter((line) => line.length),
       });
     }

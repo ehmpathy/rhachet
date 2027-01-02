@@ -74,7 +74,12 @@ export const getAllMechNoticesOfEventsFailed = (
           node: {
             text: `${asMechSockPairText({ pair, clone: cloneSeen })} · ${asCountText({ count: failed.length, of: 'event' })} failed`,
             below: [
-              `the last one's reason = ${last.at.cause ? asMechSockCauseText({ cause: last.at.cause }) : 'not known'}`,
+              // a pair with no trigg has said that it is gone already
+              ...(last.at.cause === 'trigg-gone' && !pair.installed
+                ? []
+                : [
+                    `the last one's reason = ${last.at.cause ? asMechSockCauseText({ cause: last.at.cause }) : 'not known'}`,
+                  ]),
               ...asMechSockPrintedNodes({ at: last.at }),
               `events = ${named.join(', ')}${more > 0 ? `, and ${more} more` : ''}`,
               ...(isCloneGone

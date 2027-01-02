@@ -9,19 +9,27 @@ import type { RoleFocusChange } from './asRoleFocusChanges';
  *         a focus re-typed as held renders as `unchanged` (E2), so a no-op reads as one
  * .note = a role whose boot spec the render refused boots refs-only, so its focus is recorded
  *         but not yet in effect; its leaf says so, and never reads as applied (`rolesAwaitRepair`)
+ * .note = a role the render leaves out of the boot, as one whose focus it declares no more, has no focus
+ *         in effect at all; its leaf says that (`rolesLeftOut`)
  * .note = pure transformer — no i/o, deterministic
  */
 export const asRoleFocusReceiptLines = (input: {
   changes: RoleFocusChange[];
   alwaysShed: string[];
   rolesAwaitRepair: string[];
+  rolesLeftOut: string[];
 }): string[] => {
   const leaves = [
-    ...input.changes.map((change) =>
-      input.rolesAwaitRepair.includes(change.role)
-        ? `${asRoleFocusChangeLeaf(change)}, which takes effect once its boot.yml is repaired`
-        : asRoleFocusChangeLeaf(change),
-    ),
+    ...input.changes.flatMap((change) => {
+      const leaf = asRoleFocusChangeLeaf(change);
+      if (input.rolesLeftOut.includes(change.role))
+        return [
+          `${leaf}, and not in effect, since boot.md leaves the role out`,
+        ];
+      if (input.rolesAwaitRepair.includes(change.role))
+        return [`${leaf}, which takes effect once its boot.yml is repaired`];
+      return [leaf];
+    }),
     ...input.alwaysShed.map(
       (role) =>
         `${role} sheds its always block, as its focus declares — its always briefs and skills do not boot`,

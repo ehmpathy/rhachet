@@ -370,7 +370,8 @@ describe('mech.gate record', () => {
       const gate = useGateWith('gate-record-free', {});
       then('its record names what goes on, and no one is asked', async () => {
         const { stdout } = await gate.invoke({
-          does: 'sleep 60 > /dev/null 2>&1 & echo $!',
+          // over once that one is a `sleep`: till then it has its shell's name
+          does: 'sleep 60 > /dev/null 2>&1 & until read -r name < /proc/$!/comm && [ "$name" = sleep ]; do :; done; echo $!',
         });
         process.kill(Number(stdout));
         expect(gate.getAllRecords()).toMatchObject([

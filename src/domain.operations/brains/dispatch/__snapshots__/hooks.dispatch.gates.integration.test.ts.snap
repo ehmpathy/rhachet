@@ -17,7 +17,6 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
    └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -26,6 +25,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
@@ -49,7 +49,6 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
    └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -58,6 +57,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
@@ -65,7 +65,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of hal
 `;
 
 exports[`hooks.dispatch, each rule under its gate given: [case2] a budget of half a second when: [t2] a plain hook is past it, beside a peer then: the event goes on with 201, and the peer was heard 1`] = `
-"🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/say.hello.sh on hook://brain.onStop, since it went past its budget, \`time.wall\` · the rest is told at a stop
+"🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/say.hello.sh on hook://brain.onStop, since it went past its budget, \`time.wall\`
 "
 `;
 
@@ -79,7 +79,6 @@ exports[`hooks.dispatch, each rule under its gate given: [case4] a guard that br
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/say.hello.sh)
    └─ reason = it crashed
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -88,6 +87,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case4] a guard that br
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/say.hello.sh
@@ -108,7 +108,7 @@ exports[`hooks.dispatch, each rule under its gate given: [case4] a guard that br
    ├─ quarantined by = a person, by hand, since <time>
    ├─ refused by = brain.hooks.dispatch · this invocation never started
    ├─ reason = it eats the disk
-   └─ solve = cure what it says, then del with
+   └─ solve = once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg hook://brain.onTool --mode apply
 🪝 what still passes, as a call by itself; no mend of it is open
    ├─ rhx roles mech quarantine get · del · snooze

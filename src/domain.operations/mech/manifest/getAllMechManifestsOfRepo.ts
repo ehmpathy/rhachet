@@ -66,7 +66,7 @@ const getOneRepoMechFileRead = (input: {
           line: null,
           place: '',
           what: lack,
-          binds: 'what it last had, till it is fixed',
+          binds: null,
           owner: 'here',
         },
       ],

@@ -8,6 +8,7 @@ import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
 import { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
 import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import type { MechTreeOnDisk } from '@src/domain.operations/mech/tree/genMechTreeOnDisk';
 
 import {
   chmodSync,
@@ -50,7 +51,7 @@ const reachOf = (of: Partial<Reach>): Reach => ({
 describe('a quarantine by hand', () => {
   const { home, genTree } = useSampleMechTrees({ slug: 'by-hand' });
   const set = (
-    tree: MechTreeDir,
+    tree: MechTreeOnDisk,
     of: Partial<Reach>,
     more: Partial<{
       scope: 'tree' | 'grove';
@@ -442,7 +443,7 @@ describe('a quarantine by hand', () => {
   });
 
   /** a set while the box's links dir takes no new link, as a full or a shut disk would */
-  const setWithDiskShut = async (tree: MechTreeDir, of: Partial<Reach>) => {
+  const setWithDiskShut = async (tree: MechTreeOnDisk, of: Partial<Reach>) => {
     const links = join(home, '.rhachet/quarantine/trees');
     mkdirSync(links, { recursive: true });
     chmodSync(links, 0o500);
@@ -486,6 +487,21 @@ describe('a quarantine by hand', () => {
         expect(await setMechQuarantineOrdersUnwritten({}, { tree })).toEqual(
           [],
         );
+      });
+    });
+  });
+
+  given('[case9b] such a disk, and a shell with no runtime dir', () => {
+    const tree = genTree('unwritten-nowhere');
+    when('[t0] a person sets one by hand', () => {
+      then('it fails loud, for it has no place to wait', async () => {
+        const error = await getError(
+          setWithDiskShut({ ...tree, dir: null }, { skill: HELLO }),
+        );
+        expect(error).toBeInstanceOf(MalfunctionError);
+        expect(error.message).toContain('this quarantine could not be set');
+        expect(error.message).toContain('then set it again');
+        expect(getAllRefusals(tree, { skill: HELLO })).toEqual([]);
       });
     });
   });

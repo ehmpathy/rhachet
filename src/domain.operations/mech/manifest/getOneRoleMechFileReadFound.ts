@@ -43,7 +43,7 @@ export const getOneRoleMechFileReadFound = (input: {
       line: at?.line ?? null,
       place: skipped.place,
       what: skipped.what,
-      binds: 'what it last had, till it is fixed',
+      binds: null,
       owner: at?.owner ?? 'here',
     });
   };

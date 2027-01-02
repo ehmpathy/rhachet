@@ -454,6 +454,40 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
     });
   });
 
+  given('[case7.1.1] a brief that quotes the boundary literal, in a role with no boot.yml', () => {
+    const scene = useBeforeAll(async () => {
+      const repo = genRepoWithRoleContentDefect({ kind: 'boundary-literal' });
+      // no boot.yml: no boot has the role, so its body never reaches the corpus
+      rmSync(join(repo.dir, '.agent', 'repo=.this', 'role=any', 'boot.yml'));
+      return repo;
+    });
+
+    when('[t0] init rerenders every brain dir', () => {
+      const run = useThen('it returns', () =>
+        invokeIn({ scene, args: ['init', '--hooks'] }),
+      );
+
+      then('no defect is named: only a booted body can split the prefix', () => {
+        expect(run.status).toEqual(0);
+        expect(run.stderr).not.toContain('👉 boot set aside');
+        expect(run.stderr).not.toContain('.agent/repo=.this/role=any/briefs/core.md');
+      });
+    });
+
+    when('[t1] the onStop sweep runs', () => {
+      const run = useThen('it returns', () =>
+        invokeIn({ scene, args: ARGS_STOP }),
+      );
+
+      then('the stop is refused for the absent boot.yml, and names no content defect', () => {
+        expect(run.status).toEqual(2);
+        expect(run.stderr).toContain('it has no boot.yml');
+        expect(run.stderr).not.toContain('boundary');
+        expect(run.stdout).not.toContain('👉 boot set aside');
+      });
+    });
+  });
+
   given('[case7.2] a .this role whose one file is an orphan .md.min (F15 bound)', () => {
     const scene = useBeforeAll(async () => {
       const repo = genRepoWithRoleContentDefect({ kind: 'orphan-min' });

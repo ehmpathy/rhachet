@@ -82,8 +82,11 @@ export const genMechNoticeLook = async (
   const { now, clone } = input;
   const { cli, places } = context;
   const { tree, runtime } = places;
-  const treeDir = runtime === null ? null : { ...tree, dir: runtime };
-  if (treeDir) await setMechQuarantineOrdersUnwritten({}, { tree: treeDir });
+  if (runtime !== null)
+    await setMechQuarantineOrdersUnwritten(
+      {},
+      { tree: { ...tree, dir: runtime } },
+    );
   const mechs = await getAllMechsOfRepo({}, cli);
   const view = await getOneMechTriggsView({ mechs }, cli);
   const sinces = getAllMechInvocationsAliveSince({ now }, places);
@@ -100,16 +103,10 @@ export const genMechNoticeLook = async (
         since: sinces.find(({ slug }) => slug === one.slug)?.since ?? null,
       },
     ]),
-    quarantines: treeDir
-      ? getAllMechQuarantinesSeen(
-          {
-            pick: { skill: null, trigg: null, clone: null },
-            scope: 'tree',
-            now,
-          },
-          { tree: treeDir },
-        )
-      : [],
+    quarantines: getAllMechQuarantinesSeen(
+      { pick: { skill: null, trigg: null, clone: null }, scope: 'tree', now },
+      { tree: { ...tree, dir: runtime } },
+    ),
     notes: daoMechNotice.get.all({ place: { tree: tree.tree, runtime } }),
   };
 };

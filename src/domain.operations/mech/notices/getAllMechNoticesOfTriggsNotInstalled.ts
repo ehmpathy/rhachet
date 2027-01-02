@@ -138,7 +138,7 @@ const asCure = (
   if (word === 'banned') {
     const reason = look.mechs.bans.find((ban) => ban.source === trigg)?.reason;
     return [
-      `.agent/budget.mech.yml forbids it, since ${reason ?? 'its author says so'}. it is installed yet`,
+      `.agent/budget.mech.yml forbids it, since ${reason ?? 'its author says so'}. it is still installed`,
       'solve = run rhx init',
     ];
   }

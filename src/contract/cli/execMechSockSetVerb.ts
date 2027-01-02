@@ -15,11 +15,13 @@ import { asMechSockForCloneFlag } from '@src/domain.operations/mech/triggs/socks
 import { asMechSockRefusedError } from '@src/domain.operations/mech/triggs/socks/asMechSockRefusedError';
 import { asMechSockReplyLine } from '@src/domain.operations/mech/triggs/socks/asMechSockReplyLine';
 import { getAllMechSockClones } from '@src/domain.operations/mech/triggs/socks/getAllMechSockClones';
-import { getAllMechSockQuarantineReaches } from '@src/domain.operations/mech/triggs/socks/getAllMechSockQuarantineReaches';
+import { getAllMechSockEventsSeen } from '@src/domain.operations/mech/triggs/socks/getAllMechSockEventsSeen';
+import { getAllMechSockQuarantines } from '@src/domain.operations/mech/triggs/socks/getAllMechSockQuarantines';
 import { getOneMechSockCloneOfSerial } from '@src/domain.operations/mech/triggs/socks/getOneMechSockCloneOfSerial';
 import { setMechSockEvent } from '@src/domain.operations/mech/triggs/socks/setMechSockEvent';
 import { setMechSockEventsAgain } from '@src/domain.operations/mech/triggs/socks/setMechSockEventsAgain';
 import { setMechSocksAsked } from '@src/domain.operations/mech/triggs/socks/setMechSocksAsked';
+import { getAllMechUnitsInstalled } from '@src/domain.operations/mech/triggs/units/getAllMechUnitsInstalled';
 import { getAllOfStdin } from '@src/infra/stdin/getAllOfStdin';
 import { asCountText } from '@src/utils/asCountText';
 
@@ -123,7 +125,7 @@ const setOneEventSent = async (
     ...(CAUSES_OF_WHO.includes(reply.cause)
       ? await getWhoIsOnSock({ recipient }, context)
       : { takers: [], filters: [] }),
-    reaches: getAllMechSockQuarantineReaches(
+    quarantines: getAllMechSockQuarantines(
       { recipient, skills: reply.by },
       context,
     ),
@@ -154,6 +156,38 @@ const getWhoIsOnSock = async (
     takers: clones.flatMap(({ address }) => [address]),
     filters: [...new Set(filters)],
   };
+};
+
+/**
+ * .what = each skill that gave up on an event, and why it can't have it once more
+ * .why = an event that no one wants is cured by whoever brings that one back, so it is named
+ */
+const getAllWhoHad = async (
+  input: { recipient: MechSockRecipientRef; exid: string },
+  context: ContextMechSock,
+): Promise<string[]> => {
+  const { recipient, exid } = input;
+  const { events } = await getAllMechSockEventsSeen(
+    {
+      ...{ trigg: recipient.trigg, recipient, most: 1 },
+      pick: { exid, kind: null, status: null },
+      now: context.getNow(),
+    },
+    context,
+  );
+  const trigg8s = getAllMechUnitsInstalled(context.places.tree).flatMap(
+    ({ triggs }) => triggs.flatMap(({ trigg8 }) => [trigg8]),
+  );
+  return events
+    .flatMap(({ triggs }) => triggs)
+    .filter(({ at }) => at.status === 'failed')
+    .flatMap(({ trigg8, skill }) => {
+      const name = skill ?? 'a skill that no record names';
+      const isHere = trigg8s.includes(trigg8);
+      return [
+        `${name} · ${isHere ? 'its filter wants other kinds' : 'its trigg is gone'}`,
+      ];
+    });
 };
 
 /** a bare init leaves socks out where one before was told to, so this names them */
@@ -221,7 +255,14 @@ const setEventsAgain = async (
         `be told of it no more with: ${delCall}`,
       ],
     }[first.word];
-    throw new ConstraintError(why ?? first.word, { hint, sock: trigg, exid });
+    throw new ConstraintError(why ?? first.word, {
+      hint,
+      sock: trigg,
+      exid,
+      ...(first.word === 'unwanted'
+        ? { 'had it': await getAllWhoHad({ recipient, exid }, context) }
+        : {}),
+    });
   }
 
   // an event that is owed is run by a wake alone, so the sock is asked for one

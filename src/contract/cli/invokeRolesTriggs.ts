@@ -163,7 +163,7 @@ const addGet = (input: {
                   ]
                 : []),
               ...(picked.length === 0
-                ? [`no ${kinds.join(', ')} runs a skill here`]
+                ? [`no ${kinds.join(', no ')} runs a skill here`]
                 : asRoleTriggNodes({
                     triggs: picked,
                     asNotes: (address) =>

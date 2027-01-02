@@ -12,7 +12,7 @@ import type { MechQuarantineSnooze } from '@src/domain.objects/mech/MechQuaranti
 import type { MechStamp } from '@src/domain.objects/mech/MechStamp';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { getOneMechCallOfAddress } from '@src/domain.operations/mech/address/getOneMechCallOfAddress';
-import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import type { MechTreeOnDisk } from '@src/domain.operations/mech/tree/genMechTreeOnDisk';
 import {
   getOneRoleHomeRepo,
   type RoleHomeRepo,
@@ -73,7 +73,7 @@ export const getAllMechQuarantinesSeen = (
     scope: 'tree' | 'grove';
     now: IsoTimeStamp;
   },
-  context: { tree: MechTreeDir },
+  context: { tree: MechTreeOnDisk },
 ): MechQuarantineSeen[] => {
   const { pick, scope, now } = input;
   const { picked, wider, unnamed } = getAllMechQuarantineOrdersPicked(

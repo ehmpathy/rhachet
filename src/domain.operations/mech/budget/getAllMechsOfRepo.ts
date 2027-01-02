@@ -13,6 +13,7 @@ import { discoverSkillExecutables } from '@src/domain.operations/invoke/discover
 import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddress';
 import { asTriggOfSource } from '@src/domain.operations/mech/address/asTriggOfSource';
 import { asMechBudgetOfManifestBudget } from '@src/domain.operations/mech/manifest/asMechBudgetOfManifestBudget';
+import { asMechFaultsBound } from '@src/domain.operations/mech/manifest/asMechFaultsBound';
 import { asRepoMechFileKept } from '@src/domain.operations/mech/manifest/asRepoMechFileKept';
 import { asRepoMechManifestOfYaml } from '@src/domain.operations/mech/manifest/asRepoMechManifestOfYaml';
 import { asRoleMechFileKept } from '@src/domain.operations/mech/manifest/asRoleMechFileKept';
@@ -85,15 +86,42 @@ export const getAllMechsOfRepo = async (
   });
   const reads = getAllMechManifestsOfRepo({ gitroot });
   const skills = discoverSkillExecutables({ repoPath: gitroot });
+
+  // the repo's own words, and what a fault hides as it last was
+  const textsLast = getAllMechTextsLast({ gitroot });
+  const textsNext: Record<string, string> = {};
+  const repo = ((): ReturnType<typeof asRepoMechFileKept> & {
+    faults: MechManifestFault[];
+  } => {
+    if (!reads.repo) return { manifest: {}, places: {}, faults: [] };
+    const { file, lost, text } = reads.repo;
+    const textLast = textsLast[file];
+    const textKept = lost === 'none' ? text : textLast;
+    if (typeof textKept === 'string') textsNext[file] = textKept;
+    const kept = asRepoMechFileKept({
+      now: reads.repo,
+      last:
+        textLast === undefined
+          ? null
+          : asRepoMechManifestOfYaml({ text: textLast, file }).manifest,
+    });
+    return {
+      ...kept,
+      faults: asMechFaultsBound({
+        faults: reads.repo.faults,
+        of: 'repo',
+        now: reads.repo.manifest,
+        kept: kept.manifest,
+      }),
+    };
+  })();
   const faults: MechManifestFault[] = [
     ...(await getAllFaultsOfTree({ refs: refsWithDir }, context)),
-    ...(reads.repo?.faults ?? []),
+    ...repo.faults,
     ...reads.faults,
   ];
 
-  // each role's own words with its mod over them, and what a fault hides as it last was
-  const textsLast = getAllMechTextsLast({ gitroot });
-  const textsNext: Record<string, string> = {};
+  // each role's own words with its mod over them, by the same rule
   const roles = reads.roles.flatMap(({ ref, status }): RoleWordsHere[] => {
     if (status.word === 'gone') return [];
     if (status.word === 'none')
@@ -106,7 +134,6 @@ export const getAllMechsOfRepo = async (
         read: now,
         skills,
       });
-      faults.push(...read.faults);
 
       // a skill that it names isn't here, so where one lands is a source too
       if (read.faults.length > now.faults.length)
@@ -115,6 +142,7 @@ export const getAllMechsOfRepo = async (
       const textLast = textsLast[read.file];
       const textKept = read.lost === 'none' ? read.text : textLast;
       if (typeof textKept === 'string') textsNext[read.file] = textKept;
+      const by = now === status.mod ? 'mod' : 'role';
       const kept = asRoleMechFileKept({
         now: read,
         last:
@@ -124,9 +152,17 @@ export const getAllMechsOfRepo = async (
                 text: textLast,
                 file: read.file,
                 owner: 'here',
-                by: now === status.mod ? 'mod' : 'role',
+                by,
               }).manifest,
       });
+      faults.push(
+        ...asMechFaultsBound({
+          faults: read.faults,
+          of: by,
+          now: read.manifest,
+          kept: kept.manifest,
+        }),
+      );
       return { ...kept, lost: read.lost };
     });
     if (!own || !mod) return [];
@@ -137,21 +173,7 @@ export const getAllMechsOfRepo = async (
     return [{ ref, status: isWhole ? 'read' : 'unread', manifest, places }];
   });
 
-  // the repo's own words, by the same rule
-  const repo = ((): ReturnType<typeof asRepoMechFileKept> => {
-    if (!reads.repo) return { manifest: {}, places: {} };
-    const { file, lost, text } = reads.repo;
-    const textLast = textsLast[file];
-    const textKept = lost === 'none' ? text : textLast;
-    if (typeof textKept === 'string') textsNext[file] = textKept;
-    return asRepoMechFileKept({
-      now: reads.repo,
-      last:
-        textLast === undefined
-          ? null
-          : asRepoMechManifestOfYaml({ text: textLast, file }).manifest,
-    });
-  })();
+  // what all of the repo may use, and which triggs it limits or forbids
   const repoLayers = asMechBudgetLayersCoherent({
     budget: repo.manifest.budget ?? {},
     places: repo.places,

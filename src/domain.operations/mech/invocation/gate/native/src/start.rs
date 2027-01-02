@@ -25,6 +25,7 @@ use crate::life::{remove_nodes, slug_of_now, Birth, BoxNow, Life, Reach, UnkeptB
 use crate::marker::Marker;
 use crate::output::{kept_text, read_back, Handed, Outs, Stream};
 use crate::place::TreeDir;
+use crate::procs::Proc;
 use crate::ready::{keeps_of, ready, Ready};
 use crate::reap::{let_go_of, put_on_record, reap, Owed};
 use crate::record::{Before, By, Line, Seen};
@@ -278,6 +279,11 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         Way::Start(_) => Kin::Child,
         Way::Join { .. } | Way::Over(_) => Kin::Peer,
     };
+    // asleep, a rule's shell is its dispatcher still, by its command line
+    let dispatcher = match &way {
+        Way::Join { pid, .. } => Proc::of(*pid),
+        _ => None,
+    };
     let outs = Outs::of(ask, &slug, keeps).map_err(|_| undo(Unable::NoStart))?;
     let mut handed = None;
     let before = Before::of(&spot.sums.at, widths);
@@ -380,6 +386,7 @@ fn run_one(ask: &Ask, way: Way, invoker_pid: i32, words: &mut Words) -> Result<i
         sums: &spot.sums,
         span,
         shell: ask.shell.as_deref(),
+        dispatcher,
     };
     let stderr = outs.read.and_then(|from| Some(Tail::of(from)));
     let mut eyes = Eyes {

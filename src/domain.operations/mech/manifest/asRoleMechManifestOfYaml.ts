@@ -117,7 +117,7 @@ export const asRoleMechManifestOfYaml = (input: {
                 yaml.lines.linePos(nodeSkills?.range?.[0] ?? 0).line || null,
               place: 'skills',
               what: `${named.lack}: each skill by its name, as \`git.repo.test:\``,
-              binds: 'what it last had, till it is fixed',
+              binds: null,
               owner: yaml.owner,
             },
           ]

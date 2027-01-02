@@ -44,7 +44,7 @@ exports[`execMechInvocation given: [case2] a skill with a budget when: [t3] a qu
    ├─ quarantined by = a person, by hand, since <time>
    ├─ refused by = rhx · this invocation never started
    ├─ reason = it eats the disk
-   └─ solve = cure what it says, then del with
+   └─ solve = once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
 "
 `;

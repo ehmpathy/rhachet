@@ -38,7 +38,7 @@ exports[`asMechBreachText given: [case1] a breach when: [t2] it is its third the
    ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    ├─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
    │  └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg call --mode apply
 "
 `;
@@ -55,7 +55,7 @@ exports[`asMechBreachText given: [case1] a breach when: [t3] it is its third on 
    ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    ├─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
    │  └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg hook://brain.onStop --mode apply
 "
 `;
@@ -70,7 +70,7 @@ exports[`asMechBreachText given: [case1] a breach when: [t4] it is one more afte
    ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    ├─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
    │  └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg call --mode apply
 "
 `;
@@ -123,7 +123,7 @@ exports[`asMechBreachText given: [case1] a breach when: [t8] it is one that the 
    ├─ killed = 9 at once, processes and threads
    ├─ dir = /a/tree/.agent/.cache/mech/quarantine
    ├─ cause = ENOSPC: no space left on device, write
-   ├─ to cure that: clear space on that disk, and the next strike lands as usual
+   │  └─ solve = clear space on that disk, and the next strike lands as usual
    ├─ cpu share = 0.80 · queued 0.1s · slowed 0.5s by its own iron.cpu.rate · the invocation worked; it did not wait
    └─ solve = in surfschool/roles, cut its cost; see rhx roles mech cost --skill wax.board
       └─ raise time.cpu in .agent/repo=.mods/role=surfer/mech.yml last, and only with a measured figure as its reason

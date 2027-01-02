@@ -1,5 +1,7 @@
+import { now as getNow } from 'iso-time';
 import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
+import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
 import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent';
 import {
   genSampleMechTriggDeclared,
@@ -8,6 +10,7 @@ import {
 import { execCliVerbWithin } from '@src/.test/infra/execCliVerbWithin';
 import { genSampleMechGate } from '@src/.test/infra/genSampleMechGate';
 import { genSampleSockPeer } from '@src/.test/infra/genSampleSockPeer';
+import { daoMechLedger } from '@src/access/daos/daoMechLedger';
 import { daoMechSockEvent } from '@src/access/daos/daoMechSockEvent';
 import { daoMechSockLink } from '@src/access/daos/daoMechSockLink';
 import type { MechSockEventAtTrigg } from '@src/domain.objects/mech/MechSockEventRecord';
@@ -27,6 +30,9 @@ jest.setTimeout(60_000);
 
 const SOCK = 'sock://github.events' as const;
 const TRIGG8 = 'aaaaaaaa';
+
+/** the serial of a clone that was here once */
+const GONE = '00000000-0000-4000-8000-000000000001';
 const OWN = [
   'triggs:',
   '  sock:',
@@ -207,6 +213,8 @@ describe('rhx set | get | del sock://', () => {
           ['del', SOCK],
           ['del', SOCK, '--status', 'kept'],
           ['get', 'cron://PT1H', '--exid', 'gh:9'],
+          ['del', SOCK, '--exid', 'gh:9', '--status', 'failed'],
+          ['get', SOCK, '--for-tree', '/nowhere'],
           ['get', SOCK, '--limit', '0'],
           ['set', SOCK, '--what', EVENT, '--for-clone', '@:nobody'],
         ];
@@ -332,6 +340,19 @@ describe('rhx set | get | del sock://', () => {
         expect(one.status).toEqual(0);
         expect(one.stdout).toMatchSnapshot();
       });
+      then('a part says what was picked, and that it is a part', async () => {
+        const few = await at.exec(['get', SOCK, '--limit', '2']);
+        expect(few.status).toEqual(0);
+        expect(few.stdout).toContain(
+          'the latest 2 are listed · --limit 10 lists more',
+        );
+        expect(few.stdout).toMatchSnapshot();
+        const none = await at.exec(['get', SOCK, '--kind', 'tide|swell']);
+        expect(none.status).toEqual(0);
+        expect(none.stdout).toContain(`get ${SOCK} --kind 'tide|swell'`);
+        expect(none.stdout).toContain('none that fits');
+        expect(none.stdout).toMatchSnapshot();
+      });
       then('echo prints the lines, and changes none', async () => {
         const said = await at.exec([
           ...['get', SOCK, '--output', 'echo'],
@@ -433,6 +454,13 @@ describe('rhx set | get | del sock://', () => {
         expect(said.stderr).toMatchSnapshot();
         expect(at.statusOf('gh:owed')).toEqual('kept 0 -');
       });
+      then('one that ran well has naught to drop, and says so', async () => {
+        const said = await at.exec(['del', SOCK, '--exid', 'gh:ok']);
+        expect(said).toMatchObject({ status: 0, stderr: '' });
+        expect(said.stdout).toContain('naught to drop, since it ran well');
+        expect(said.stdout).toMatchSnapshot();
+        expect(at.statusOf('gh:ok')).toEqual('served 0 -');
+      });
       then('one that is not on the sock is refused, and named', async () => {
         const said = await at.exec(['del', SOCK, '--exid', 'gh:none']);
         expect(said.status).toEqual(2);
@@ -505,6 +533,23 @@ describe('rhx set | get | del sock://', () => {
         expect(runs.second.stderr).toMatchSnapshot();
         expect(runs.heard).toHaveLength(1);
       });
+      then('one that no skill wants names the one that had it', async () => {
+        const said = await at.exec([
+          ...['set', SOCK, '--exid', 'gh:not', '--again'],
+        ]);
+        expect(said).toMatchObject({ status: 2, stdout: '' });
+        expect(said.stderr).toContain('no skill here wants gh:not any more');
+        expect(said.stderr).toContain(
+          'skill=say.hello · its filter wants other kinds',
+        );
+        expect(said.stderr).toMatchSnapshot();
+      });
+      then('those of a clone that is gone have no one left', async () => {
+        const said = await at.exec([...again, '--for-clone', `@:${GONE}`]);
+        expect(said).toMatchObject({ status: 2, stdout: '' });
+        expect(said.stderr).toContain('no one is left who could have it');
+        expect(said.stderr).toMatchSnapshot();
+      });
     });
 
     when('[t1] no unit is there for a role that declares it', () => {
@@ -521,6 +566,57 @@ describe('rhx set | get | del sock://', () => {
         expect(one.status).toEqual(2);
         expect(one.stderr).toContain('rhx init --mechs socks');
         expect(one.stderr).toMatchSnapshot();
+      });
+      then('one that no skill wants says which trigg is gone', async () => {
+        const said = await at.exec([
+          ...['set', SOCK, '--exid', 'gh:not', '--again'],
+        ]);
+        expect(said.status).toEqual(2);
+        expect(said.stderr).toContain('its trigg is gone');
+        expect(said.stderr).toMatchSnapshot();
+      });
+      then('the sock says that it is bound nowhere here', async () => {
+        const said = await at.exec(['get', SOCK]);
+        expect(said.status).toEqual(0);
+        expect(said.stdout).toContain('no socket of it is bound here');
+        expect(said.stdout).toMatchSnapshot();
+      });
+      then('a trigg that is gone is named by what it ran last', async () => {
+        const skill = 'skill://repo=surfschool/role=surfer/skill=tide.guard';
+        const at0 = getNow();
+        daoMechLedger.append({
+          record: {
+            ...genSampleMechRecord({
+              ...{ at: '14:00', slug: 'a-1-1', tree: at.made.gitroot },
+              invoked: {
+                ...{ skill, trigg: SOCK, trigg8: TRIGG8 },
+                invoke: 'rhx tide.guard',
+              },
+            }),
+            ...{ occurredAt: at0, observedAt: at0 },
+          },
+          now: at0,
+        });
+        daoMechSockEvent.set.upsert({
+          tree: at.made.gitroot,
+          event: genSampleMechSockEvent({
+            ...{ exid: 'gh:not', trigg8: TRIGG8, status: 'failed' },
+            of: {
+              ...{ kind: 'check', observedAt: at0 },
+              triggs: {
+                [TRIGG8]: {
+                  ...{ status: 'failed', tries: 3, cause: 'trigg-gone' },
+                  invocation: 'a-1-1',
+                },
+              },
+            },
+          }),
+        });
+        const said = await at.exec([
+          ...['set', SOCK, '--exid', 'gh:not', '--again'],
+        ]);
+        expect(said.status).toEqual(2);
+        expect(said.stderr).toContain(`${skill} · its trigg is gone`);
       });
     });
 

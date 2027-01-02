@@ -125,7 +125,7 @@ exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes o
 `;
 
 exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes one event at a time when: [t4] one fails at each try then: it is given up on, and those behind it go on 1`] = `
-"🔭 get sock://github.events
+"🔭 get sock://github.events --exid gh:bad
    ├─ socket = .agent/.socks/github.events.sock
    ├─ runs
    │  └─ skill://repo=.this/role=any/skill=git.review · on review · last exit 1, <age> ago · wall <span>
@@ -148,11 +148,17 @@ exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes o
 ✋ ConstraintError: git.review is quarantined on sock://github.events
 
 {
-  "hint": "cut the cost, then del with: rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=git.review --trigg sock://github.events --mode apply",
+  "hint": "once its reason is gone, lift it with: rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=git.review --trigg sock://github.events --mode apply",
   "sock": "sock://github.events",
   "exid": "gh:5",
   "skill": [
     "skill://repo=.this/role=any/skill=git.review"
+  ],
+  "quarantined by": [
+    "a person, by hand, since __TIMESTAMP__"
+  ],
+  "reason": [
+    "it floods the log"
   ],
   "see": "rhx get sock://github.events",
   "your event": "not kept"
@@ -182,7 +188,7 @@ exports[`roles.triggs.socks.acceptance given: [case1] a sock whose skill takes o
 `;
 
 exports[`roles.triggs.socks.acceptance given: [case3] two roles that read one sock when: [t2] one goes with an event owed to it then: it reads failed, since its trigg is gone 1`] = `
-"🔭 get sock://github.events
+"🔭 get sock://github.events --exid gh:3
    ├─ socket = .agent/.socks/github.events.sock
    ├─ runs
    │  ├─ skill://repo=.this/role=any/skill=git.review · last ended, <age> ago · wall <span>
@@ -200,7 +206,6 @@ exports[`roles.triggs.socks.acceptance given: [case3] two roles that read one so
 exports[`roles.triggs.socks.acceptance given: [case6] a sock that is taken out as events wait when: [t0] an init leaves socks out then: each reads failed, is told, and a new one is refused 1`] = `
 "⚡ 1 sock with events that failed
    └─ sock://github.events · a trigg that is gone · for the tree · 2 events failed
-      ├─ the last one's reason = its trigg is gone
       ├─ events = gh:1, gh:2
       ├─ solve = run rhx init --mechs socks, and only then run them once more, with
       │  └─ rhx set sock://github.events --status failed --again

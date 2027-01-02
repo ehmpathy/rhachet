@@ -22,7 +22,7 @@ export const asRoleMechFileUnread = (input: {
       line: null,
       place: '',
       what: input.what,
-      binds: 'what it last had, till it is fixed',
+      binds: null,
       owner: input.owner,
     },
   ],

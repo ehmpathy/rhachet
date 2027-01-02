@@ -5,11 +5,11 @@ import type {
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
-import { asMechQuarantineDelCall } from '@src/domain.operations/mech/text/asMechQuarantineDelCall';
 import type { RoleHomeRepo } from '@src/domain.operations/role/getOneRoleHomeRepo';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asMechFileOfHome } from './asMechFileOfHome';
+import { asMechQuarantineLiftNode } from './asMechQuarantineLiftNode';
 
 /**
  * .what = what went wrong, as far as its cure goes
@@ -55,10 +55,7 @@ export const asMechFixLines = (input: {
   if (!input.reach) return [cure];
   return [
     cure,
-    {
-      text: 'then lift the quarantine with',
-      below: [asMechQuarantineDelCall({ reach: input.reach })],
-    },
+    asMechQuarantineLiftNode({ reach: input.reach, reason: 'known' }),
   ];
 };
 

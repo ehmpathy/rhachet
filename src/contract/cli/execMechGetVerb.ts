@@ -10,7 +10,7 @@ import {
   type MechsOfRepo,
 } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
 import { getOneMechReportSpan } from '@src/domain.operations/mech/report/getOneMechReportSpan';
-import { genMechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import { genMechTreeOnDisk } from '@src/domain.operations/mech/tree/genMechTreeOnDisk';
 import { genMechTreePlaces } from '@src/domain.operations/mech/tree/genMechTreePlaces';
 import { asMechTriggsReadout } from '@src/domain.operations/mech/triggs/asMechTriggsReadout';
 import { asMechCronTickLine } from '@src/domain.operations/mech/triggs/crons/asMechCronTickLine';
@@ -102,12 +102,12 @@ export const execMechGetVerb = async (input: {
       const { since } = getOneMechReportSpan({ span: 'P7D', now });
       const seen = await getAllMechTriggsSeen(
         { address, triggs, since, now },
-        { tree, dir: genMechTreeDir({ gitroot: tree.tree }) },
+        { tree: genMechTreeOnDisk({ gitroot: tree.tree }) },
       );
       const ban = mechs.bans.find((one) => one.source === address) ?? null;
       const keeper = getOneKeeperOf({ address, mechs });
       return {
-        head: `🔭 get ${address}`,
+        head: [`🔭 get ${address}`, ...asPickTexts({ flags })].join(' '),
         nodes: [
           ...(keeper ? [`keeper = ${keeper.reason}`] : []),
           ...(ban ? [`forbidden in this repo, since ${ban.reason}`] : []),
@@ -179,6 +179,21 @@ const getOneKeeperOf = (input: {
       .find((one) => asSkillAddress({ ...one, skill: one.slug }) === address)
       ?.keeper ?? null
   );
+};
+
+/** the flags that leave events out, as they were typed: with none of them said, a part would look like all */
+const asPickTexts = (input: { flags: MechGetFlags }): string[] => {
+  const { exid, kind, status, forClone } = input.flags;
+  return Object.entries({
+    '--exid': exid,
+    '--kind': kind,
+    '--status': status,
+    '--for-clone': forClone,
+  }).flatMap(([flag, value]) => {
+    if (value === undefined) return [];
+    const isPlain = /^[\w@:./-]+$/.test(value);
+    return [`${flag} ${isPlain ? value : `'${value}'`}`];
+  });
 };
 
 /** a flag that this address has no use for would look obeyed */

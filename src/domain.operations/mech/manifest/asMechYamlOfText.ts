@@ -71,7 +71,7 @@ export const asMechYamlOfText = (input: {
         line: lines.linePos(unread.offset).line || null,
         place: '',
         what: unread.what,
-        binds: 'what it last had, till it is fixed',
+        binds: null,
         owner,
       },
     }) as const;

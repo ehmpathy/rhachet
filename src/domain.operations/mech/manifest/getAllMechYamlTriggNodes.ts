@@ -32,7 +32,7 @@ export const getAllMechYamlTriggNodes = (input: {
   }): MechManifestFault => ({
     answer: 'skipped',
     file: yaml.file,
-    binds: 'what it last had, till it is fixed',
+    binds: null,
     owner: yaml.owner,
     ...skipped,
   });

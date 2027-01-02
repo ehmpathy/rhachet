@@ -46,6 +46,8 @@ pub struct Subject<'a> {
     pub span: Option<Duration>,
     /// the private dir of a hook that is a plain command, which an `rhx` inside it asks whether that time ran out
     pub shell: Option<&'a Path>,
+    /// whom a hook's rule was forked from, as it was told before it began
+    pub dispatcher: Option<Proc>,
 }
 
 /// what two sums allow of ram, and how often each node had met its limit as this began
@@ -806,6 +808,12 @@ fn note_left(subject: &Subject, eyes: &mut Eyes, lookout: &mut Lookout) -> Left 
         return Left::None;
     }
     all.extend(Proc::all_in(&subject.node));
+    if let Some(dispatcher) = &subject.dispatcher {
+        all = all
+            .into_iter()
+            .flat_map(|one| [one.told_apart_from(dispatcher)])
+            .collect();
+    }
     if subject.keeps == Keeps::Up {
         // it had no box to go in, so no limit but its own binds what stays
         for one in &all {

@@ -38,7 +38,9 @@ describe('asRoleRefOfFlag', () => {
     when('[t2] two repos have a role of that name', () => {
       then('it is refused, and says how to name one', async () => {
         const error = await getError(async () => read('surfer'));
-        expect(error.message).toContain('2 repos here have a role surfer');
+        expect(error.message).toContain(
+          '2 repos here have a role named "surfer"',
+        );
         expect(error.message).toMatchSnapshot();
       });
     });
@@ -48,7 +50,7 @@ describe('asRoleRefOfFlag', () => {
         'it is refused with the near ones, bare or whole as typed',
         async () => {
           const bare = await getError(async () => read('waxr'));
-          expect(bare.message).toContain('no role here is waxr');
+          expect(bare.message).toContain('no role here is named "waxr"');
           expect(bare.message).toMatchSnapshot();
           const whole = await getError(async () => read('surfshop/waxr'));
           expect(whole.message).toContain('surfshop/waxer');

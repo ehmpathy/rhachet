@@ -155,7 +155,7 @@ describe('getAllMechNotices', () => {
         expect(found.text('trigg-not-installed')).toMatchSnapshot();
       });
     });
-    when('[t3] the repo forbids it, and it is installed yet', () => {
+    when('[t3] the repo forbids it, and it is still installed', () => {
       then('the ban is the reason, and an init its cure', async () => {
         repo.put('repo', [
           'triggs:',

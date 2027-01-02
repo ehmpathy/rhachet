@@ -1,0 +1,7 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asMechKeepersEndedNodes given: [case1] a quarantine that was just set when: [t0] it ended a keeper here, and one of a peer worktree then: each is named, and the peer one with its worktree 1`] = `
+"   └─ ended with it = all that these keepers kept up
+      ├─ skill://repo=surfschool/role=surfer/skill=tide.feed
+      └─ skill://repo=surfschool/role=surfer/skill=tide.feed, in /a/peer"
+`;

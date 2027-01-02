@@ -9,7 +9,7 @@ verdict: null
 
 - **the fork:** eight nitpicks ask for a case, a suite or a change of code. (a) do each; (b) point at the grain that has it, or at the code that shows it is no fault. taken: (b), one line each below. the same file is named by each dispute, for the evidence stands in it
 - **nitpick.2** `MechBudgetLayers` has no `static nested`: its one builder, `asRoleMechsOfManifest.ts`, passes `MechBudget` instances, and no caller hydrates it from plain values
-- **nitpick.3** three sock flag casters: each refusal and each branch is snapped through `invokeSet.integration.test.ts` and `invokeGet.integration.test.ts`, and F500 is the same ground
+- **nitpick.3** three sock flag casters: each refusal and each branch is snapped through `invokeSet.integration.test.ts` and `invokeGet.integration.test.ts`, and F500 is the same ground. this was false of one: `--exid` beside `--status` was in no test. it is snapped now, in `invokeSet.integration.test.ts` [case1][t2]
 - **nitpick.5** three boot matcher casters: the round trip, both ways, is the table of `getOneHookDispatchRuleOfBrainHook.test.ts`, and F500 is the same ground
 - **nitpick.7** `tell.sh` has no suite: `src/domain.operations/mech/notices/hooks.dispatch.tell.integration.test.ts` is it, with a snapshot (F511)
 - **nitpick.10** `syncAndReportLinkedRolesAnew` has no suite: its changed-links tree (`📚 roles linked anew`) is in `blackbox/cli/__snapshots__/init.mechs.upgrade.acceptance.test.ts.snap`, and the silence of a no-op init is each init snapshot that has no such tree

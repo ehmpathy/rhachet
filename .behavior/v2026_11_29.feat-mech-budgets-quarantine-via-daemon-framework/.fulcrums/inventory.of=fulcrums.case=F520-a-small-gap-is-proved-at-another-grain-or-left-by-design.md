@@ -10,7 +10,7 @@ verdict: null
 - **the fork:** thirteen nitpicks ask for one more snapshot, test, or guard at a place the change touched. each is named below with why it is left.
   (a) a case for each; (b) leave where the fact has a proof at another grain, or the code is so by design, and one is stale
 - **taken:** (b), for these:
-  - nitpick.3 to .5 (the lines `slowed`, `alive now`, `kept up`, the grove `budgets =`, the truncation, and the refusals of `genContextMechVerb`): each line is of a readout whose caster has its own unit suite, and the acceptance case4 [t2] and case5 [t0] assert the line by text. a snapshot of each needs a new scene in the report fixtures
+  - nitpick.3 to .5 (the lines `slowed`, `alive now`, `kept up`, the grove `budgets =`, the truncation, and the refusals of `genContextMechVerb`): each line is of a readout whose caster has its own unit suite, and the acceptance case4 [t2] and case5 [t0] assert the line by text. a snapshot of each needs a new scene in the report fixtures. this was false of one: `no worktree is at <dir>` was in no test. it is snapped now, in `invokeSet.integration.test.ts` [case1][t2]
   - nitpick.6 (`--scope` beside `--invocation`): one invocation is found on the whole box with no span, as `led.invocation` says, so the flag is not a choice there
   - nitpick.7 and nitpick.10 (the casters of the strike, the text, the address, the hash, and the boot matcher): pinned by the snapshots of their callers, as F536 and F510 say
   - nitpick.8: stale. `execMechGetVerb.ts` says `--kind takes a regex, and 'review(' is none` with no word of the engine, and its snapshot has it

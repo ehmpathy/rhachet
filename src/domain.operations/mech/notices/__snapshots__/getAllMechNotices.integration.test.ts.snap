@@ -12,9 +12,9 @@ exports[`getAllMechNotices given: [case1] a guard under triggs when: [t2] one is
    └─ if this checkout is as it is to stay, run rhx init. if it is on its way through, as an older commit is, leave it"
 `;
 
-exports[`getAllMechNotices given: [case1] a guard under triggs when: [t3] the repo forbids it, and it is installed yet then: the ban is the reason, and an init its cure 1`] = `
+exports[`getAllMechNotices given: [case1] a guard under triggs when: [t3] the repo forbids it, and it is still installed then: the ban is the reason, and an init its cure 1`] = `
 "└─ hook://brain.onTool · rhx say.hello
-   ├─ .agent/budget.mech.yml forbids it, since it slows each call. it is installed yet
+   ├─ .agent/budget.mech.yml forbids it, since it slows each call. it is still installed
    └─ solve = run rhx init"
 `;
 
@@ -46,18 +46,18 @@ exports[`getAllMechNotices given: [case3] a box whose systemd does not answer wh
 
 exports[`getAllMechNotices given: [case5] a quarantine that its disk would not take when: [t0] it waits in ram then: everyone is told, under that kind alone 1`] = `
 "└─ skill://repo=.this/role=any/skill=say.hello
-   ├─ on call · in /a/tree
-   ├─ refused by = rhx
-   ├─ since 2026-12-29T[time, minute 30] · 0s ago
    ├─ reason = 3 strikes in 1h
    │  ├─ 2026-12-29T[time, minute 02] · 1.18s of time.cpu PT1S
    │  ├─ 2026-12-29T[time, minute 09] · 1.18s of time.cpu PT1S
    │  └─ 2026-12-29T[time, minute 15] · 1.18s of time.cpu PT1S
+   ├─ on call · in /a/tree
+   ├─ refused by = rhx
+   ├─ since 2026-12-29T[time, minute 30] · 0s ago
    ├─ its marker waits in ram, since the disk would not take it
    ├─ refused = 2 calls since
    ├─ solve = cut its cost; see rhx roles mech cost --skill say.hello
    │  └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply"
 `;
 

@@ -118,7 +118,7 @@ export const asMechBudgetsText = (input: {
       fault.line === null ? '-' : String(fault.line),
       fault.place || '-',
       fault.what,
-      fault.binds,
+      fault.binds ?? '-',
     ]),
   ];
   return `${Array.from(lines, (fields) => asTsvLine({ fields })).join('\n')}\n`;

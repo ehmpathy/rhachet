@@ -395,4 +395,32 @@ describe('roles.skills.keepers.acceptance', () => {
       });
     });
   });
+
+  given('[case3] a shell with no runtime dir, where no keeper can be', () => {
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'mech-keepers-nowhere',
+        skills: { 'tide.feed': 'echo up' },
+        mech: ['skills:', "  tide.feed: { keeper: { reason: 'one feed for all' } }"],
+      });
+      made.env['XDG_RUNTIME_DIR'] = '/nowhere';
+      return made;
+    });
+    afterAll(() => repo.teardown());
+
+    when('[t0] its keepers are asked for, and one is to be ended', () => {
+      then('each is refused, and how to have a runtime dir is named', async () => {
+        const keepers = ['roles', 'skills', 'keepers'];
+        for (const args of [
+          [...keepers, 'get'],
+          [...keepers, 'del', '--skill', 'tide.feed'],
+        ]) {
+          const said = await repo.rhx(args);
+          expect(said.exit).toEqual(2);
+          expect(said.stderr).toContain('loginctl enable-linger');
+          expect(repo.asPlain(said.stderr)).toMatchSnapshot();
+        }
+      });
+    });
+  });
 });

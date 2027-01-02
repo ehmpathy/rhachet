@@ -194,8 +194,12 @@ const asNodesOfStrike = (input: {
   if (strike.kind === 'lost')
     return [
       `dir = ${strike.dir}`,
-      `cause = ${strike.cause}`,
-      `to cure that: ${asMechDiskCureText({ cause: strike.cause })}, and the next strike lands as usual`,
+      {
+        text: `cause = ${strike.cause}`,
+        below: [
+          `solve = ${asMechDiskCureText({ cause: strike.cause })}, and the next strike lands as usual`,
+        ],
+      },
     ];
   const lead = asMechStrikeCountText(strike);
   const { quarantine } = strike;

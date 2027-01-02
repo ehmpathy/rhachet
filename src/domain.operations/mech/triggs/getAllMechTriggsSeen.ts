@@ -10,7 +10,7 @@ import {
   getAllMechQuarantinesSeen,
   type MechQuarantineSeen,
 } from '@src/domain.operations/mech/quarantine/getAllMechQuarantinesSeen';
-import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import type { MechTreeOnDisk } from '@src/domain.operations/mech/tree/genMechTreeOnDisk';
 import { genLookupMade } from '@src/utils/genLookupMade';
 
 import type { RoleTriggFound } from './getAllRoleTriggsOfRepo';
@@ -57,15 +57,10 @@ export const getAllMechTriggsSeen = async (
     since: IsoTimeStamp;
     now: IsoTimeStamp;
   },
-  context: {
-    tree: { tree: string; tree8: string };
-
-    /** null on a box with no runtime dir, where naught is refused */
-    dir: MechTreeDir | null;
-  },
+  context: { tree: MechTreeOnDisk },
 ): Promise<MechTriggSeen[]> => {
   const { address, since, now } = input;
-  const { tree, dir } = context;
+  const { tree, tree8, dir } = context.tree;
   const isOf = (one: { skill: string | null; trigg: string }): boolean =>
     one.skill === address || one.trigg === address;
 
@@ -81,7 +76,7 @@ export const getAllMechTriggsSeen = async (
   if (address.startsWith('skill://'))
     runs.get({ skill: address, trigg: 'call', invoke: null });
   await daoMechLedger.get.all(
-    { since, until: now, scope: { kind: 'tree', ...tree } },
+    { since, until: now, scope: { kind: 'tree', tree, tree8 } },
     (record) => {
       if (record.kind !== 'invocation' || !isOf(record.invoked)) return;
       const { skill, trigg } = record.invoked;
@@ -96,23 +91,17 @@ export const getAllMechTriggsSeen = async (
   );
 
   // whoever is at it now
-  const runtime = dir?.dir ?? null;
-  for (const one of getAllMechInvocationsAliveSince({ now }, { runtime })) {
+  const peers = getAllMechInvocationsAliveSince({ now }, { runtime: dir });
+  for (const one of peers) {
     const { skill, trigg, invoke } = one;
     if (isOf(one)) runs.get({ skill, trigg, invoke }).alive.push(one);
   }
 
   // what refuses it
-  const quarantines = dir
-    ? getAllMechQuarantinesSeen(
-        {
-          pick: { skill: null, trigg: null, clone: null },
-          scope: 'tree',
-          now,
-        },
-        { tree: dir },
-      )
-    : [];
+  const quarantines = getAllMechQuarantinesSeen(
+    { pick: { skill: null, trigg: null, clone: null }, scope: 'tree', now },
+    context,
+  );
   const quarantinesOf = (run: MechRun): MechQuarantineSeen[] =>
     quarantines.filter(
       (one) =>

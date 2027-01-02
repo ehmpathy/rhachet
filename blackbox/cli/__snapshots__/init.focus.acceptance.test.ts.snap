@@ -69,7 +69,7 @@ exports[`rhx init --roles <role>::<subject> (acceptance) given: [case5] the repo
    │  ├─ code.test
    │  ├─ arch
    │  └─ flow
-   ├─ hint = the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), run \`rhx init --roles +mechanic::<one of code.prod, code.test, arch, flow>\`, and add \`--prep\` where \`prepare:rhachet\` names it too; for an actor that holds it, end its live clones so the sweep skips it, then enroll at mechanic::<one of code.prod, code.test, arch, flow>
+   ├─ hint = the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), run \`rhx init --roles +mechanic::<one of code.prod, code.test, arch, flow>\`; for an actor that has it, end its live clones so the sweep skips it, then enroll at mechanic::<one of code.prod, code.test, arch, flow>
    └─ the brain boots without it, in
       └─ brain://repo=ambient
 "
@@ -86,7 +86,7 @@ exports[`rhx init --roles <role>::<subject> (acceptance) given: [case6] the \`pr
    │  ├─ code.test
    │  ├─ arch
    │  └─ flow
-   ├─ hint = the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), run \`rhx init --roles +mechanic::<one of code.prod, code.test, arch, flow>\`, and add \`--prep\` where \`prepare:rhachet\` names it too; for an actor that holds it, end its live clones so the sweep skips it, then enroll at mechanic::<one of code.prod, code.test, arch, flow>
+   ├─ hint = the focus was recorded before the role dropped it. for the repo's record (a bare enroll inherits it), and for \`prepare:rhachet\`, which would record it again at the next install, run \`rhx init --prep --roles +mechanic::<one of code.prod, code.test, arch, flow>\`; for an actor that has it, end its live clones so the sweep skips it, then enroll at mechanic::<one of code.prod, code.test, arch, flow>
    └─ the brain boots without it, in
       └─ brain://repo=ambient
 "

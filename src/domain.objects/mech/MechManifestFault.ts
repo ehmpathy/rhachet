@@ -28,8 +28,11 @@ export interface MechManifestFault {
 
   /**
    * .what = what applies until it is fixed
+   *
+   * .note = null from a parser whose fault hides a part of its file: what stays is known only to whoever has
+   *   the last version of that file, and `asMechFaultsBound` says it there
    */
-  binds: string;
+  binds: string | null;
 
   /**
    * .what = who can fix it: this repo, or the package the file came from

@@ -6,11 +6,11 @@ exports[`mech.compile.acceptance given: [case1] a repo with a budget, and a slip
    └─ 2 faults
       ├─ .agent/budget.mech.yml:2
       │  ├─ flow map in block collection must be sufficiently indented and end with a }. mend that line
-      │  └─ meanwhile, what it last had, till it is fixed
+      │  └─ meanwhile, this repo has no budget of its own, and forbids no trigg
       └─ .agent/repo=.this/role=any/mech.yml:2
          ├─ skills.use.testdbs
          ├─ the role has no skill 'use.testdbs'. did you mean 'use.testdb'?
-         └─ meanwhile, what it last had, till it is fixed
+         └─ meanwhile, naught that it says of that skill binds
 "
 `;
 

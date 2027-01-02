@@ -15,6 +15,7 @@ import type {
 } from '@src/domain.objects/mech/MechSockEventRecord';
 import { getAllMechUnitsInstalled } from '@src/domain.operations/mech/triggs/units/getAllMechUnitsInstalled';
 
+import { getAllMechSockEventAtTriggs } from './getAllMechSockEventAtTriggs';
 import { isMechSockEventOwed } from './isMechSockEventOwed';
 import { isMechSockTriggMatched } from './isMechSockTriggMatched';
 
@@ -129,6 +130,8 @@ export const getAllMechSockEventsSeen = async (
           records.push(record);
       },
     );
+  const getOneLast = (at: MechSockEventAtTrigg): MechInvocationRecord | null =>
+    records.find(({ slug }) => slug === at.invocation) ?? null;
   const installed = getAllMechUnitsInstalled(tree).flatMap(
     ({ triggs }) => triggs,
   );
@@ -136,15 +139,13 @@ export const getAllMechSockEventsSeen = async (
     events: found.flatMap((event) => [
       {
         event,
-        triggs: Object.entries(event.triggs).flatMap(([trigg8, at]) => {
-          const last =
-            records.find(({ slug }) => slug === at.invocation) ?? null;
-          const skill =
+        triggs: getAllMechSockEventAtTriggs({
+          event,
+          skillOf: ({ trigg8, at }) =>
             installed.find((one) => one.trigg8 === trigg8)?.skill ??
-            last?.invoked.skill ??
-            null;
-          return [{ trigg8, skill, at, last }];
-        }),
+            getOneLast(at)?.invoked.skill ??
+            null,
+        }).flatMap((one) => [{ ...one, last: getOneLast(one.at) }]),
       },
     ]),
     recipients: refs.flatMap((ref) => [

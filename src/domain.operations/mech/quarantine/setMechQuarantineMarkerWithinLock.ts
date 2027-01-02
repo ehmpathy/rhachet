@@ -1,7 +1,11 @@
+import { MalfunctionError } from 'helpful-errors';
+
 import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder';
+import { asMechQuarantineDir } from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineDir';
 import type { MechQuarantineOrder } from '@src/domain.objects/mech/MechQuarantineOrder';
 import { findsertAgentEphemeralGitignore } from '@src/domain.operations/invoke/link/findsertAgentEphemeralGitignore';
-import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import { asMechDiskCureText } from '@src/domain.operations/mech/text/asMechDiskCureText';
+import type { MechTreeOnDisk } from '@src/domain.operations/mech/tree/genMechTreeOnDisk';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 
 import { join } from 'node:path';
@@ -23,7 +27,7 @@ export type MechMarkerWritten =
  */
 export const setMechQuarantineMarkerWithinLock = (
   input: { order: MechQuarantineOrder },
-  context: { tree: MechTreeDir },
+  context: { tree: MechTreeOnDisk },
 ): MechMarkerWritten => {
   const { order } = input;
   const { tree, tree8, dir } = context.tree;
@@ -46,14 +50,22 @@ export const setMechQuarantineMarkerWithinLock = (
     const { path } = daoMechQuarantineOrder.set({ place, reach: order, order });
 
     // the one in ram was for want of this one
-    daoMechQuarantineOrder.del({
-      place: { kind: 'unwritten', runtime: dir },
-      reach: order,
-    });
+    if (dir !== null)
+      daoMechQuarantineOrder.del({
+        place: { kind: 'unwritten', runtime: dir },
+        reach: order,
+      });
     return { kind: 'written', path };
   } catch (error) {
     const cause = asDiskRefusalOrNull({ error });
     if (cause === null) throw error;
+    if (dir === null)
+      throw new MalfunctionError('this quarantine could not be set', {
+        dir: asMechQuarantineDir({ place: { kind: 'tree', tree } }),
+        found: cause,
+        note: 'this shell has no runtime dir, where it would wait for the disk',
+        hint: `${asMechDiskCureText({ cause })}, then set it again`,
+      });
     const place = { kind: 'unwritten', runtime: dir } as const;
     const { path } = daoMechQuarantineOrder.set({ place, reach: order, order });
     return { kind: 'unwritten', path, cause };

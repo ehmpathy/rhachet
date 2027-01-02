@@ -388,6 +388,53 @@ describe('getOneRoleBootContent', () => {
     );
   });
 
+  given('[case9] a focus on a subject that the role declares no more', () => {
+    const renderAtGone = async (input: { slug: string; prepare: string }) => {
+      const repoPath = genRoleDir({
+        slug: input.slug,
+        bootYml: 'subject.tiny:\n  briefs:\n    say:\n      - briefs/core.md\n',
+      });
+      writeFileSync(
+        join(repoPath, 'package.json'),
+        JSON.stringify({ scripts: { 'prepare:rhachet': input.prepare } }),
+      );
+      const error = await getError(
+        getOneRoleBootContent({
+          slugRepo: '.this',
+          slugRole: 'any',
+          subjects: ['gone'],
+          cwd: repoPath,
+        }),
+      );
+      expect(error).toBeInstanceOf(ConstraintError);
+      return JSON.stringify(error);
+    };
+
+    when('[t0] the replay names a focus of that role', () => {
+      then(
+        'the fix is the one command that rewrites the line too',
+        async () => {
+          const said = await renderAtGone({
+            slug: 'getOneRoleBootContent-c9t0',
+            prepare: 'rhachet init --hooks --roles any::gone',
+          });
+          expect(said).toContain('rhx init --prep --roles +any::<one of tiny>');
+        },
+      );
+    });
+
+    when('[t1] the replay names the role whole, or another role', () => {
+      then('the fix is a plain init, and says naught of the line', async () => {
+        const said = await renderAtGone({
+          slug: 'getOneRoleBootContent-c9t1',
+          prepare: 'rhachet init --hooks --roles any other::gone',
+        });
+        expect(said).toContain('rhx init --roles +any::<one of tiny>');
+        expect(said).not.toContain('--prep');
+      });
+    });
+  });
+
   given('[case5] a role not linked on disk', () => {
     when('[t0] rendered', () => {
       then('a ConstraintError names the role and the re-link', async () => {

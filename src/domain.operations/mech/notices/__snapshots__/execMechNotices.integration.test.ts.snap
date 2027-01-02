@@ -3,16 +3,16 @@
 exports[`execMechNotices given: [case1] a seat, one skill struck out, and one set by hand when: [t0] it boots then: both are named, and none of a role it has not 1`] = `
 "⚡ 2 mechs quarantined
    ├─ skill://repo=.this/role=any/skill=say.hello
-   │  ├─ on call · in <tree>
-   │  ├─ refused by = rhx
-   │  ├─ since 2026-12-29T[time, minute 10] · 10m ago
    │  ├─ reason = 3 strikes in 1h
    │  │  ├─ 2026-12-29T[time, minute 00] · 1.18s of time.cpu PT1S
    │  │  ├─ 2026-12-29T[time, minute 05] · 1.18s of time.cpu PT1S
    │  │  └─ 2026-12-29T[time, minute 10] · 1.18s of time.cpu PT1S
+   │  ├─ on call · in <tree>
+   │  ├─ refused by = rhx
+   │  ├─ since 2026-12-29T[time, minute 10] · 10m ago
    │  ├─ solve = cut its cost; see rhx roles mech cost --skill say.hello
    │  │  └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   │  └─ then lift the quarantine with
+   │  └─ once its reason is gone, lift it with
    │     └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
    └─ skill://repo=.this/role=any/skill=use.testdb
       ├─ reason = it burns a core
@@ -20,7 +20,7 @@ exports[`execMechNotices given: [case1] a seat, one skill struck out, and one se
       ├─ on every trigg · across the grove
       ├─ refused by = rhx, and brain.hooks.dispatch for a hook
       ├─ since 2026-12-29T[time, minute 11] · 9m ago
-      └─ lift it only once that is no longer so, with
+      └─ once its reason is gone, lift it with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=use.testdb --scope grove --mode apply
 "
 `;
@@ -28,16 +28,16 @@ exports[`execMechNotices given: [case1] a seat, one skill struck out, and one se
 exports[`execMechNotices given: [case1] a seat, one skill struck out, and one set by hand when: [t1] it stops, turn after turn then: the one by strikes is named once a turn 1`] = `
 "⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=say.hello
-      ├─ on call · in <tree>
-      ├─ refused by = rhx
-      ├─ since 2026-12-29T[time, minute 10] · 11m ago
       ├─ reason = 3 strikes in 1h
       │  ├─ 2026-12-29T[time, minute 00] · 1.18s of time.cpu PT1S
       │  ├─ 2026-12-29T[time, minute 05] · 1.18s of time.cpu PT1S
       │  └─ 2026-12-29T[time, minute 10] · 1.18s of time.cpu PT1S
+      ├─ on call · in <tree>
+      ├─ refused by = rhx
+      ├─ since 2026-12-29T[time, minute 10] · 11m ago
       ├─ solve = cut its cost; see rhx roles mech cost --skill say.hello
       │  └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-      ├─ then lift the quarantine with
+      ├─ once its reason is gone, lift it with
       │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
       └─ someone is on it? quiet this for a while
          └─ rhx roles mech quarantine snooze --skill skill://repo=.this/role=any/skill=say.hello --trigg call --for PT15M --reason '<who is on it>'
@@ -49,7 +49,7 @@ exports[`execMechNotices given: [case1] a seat, one skill struck out, and one se
    └─ .agent/repo=.this/role=any/mech.yml:1
       ├─ budgit
       ├─ \`budgit\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`budget\`?
-      ├─ meanwhile, what it last had, till it is fixed
+      ├─ meanwhile, naught under it binds
       └─ then run rhx init
 "
 `;

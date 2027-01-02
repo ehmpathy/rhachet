@@ -85,7 +85,7 @@ const asTreeOfFlag = (input: {
   if (raw === undefined) return cwd;
   const path = isAbsolute(raw) ? raw : join(cwd, raw);
   if (getFileStatOrNull({ path })?.isDirectory()) return path;
-  throw new ConstraintError(`no worktree is at ${raw}`, {
+  throw new ConstraintError(`no worktree is at "${raw}"`, {
     flag: '--for-tree',
     value: raw,
     hint: 'name the dir of a worktree on this box, or leave --for-tree out for this one',

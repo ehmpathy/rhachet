@@ -12,7 +12,7 @@ export const asMechFaultLines = (input: {
   return [
     ...(place ? [place] : []),
     what,
-    `meanwhile, ${binds}`,
+    ...(binds === null ? [] : [`meanwhile, ${binds}`]),
     ...(owner === 'package'
       ? ['its package has to mend that, and an upgrade of it has the fix']
       : []),

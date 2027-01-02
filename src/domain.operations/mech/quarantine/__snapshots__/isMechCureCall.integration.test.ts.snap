@@ -2,7 +2,6 @@
 
 exports[`isMechCureCall given: [case1] a guard of this repo's own that broke when: [t2] its denial says what passes then: it names each 1`] = `
 "└─ what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -11,6 +10,7 @@ exports[`isMechCureCall given: [case1] a guard of this repo's own that broke whe
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost"
 `;
@@ -23,7 +23,6 @@ exports[`isMechCureCall given: [case2] a guard of a package that broke when: [t0
    │  └─ .agent/repo=.mods/role=surfer/boot.yml
    │     └─ its one line is
    │        └─ of: surfschool/surfer@1.0.0
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=surfschool/role=surfer
    │  ├─ .agent/repo=.mods/role=surfer
@@ -31,6 +30,7 @@ exports[`isMechCureCall given: [case2] a guard of a package that broke when: [t0
    ├─ an edit of a file in
    │  ├─ .agent/repo=.mods/role=surfer
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost"
 `;
@@ -38,7 +38,6 @@ exports[`isMechCureCall given: [case2] a guard of a package that broke when: [t0
 exports[`isMechCureCall given: [case2] a guard of a package that broke when: [t2] that package is gone then: this repo's own install passes, and no other 1`] = `
 "└─ what still passes, each as a call by itself
    ├─ pnpm install, which puts back a package that isn't installed
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=surfschool/role=surfer
    │  ├─ .agent/repo=.mods/role=surfer
@@ -46,6 +45,7 @@ exports[`isMechCureCall given: [case2] a guard of a package that broke when: [t2
    ├─ an edit of a file in
    │  ├─ .agent/repo=.mods/role=surfer
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost"
 `;
@@ -53,7 +53,6 @@ exports[`isMechCureCall given: [case2] a guard of a package that broke when: [t2
 exports[`isMechCureCall given: [case3] an \`actors.yml\` in the middle of a rebase when: [t0] it has a conflict in it then: an edit of it passes, and is named first 1`] = `
 "└─ what still passes, each as a call by itself
    ├─ an edit of .agent/actors.yml, which can't be read as it is, so mend it first
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -62,6 +61,7 @@ exports[`isMechCureCall given: [case3] an \`actors.yml\` in the middle of a reba
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost"
 `;

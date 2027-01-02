@@ -409,15 +409,22 @@ describe('hooks.dispatch/verdicts.sh', () => {
         told: '✋ ConstraintError: strike 1 of 3\n   └─ much more\n',
       } as const;
       const LINE =
-        '🪝 brain.hooks.dispatch cancelled `npx rhx guard` on hook://brain.onStop, since it went past its budget, `time.wall` · the rest is told at a stop\n';
+        '🪝 brain.hooks.dispatch cancelled `npx rhx guard` on hook://brain.onStop, since it went past its budget, `time.wall`\n';
 
-      then('it is one line with its key, and a stop tells the rest', () => {
+      then('it is one line with its key', () => {
         expect(verdictOf(STRUCK)).toMatchObject({
           code: 201,
           ours: '',
           noise: '',
           stderr: LINE,
         });
+      });
+      then('on any other event, it says that a stop tells the rest', () => {
+        const verdict = verdictOf({ ...STRUCK, event: 'UserPromptSubmit' });
+        expect(verdict.code).toEqual(201);
+        expect(verdict.stderr).toMatch(
+          /`time\.wall` · the rest is told at a stop\n$/,
+        );
       });
       then('what it had said by then goes ahead of that line', () => {
         expect(
@@ -470,6 +477,7 @@ describe('hooks.dispatch/verdicts.sh', () => {
           const verdict = verdictOf({ ...REFUSAL, stderr: ' \n', frame });
           expect(verdict).toMatchObject({ code: 2, ours: '', noise: '' });
           expect(verdict.stderr).toContain(LOST);
+          expect(verdict.stderr).toContain('└─ solve = run the rule alone');
         });
     });
     when('[t1] its reason came back', () => {
@@ -543,7 +551,7 @@ describe('hooks.dispatch/verdicts.sh', () => {
             ours: '',
             noise: '',
             stderr: lineOf(
-              `it is quarantined · to lift it, \`rhx roles mech quarantine del ${thisCase.expect.flags} --mode apply\``,
+              `it is quarantined · once its reason is gone, lift it with \`rhx roles mech quarantine del ${thisCase.expect.flags} --mode apply\``,
             ),
           });
         });

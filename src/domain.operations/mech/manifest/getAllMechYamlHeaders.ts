@@ -41,7 +41,7 @@ export const getAllMechYamlHeaders = <THeader extends string>(input: {
                 keys: headers,
                 yaml,
               }),
-              binds: 'what it last had, till it is fixed',
+              binds: null,
               owner: yaml.owner,
             },
           ],

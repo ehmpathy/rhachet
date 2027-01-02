@@ -1,6 +1,7 @@
 import { MalfunctionError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { asShellLinesOfDetached } from '@/blackbox/.test/assets/asShellLinesOfDetached';
 import {
   genTestRepoOfMechs,
   type CliSaid,
@@ -54,8 +55,12 @@ const SURFER: TestRoleOfPackage = {
     'skills/guard.tide.sh':
       '#!/usr/bin/env bash\ngrep -q swim && { echo "the tide is out" >&2; exit 2; }\nexit 0\n',
     'skills/wax.board.sh': '#!/usr/bin/env bash\necho waxed\n',
-    'skills/dock.up.sh':
-      '#!/usr/bin/env bash\necho "the dock is up"\nsetsid sleep 300 < /dev/null > /dev/null 2>&1 &\necho $! > "$DOCK_PID"\n',
+    'skills/dock.up.sh': [
+      '#!/usr/bin/env bash',
+      'echo "the dock is up"',
+      ...asShellLinesOfDetached({ name: 'dock-lights', seconds: 300 }),
+      'echo $! > "$DOCK_PID"\n',
+    ].join('\n'),
     'skills/alarm.set.sh':
       '#!/usr/bin/env bash\nsystemd-run --user --on-calendar=daily echo wake\n',
     'skills/tide.log.sh': '#!/usr/bin/env bash\ncat >> tides.log\n',

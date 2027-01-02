@@ -38,7 +38,7 @@ export const setMechQuarantineLifted = async (input: {
       ? ({ kind: 'grove' } as const)
       : ({ kind: 'tree', tree } as const);
   const places =
-    of === 'grove'
+    of === 'grove' || dir === null
       ? [place]
       : [place, { kind: 'unwritten', runtime: dir } as const];
   const act = await withMechSkillLock(

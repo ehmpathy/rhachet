@@ -275,7 +275,7 @@ describe('getAllMechManifestsOfRepo', () => {
       return {
         lines: told.flatMap(({ thisCase, faults }) =>
           faults.flatMap((fault) => [
-            `${thisCase.description}\n  ${fault.file}:${fault.line ?? '-'} · ${fault.what}\n  meanwhile: ${fault.binds}`,
+            `${thisCase.description}\n  ${fault.file}:${fault.line ?? '-'} · ${fault.what}\n  meanwhile: ${fault.binds ?? 'as its last version decides'}`,
           ]),
         ),
       };

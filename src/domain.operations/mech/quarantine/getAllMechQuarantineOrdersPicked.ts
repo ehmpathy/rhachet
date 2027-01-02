@@ -5,9 +5,9 @@ import {
 import { asMechQuarantineOrderPath } from '@src/access/daos/daoMechQuarantineOrder/asMechQuarantineOrderPath';
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
 import {
-  genMechTreeDir,
-  type MechTreeDir,
-} from '@src/domain.operations/mech/tree/genMechTreeDir';
+  genMechTreeOnDisk,
+  type MechTreeOnDisk,
+} from '@src/domain.operations/mech/tree/genMechTreeOnDisk';
 
 /**
  * .what = what a person picks by: one left out, null, means each
@@ -22,7 +22,7 @@ export interface MechQuarantineFound {
   marker: MechQuarantineMarker;
 
   /** the worktree it is in; for the grove's, the one that asks */
-  tree: MechTreeDir;
+  tree: MechTreeOnDisk;
 }
 
 /**
@@ -35,7 +35,7 @@ export interface MechQuarantineFound {
  */
 export const getAllMechQuarantineOrdersPicked = (
   input: { pick: MechQuarantinePick; among: 'tree' | 'here' | 'grove' },
-  context: { tree: MechTreeDir },
+  context: { tree: MechTreeOnDisk },
 ): {
   picked: MechQuarantineFound[];
   wider: MechQuarantineFound[];
@@ -51,8 +51,8 @@ export const getAllMechQuarantineOrdersPicked = (
   const ofPeers =
     among === 'grove'
       ? daoMechQuarantineOrder.trees.all().flatMap((gitroot) => {
-          const tree = genMechTreeDir({ gitroot });
-          return !tree || tree.tree8 === context.tree.tree8
+          const tree = genMechTreeOnDisk({ gitroot });
+          return tree.tree8 === context.tree.tree8
             ? []
             : getAllOfTree({ tree });
         })
@@ -85,7 +85,7 @@ export const getAllMechQuarantineOrdersPicked = (
 
 const asFound = (input: {
   marker: MechQuarantineMarker;
-  tree: MechTreeDir;
+  tree: MechTreeOnDisk;
   reach: MechQuarantinePick;
 }): MechQuarantineFound => {
   const { marker, tree } = input;
@@ -104,15 +104,18 @@ const asFound = (input: {
 
 /** its own, with each that waits in ram for its disk; one that is in both is one */
 const getAllOfTree = (input: {
-  tree: MechTreeDir;
-}): { marker: MechQuarantineMarker; tree: MechTreeDir }[] => {
+  tree: MechTreeOnDisk;
+}): { marker: MechQuarantineMarker; tree: MechTreeOnDisk }[] => {
   const { tree, dir } = input.tree;
   const written = daoMechQuarantineOrder.get.all({
     place: { kind: 'tree', tree },
   });
-  const waits = daoMechQuarantineOrder.get.all({
-    place: { kind: 'unwritten', runtime: dir },
-  });
+  const waits =
+    dir === null
+      ? []
+      : daoMechQuarantineOrder.get.all({
+          place: { kind: 'unwritten', runtime: dir },
+        });
   return [
     ...written,
     ...waits.filter(

@@ -41,15 +41,21 @@ exports[`asMechSockRefusedError given: [case2] an event with no kind, on a sock 
 }"
 `;
 
-exports[`asMechSockRefusedError given: [case3] an event whose one skill is quarantined when: [t0] by one of the grove, on every trigg then: the command is the one that lifts it 1`] = `
+exports[`asMechSockRefusedError given: [case3] an event whose one skill is quarantined when: [t0] by a person, in the grove, on every trigg then: it says who and why, and the command lifts that one 1`] = `
 "✋ ConstraintError: say.hello is quarantined on sock://github.events
 
 {
-  "hint": "cut the cost, then del with: rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply",
+  "hint": "once its reason is gone, lift it with: rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply",
   "sock": "sock://github.events",
   "exid": "gh:1",
   "skill": [
     "skill://repo=.this/role=any/skill=say.hello"
+  ],
+  "quarantined by": [
+    "a person, by hand, since 2026-12-29T[time, minute 00]"
+  ],
+  "reason": [
+    "the queue is drained by hand today"
   ],
   "see": "rhx get sock://github.events",
   "your event": "not kept"
@@ -65,6 +71,50 @@ exports[`asMechSockRefusedError given: [case3] an event whose one skill is quara
   "exid": "gh:1",
   "skill": [
     "skill://repo=.this/role=any/skill=say.hello"
+  ],
+  "see": "rhx get sock://github.events",
+  "your event": "not kept"
+}"
+`;
+
+exports[`asMechSockRefusedError given: [case3] an event whose one skill is quarantined when: [t2] by its strikes, and by a person too then: each has its own reason, and its own command 1`] = `
+"✋ ConstraintError: say.hello is quarantined on sock://github.events
+
+{
+  "hint": "once its reason is gone, lift it with: rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg sock://github.events --mode apply ; once its reason is gone, lift it with: rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply",
+  "sock": "sock://github.events",
+  "exid": "gh:1",
+  "skill": [
+    "skill://repo=.this/role=any/skill=say.hello"
+  ],
+  "quarantined by": [
+    "the roles mech quarantine, since 2026-12-29T[time, minute 00]",
+    "a person, by hand, since 2026-12-29T[time, minute 00]"
+  ],
+  "reason": [
+    "3 strikes in 1h",
+    "the queue is drained by hand today"
+  ],
+  "see": "rhx get sock://github.events",
+  "your event": "not kept"
+}"
+`;
+
+exports[`asMechSockRefusedError given: [case3] an event whose one skill is quarantined when: [t3] by one whose marker cannot be read then: it says so, and how to lift it 1`] = `
+"✋ ConstraintError: say.hello is quarantined on sock://github.events
+
+{
+  "hint": "lift it with: rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply",
+  "sock": "sock://github.events",
+  "exid": "gh:1",
+  "skill": [
+    "skill://repo=.this/role=any/skill=say.hello"
+  ],
+  "quarantined by": [
+    "not known, since its marker cannot be read"
+  ],
+  "reason": [
+    "not known, since its marker cannot be read"
   ],
   "see": "rhx get sock://github.events",
   "your event": "not kept"

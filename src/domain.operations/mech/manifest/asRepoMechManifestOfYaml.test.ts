@@ -4,7 +4,9 @@ import type { RepoMechManifest } from '@src/domain.objects/mech/RepoMechManifest
 import { asRepoMechManifestOfYaml } from './asRepoMechManifestOfYaml';
 
 const FILE = '.agent/budget.mech.yml';
-const LAST = 'what it last had, till it is fixed';
+
+/** what binds where a last version decides: the parser can't know it, and says naught */
+const LAST = null;
 
 const asRead = (lines: string[]) =>
   asRepoMechManifestOfYaml({ text: lines.join('\n'), file: FILE });

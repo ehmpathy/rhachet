@@ -7,7 +7,8 @@ import type { MechCure } from './getAllMechCures';
  * .why = a clone that sees every call denied has no reason to try one more, so the denial says which ones
  *   go through (F198)
  *
- * .note = in the order they are of use: a file that keeps an init from its work is before that init
+ * .note = in the order they are of use: an init is after each file it reads, so "the rest" is above it
+ * .note = the verbs of a quarantine come last, since they mend naught
  */
 export const asMechCureLines = (input: {
   cures: MechCure[];

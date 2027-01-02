@@ -651,4 +651,68 @@ describe('hooks.dispatch.mech.guards.acceptance', () => {
       });
     });
   });
+
+  given('[case9] a guard over every tool, in a shell with no runtime dir', () => {
+    const SKILL = 'skill://repo=.this/role=any/skill=guard.reef';
+    const repo = useBeforeAll(async () => {
+      const made = genTestRepoOfMechs({
+        slug: 'mech-guards-nowhere',
+        skills: { 'guard.reef': asGuard('swim') },
+        mech: ['triggs:', '  hook:', ...asTriggOfEachTool('rhx guard.reef')],
+      });
+      const init = await made.rhx(['init']);
+
+      // each `rhx` and each event from here on is of that shell
+      made.env['XDG_RUNTIME_DIR'] = '/nowhere';
+      return { ...made, init };
+    });
+    afterAll(() => repo.teardown());
+
+    when('[t0] it is quarantined there', () => {
+      const said = useBeforeAll(async () => ({
+        before: await call(repo, 'pwd'),
+        set: await repo.rhx([
+          ...['roles', 'mech', 'quarantine', 'set', '--skill', 'guard.reef'],
+          ...['--reason', 'the reef moved', '--mode', 'apply'],
+        ]),
+        denied: await call(repo, 'pwd'),
+      }));
+      then('each call is denied, by the marker on disk', () => {
+        expect(repo.init.exit).toEqual(0);
+        expect(said.before.exit).toEqual(0);
+        expect(said.set.exit).toEqual(0);
+        expect(repo.asPlain(said.set.stdout)).toMatchSnapshot();
+        expect(said.denied.exit).toEqual(2);
+        expect(said.denied.stderr).toContain('quarantine get · del · snooze');
+        expect(repo.asPlain(said.denied.stderr)).toMatchSnapshot();
+      });
+    });
+
+    when('[t1] whoever it denies takes the way out that it names', () => {
+      const GET = 'roles mech quarantine get';
+      const DEL = `roles mech quarantine del --skill ${SKILL} --mode apply`;
+      const said = useBeforeAll(async () => ({
+        asked: [await call(repo, `rhx ${GET}`), await call(repo, `rhx ${DEL}`)],
+        get: await repo.rhx(GET.split(' ')),
+        del: await repo.rhx(DEL.split(' ')),
+        after: await call(repo, 'pwd'),
+        swim: await call(repo, 'swim'),
+      }));
+      then('each of its commands passes the guard', () => {
+        for (const one of said.asked) expect(one.exit).toEqual(0);
+      });
+      then('get names the command that lifts it', () => {
+        expect(said.get.exit).toEqual(0);
+        expect(said.get.stdout).toContain(`rhx ${DEL}`);
+        expect(repo.asPlain(said.get.stdout)).toMatchSnapshot();
+      });
+      then('del lifts it, with no human, and the guard judges again', () => {
+        expect(said.del.exit).toEqual(0);
+        expect(repo.asPlain(said.del.stdout)).toMatchSnapshot();
+        expect(said.after.exit).toEqual(0);
+        expect(said.swim.exit).toEqual(2);
+        expect(said.swim.stderr).toContain('no swim today');
+      });
+    });
+  });
 });

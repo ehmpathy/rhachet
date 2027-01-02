@@ -44,11 +44,12 @@ describe('rhx roles mech quarantine', () => {
     cwd: string,
     args: string[],
     clone: string | undefined = undefined,
+    env: Record<string, string> = {},
   ) => {
     const { stdout, stderr, status } = await execCliVerbWithin({
       args: ['mech', 'quarantine', ...args],
       cwd,
-      env: { [CLONE_ENV_KEYS.serial]: clone ?? '' },
+      env: { [CLONE_ENV_KEYS.serial]: clone ?? '', ...env },
       register: (program) =>
         invokeRolesMechQuarantine({ mechCommand: program.command('mech') }),
     });
@@ -343,6 +344,13 @@ describe('rhx roles mech quarantine', () => {
         ...['--reason', 'it fills the disk', '--mode', 'apply'],
       ]);
     });
+    // the grove is shared by each case here, so this one leaves it clean
+    afterAll(async () => {
+      await exec(peer, [
+        ...['del', '--skill', 'say.hello', '--scope', 'grove'],
+        ...['--mode', 'apply'],
+      ]);
+    });
     when('[t0] one worktree lifts its own part', () => {
       then('exit 2, and the wider one is named with its command', async () => {
         const { status, stderr } = await exec(cwd, [
@@ -389,6 +397,67 @@ describe('rhx roles mech quarantine', () => {
         expect(status).toEqual(0);
         expect(stdout).toContain(HELLO);
         expect(stdout.replace(/· in \/\S+/g, '· in <peer>')).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case5] a shell with no runtime dir, where a marker refuses', () => {
+    const cwd = genRepo('no-runtime');
+    const execThere = (args: string[]) =>
+      exec(cwd, args, CLONE, { XDG_RUNTIME_DIR: '/nowhere' });
+    const ofHello = ['--skill', 'say.hello', '--trigg', 'call'];
+    when('[t0] one is set there by hand', () => {
+      then('it is set on disk, and a shell with one sees it too', async () => {
+        const done = await execThere([
+          ...['set', ...ofHello, '--reason', 'it thrashes the disk'],
+          ...['--mode', 'apply'],
+        ]);
+        expect(done.stderr).toEqual('');
+        expect(done.status).toEqual(0);
+        expect(done.stdout).toMatchSnapshot();
+        expect((await exec(cwd, ['get'])).stdout).toContain('1 quarantined');
+      });
+    });
+    when('[t1] it is asked for there', () => {
+      then('get says why, and the command that lifts it', async () => {
+        const said = await execThere(['get']);
+        expect(said.status).toEqual(0);
+        expect(said.stdout).toContain('1 quarantined');
+        expect(said.stdout).toContain(
+          `rhx roles mech quarantine del --skill ${HELLO} --trigg call --mode apply`,
+        );
+        expect(said.stdout).toMatchSnapshot();
+      });
+    });
+    when('[t2] someone there is on it', () => {
+      then('snooze quiets it', async () => {
+        const said = await execThere(['snooze', ...ofHello, '--reason', 'me']);
+        expect(said.status).toEqual(0);
+        expect(said.stdout).toMatchSnapshot();
+      });
+    });
+    when('[t3] it is lifted there', () => {
+      then('del lifts it, with no human and no login', async () => {
+        const plan = await execThere(['del', ...ofHello]);
+        expect(plan.status).toEqual(0);
+        const done = await execThere(['del', ...ofHello, '--mode', 'apply']);
+        expect(done.stderr).toEqual('');
+        expect(done.status).toEqual(0);
+        expect(done.stdout).toMatchSnapshot();
+        const after = await execThere(['get']);
+        expect(after.stdout).toContain('0 quarantined');
+      });
+    });
+    when('[t4] one of the whole grove is set and lifted there', () => {
+      then('both acts are done', async () => {
+        const ofGrove = ['--skill', 'say.hello', '--scope', 'grove'];
+        const set = await execThere([
+          ...['set', ...ofGrove, '--reason', 'x', '--mode', 'apply'],
+        ]);
+        expect(set.status).toEqual(0);
+        const del = await execThere(['del', ...ofGrove, '--mode', 'apply']);
+        expect(del.status).toEqual(0);
+        expect((await execThere(['get'])).stdout).toContain('0 quarantined');
       });
     });
   });

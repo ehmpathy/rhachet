@@ -80,11 +80,10 @@ const asFaultOfActorsRead = (input: {
     ? relative(input.context.gitroot, path)
     : '.agent/actors.yml';
 
-  // its first line, with its class; the fault names the file already
-  const headline = asErrorHeadlineLessGlyph({ error: input.error }).replace(
-    /(?<=^(?:\w*Error: )?)actors\.yml (?=has|names|declares|actor)/,
-    'it ',
-  );
+  // its first line, with no class, as each fault beside it has none; and the fault names the file already
+  const headline = asErrorHeadlineLessGlyph({ error: input.error })
+    .replace(/^\w*Error: /, '')
+    .replace(/^actors\.yml (?=has|names|declares|actor)/, 'it ');
   const packageAbsent = headline.includes('is not installed')
     ? wordOf('package')
     : null;

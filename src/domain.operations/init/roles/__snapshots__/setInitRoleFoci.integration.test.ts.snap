@@ -5,3 +5,8 @@ exports[`setInitRoleFoci given: [case1] two linked roles focused at ::tiny, one 
    ├─ broken narrowed to ::tiny, which takes effect once its boot.yml is repaired
    └─ sound narrowed to ::tiny"
 `;
+
+exports[`setInitRoleFoci given: [case2] a role recorded at a subject that it declares no more, as the replay does when: [t0] the focus receipt is composed then: the receipt is locked 1`] = `
+"🧢 focus
+   └─ sound narrowed to ::gone, and not in effect, since boot.md leaves the role out"
+`;

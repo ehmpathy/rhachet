@@ -55,7 +55,7 @@ describe('rhachet init --keys', () => {
       then('stdout shows keyrack init tree', () => {
         expect(result.stdout).toContain('keyrack init');
         expect(result.stdout).toContain('org = test-org');
-        expect(result.stdout).toContain('extends');
+        expect(result.stdout).toContain('├─ extends');
         expect(result.stdout).toContain('created');
       });
 

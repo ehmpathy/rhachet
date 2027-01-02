@@ -265,6 +265,8 @@ describe('init.mechs.faults.acceptance', () => {
         const said = await stop(repo, 'first');
         expect(isRefused(said)).toEqual(true);
         expect(asWords(said)).toContain(CRON);
+        expect(asWords(said)).toContain('meanwhile, it is not installed');
+        expect(asWords(said)).not.toContain('what it last had');
         expect(repo.asPlain(asWords(said))).toMatchSnapshot();
       });
     });

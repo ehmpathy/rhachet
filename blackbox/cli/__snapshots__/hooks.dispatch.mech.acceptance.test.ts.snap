@@ -33,12 +33,11 @@ exports[`hooks.dispatch.mech.acceptance given: [case1] a guard that denies, one 
    ├─ cpu share = <how it was paced>
    ├─ solve = have it end sooner; see rhx roles mech cost --skill guard.reef
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --trigg hook://brain.onTool --mode apply
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -47,6 +46,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case1] a guard that denies, one 
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
@@ -72,10 +72,9 @@ exports[`hooks.dispatch.mech.acceptance given: [case1] a guard that denies, one 
    │  └─ __TIMESTAMP__ · <span> of time.wall PT2S
    ├─ solve = have it end sooner; see rhx roles mech cost --skill guard.reef
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --trigg hook://brain.onTool --mode apply
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -84,6 +83,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case1] a guard that denies, one 
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
@@ -100,7 +100,6 @@ exports[`hooks.dispatch.mech.acceptance given: [case2] a guard over every tool, 
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = it crashed
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -109,6 +108,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case2] a guard over every tool, 
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
@@ -124,7 +124,6 @@ exports[`hooks.dispatch.mech.acceptance given: [case2] a guard over every tool, 
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = it crashed
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -133,6 +132,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case2] a guard over every tool, 
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
@@ -148,7 +148,6 @@ exports[`hooks.dispatch.mech.acceptance given: [case2] a guard over every tool, 
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = it crashed, exit 127
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -157,6 +156,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case2] a guard over every tool, 
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
@@ -180,7 +180,6 @@ exports[`hooks.dispatch.mech.acceptance given: [case2] a guard over every tool, 
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -189,6 +188,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case2] a guard over every tool, 
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
@@ -209,7 +209,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case2] a guard over every tool, 
    ├─ quarantined by = a person, by hand, since __TIMESTAMP__
    ├─ refused by = brain.hooks.dispatch · this invocation never started
    ├─ reason = the reef is closed
-   └─ solve = cure what it says, then del with
+   └─ solve = once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --trigg hook://brain.onTool --mode apply
 🪝 what still passes, as a call by itself; no mend of it is open
    ├─ rhx roles mech quarantine get · del · snooze
@@ -236,7 +236,6 @@ available skills:
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = its skill was not found
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -245,6 +244,7 @@ available skills:
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
@@ -261,7 +261,6 @@ exports[`hooks.dispatch.mech.acceptance given: [case3] a guard over every tool, 
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = it crashed
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -270,6 +269,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case3] a guard over every tool, 
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
@@ -285,7 +285,6 @@ exports[`hooks.dispatch.mech.acceptance given: [case3] a guard over every tool, 
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = it crashed
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -294,6 +293,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case3] a guard over every tool, 
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
@@ -309,7 +309,6 @@ exports[`hooks.dispatch.mech.acceptance given: [case3] a guard over every tool, 
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = it crashed, exit 127
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -318,6 +317,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case3] a guard over every tool, 
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
@@ -341,7 +341,6 @@ exports[`hooks.dispatch.mech.acceptance given: [case3] a guard over every tool, 
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -350,6 +349,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case3] a guard over every tool, 
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
@@ -370,7 +370,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case3] a guard over every tool, 
    ├─ quarantined by = a person, by hand, since __TIMESTAMP__
    ├─ refused by = brain.hooks.dispatch · this invocation never started
    ├─ reason = the reef is closed
-   └─ solve = cure what it says, then del with
+   └─ solve = once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=guard.reef --trigg hook://brain.onTool --mode apply
 🪝 what still passes, as a call by itself; no mend of it is open
    ├─ rhx roles mech quarantine get · del · snooze
@@ -397,7 +397,6 @@ available skills:
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = its skill was not found
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -406,6 +405,7 @@ available skills:
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
@@ -420,7 +420,6 @@ exports[`hooks.dispatch.mech.acceptance given: [case4] a guard that answers by j
 ✋ ConstraintError: guard gave no verdict, so this call is denied (.agent/repo=.this/role=any/skills/guard.reef.sh)
    └─ reason = it crashed, exit 1
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
@@ -429,6 +428,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case4] a guard that answers by j
    │  ├─ .agent/repo=.this/role=any
    │  ├─ .agent/repo=.mods/role=any
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=.this/role=any/skills/guard.reef.sh
@@ -451,7 +451,7 @@ mind the fins
       ├─ on every trigg · in <tree>
       ├─ refused by = rhx, and brain.hooks.dispatch for a hook
       ├─ since __TIMESTAMP__ · <age> ago
-      └─ lift it only once that is no longer so, with
+      └─ once its reason is gone, lift it with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=wax.board --mode apply
 🪝 brain.hooks.dispatch Stop blocked by .agent/repo=.this/role=any/skills/note.fins.sh
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
@@ -467,7 +467,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, a
       ├─ __TIMESTAMP__ · <age> ago · <span> of time.wall PT4S
       └─ solve = have it end sooner; see rhx roles mech cost --skill note.slow
          └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/note.slow.sh on hook://brain.onStop, since it went past its budget, \`time.wall\` · the rest is told at a stop
+🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/note.slow.sh on hook://brain.onStop, since it went past its budget, \`time.wall\`
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;
@@ -475,20 +475,20 @@ exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, a
 exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, answer by json, and hang when: [t1] one hangs at three stops then: each stop tells it, and the third has it quarantined 2`] = `
 "⚡ 1 mech quarantined
    └─ skill://repo=.this/role=any/skill=note.slow
-      ├─ on hook://brain.onStop · in <tree>
-      ├─ refused by = brain.hooks.dispatch
-      ├─ since __TIMESTAMP__ · <age> ago
       ├─ reason = 3 strikes in 1h
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT4S
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT4S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT4S
+      ├─ on hook://brain.onStop · in <tree>
+      ├─ refused by = brain.hooks.dispatch
+      ├─ since __TIMESTAMP__ · <age> ago
       ├─ solve = have it end sooner; see rhx roles mech cost --skill note.slow
       │  └─ it has no budget of its own. give it one under \`skills\` in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-      ├─ then lift the quarantine with
+      ├─ once its reason is gone, lift it with
       │  └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=note.slow --trigg hook://brain.onStop --mode apply
       └─ someone is on it? quiet this for a while
          └─ rhx roles mech quarantine snooze --skill skill://repo=.this/role=any/skill=note.slow --trigg hook://brain.onStop --for PT15M --reason '<who is on it>'
-🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/note.slow.sh on hook://brain.onStop, since it went past its budget, \`time.wall\` · the rest is told at a stop
+🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/note.slow.sh on hook://brain.onStop, since it went past its budget, \`time.wall\`
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
 `;
@@ -496,7 +496,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case5] stop hooks that refuse, a
 exports[`hooks.dispatch.mech.acceptance given: [case6] a stop hook that allows, and leaves a daemon when: [t0] one turn stops three times then: the first is refused, with the way to keep it up 1`] = `
 "⚡ 1 mech struck
    └─ dock.check on hook://brain.onStop · strike = 1 of 3 in 1h
-      ├─ __TIMESTAMP__ · <age> ago · it left sleep 300 alive
+      ├─ __TIMESTAMP__ · <age> ago · it left dock-lights 300 alive
       └─ solve = end what it starts, before it ends itself
          ├─ where a trigg wakes it, declare a cron or a sock in the role build, and rhx init installs it
          └─ if it has to live on, call a keeper from it, a skill of its own with \`keeper\` and a reason in its mech.yml
@@ -515,7 +515,7 @@ block
          └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 [systemMessage]
-🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/dock.check.sh on hook://brain.onStop, since it went past its budget, \`time.wall\` · the rest is told at a stop
+🪝 brain.hooks.dispatch cancelled .agent/repo=.this/role=any/skills/dock.check.sh on hook://brain.onStop, since it went past its budget, \`time.wall\`
 
 ⚡ 1 keeper up
    └─ skill://repo=.this/role=any/skill=dock.up
@@ -539,7 +539,6 @@ exports[`hooks.dispatch.mech.acceptance given: [case7] a package whose guards ar
 ✋ ConstraintError: guard gave no verdict, so this call is denied (\`./node_modules/.bin/rhx guard.wide 2>/dev/null || true\`)
    └─ reason = it went past its budget, \`time.wall\`
 🪝 what still passes, each as a call by itself
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=surfschool/role=surfer
    │  ├─ .agent/repo=.mods/role=surfer
@@ -547,6 +546,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case7] a package whose guards ar
    ├─ an edit of a file in
    │  ├─ .agent/repo=.mods/role=surfer
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by ./node_modules/.bin/rhx guard.wide 2>/dev/null || true
@@ -568,7 +568,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case7] a package whose guards ar
    │  └─ __TIMESTAMP__ · <span> of time.wall PT5S
    ├─ solve = in rhachet-roles-surfschool, have it end sooner; see rhx roles mech cost --skill shell://repo=surfschool/role=surfer/file=skills/guard.reef.sh
    │  └─ this repo's own limit on it is in .agent/budget.mech.yml. raise that last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill shell://repo=surfschool/role=surfer/file=skills/guard.reef.sh --trigg hook://brain.onTool --mode apply
 🪝 what still passes, each as a call by itself
    ├─ a mod of surfschool/surfer that mends its guard, by a write of
@@ -577,7 +577,6 @@ exports[`hooks.dispatch.mech.acceptance given: [case7] a package whose guards ar
    │  └─ .agent/repo=.mods/role=surfer/boot.yml
    │     └─ its one line is
    │        └─ of: surfschool/surfer@1.0.0
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=surfschool/role=surfer
    │  ├─ .agent/repo=.mods/role=surfer
@@ -585,6 +584,7 @@ exports[`hooks.dispatch.mech.acceptance given: [case7] a package whose guards ar
    ├─ an edit of a file in
    │  ├─ .agent/repo=.mods/role=surfer
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=surfschool/role=surfer/skills/guard.reef.sh
@@ -606,7 +606,6 @@ the tide table is torn
    │  └─ .agent/repo=.mods/role=surfer/boot.yml
    │     └─ its one line is
    │        └─ of: surfschool/surfer@1.0.0
-   ├─ rhx init, once the rest is in
    ├─ a read of a file in
    │  ├─ .agent/repo=surfschool/role=surfer
    │  ├─ .agent/repo=.mods/role=surfer
@@ -614,6 +613,7 @@ the tide table is torn
    ├─ an edit of a file in
    │  ├─ .agent/repo=.mods/role=surfer
    │  └─ .agent/budget.mech.yml
+   ├─ rhx init, once the rest is in
    ├─ rhx roles mech quarantine get · del · snooze
    └─ rhx roles mech cost
 🪝 brain.hooks.dispatch PreToolUse blocked by .agent/repo=surfschool/role=surfer/skills/guard.tide.sh
@@ -621,6 +621,6 @@ the tide table is torn
 `;
 
 exports[`hooks.dispatch.mech.acceptance given: [case9] two plain hooks of one event, and one is quarantined when: [t0] the event comes then: the one is skipped, in one line that names its lift 1`] = `
-"🪝 brain.hooks.dispatch skipped .agent/repo=.this/role=any/skills/note.swell.sh on hook://brain.onTalk, since it is quarantined · to lift it, \`rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=note.swell --trigg hook://brain.onTalk --mode apply\`
+"🪝 brain.hooks.dispatch skipped .agent/repo=.this/role=any/skills/note.swell.sh on hook://brain.onTalk, since it is quarantined · once its reason is gone, lift it with \`rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=note.swell --trigg hook://brain.onTalk --mode apply\`
 "
 `;

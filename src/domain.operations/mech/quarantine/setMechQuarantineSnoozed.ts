@@ -11,7 +11,7 @@ import { daoMechQuarantineOrder } from '@src/access/daos/daoMechQuarantineOrder'
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
 import type { MechInvoker } from '@src/domain.objects/mech/MechInvocationRecord';
 import { MechQuarantineSnooze } from '@src/domain.objects/mech/MechQuarantineSnooze';
-import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import type { MechTreeOnDisk } from '@src/domain.operations/mech/tree/genMechTreeOnDisk';
 
 import {
   getAllMechQuarantineOrdersPicked,
@@ -36,7 +36,7 @@ export const setMechQuarantineSnoozed = (
     by: MechInvoker;
     now: IsoTimeStamp;
   },
-  context: { tree: MechTreeDir },
+  context: { tree: MechTreeOnDisk },
 ): { snoozed: MechQuarantineFound[]; snooze: MechQuarantineSnooze } => {
   const { snoozeSpan, snoozeMax } = MECH_BUILTIN_LIMITS.quarantine;
   const { pick, by, now } = input;

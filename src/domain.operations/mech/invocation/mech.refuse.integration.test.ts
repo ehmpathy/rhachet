@@ -83,6 +83,31 @@ describe('mech.refuse', () => {
         expect(stderr).not.toContain('skill = ');
         expect(stderr).toMatchSnapshot();
       });
+      then(
+        'a skill of a package is sent to its role build, and to no file here',
+        () => {
+          const { stderr } = call({
+            line: 'crontab -e',
+            path,
+            dir: '/r/.agent/.cache/repo=surfschool/role=surfer/skill=wax.board',
+          });
+          expect(stderr).toContain(
+            'in the role build of repo=surfschool/role=surfer',
+          );
+          expect(stderr).not.toContain('mech.yml');
+        },
+      );
+      then('a skill of this repo is sent to the mech.yml of its role', () => {
+        const { stderr } = call({
+          line: 'crontab -e',
+          path,
+          dir: '/r/.agent/.cache/repo=.this/role=crew/skill=wax.board',
+        });
+        expect(stderr).toContain(
+          'declare a cron in .agent/repo=.this/role=crew/mech.yml',
+        );
+        expect(stderr).toMatchSnapshot();
+      });
     });
 
     when('[t1] a call reads, or undoes', () => {

@@ -409,7 +409,8 @@ describe('mech.gate, a keeper', () => {
       then('it runs all the same, and what it left is told of', async () => {
         const said = await gate.invoke({
           skill: TESTDB,
-          does: 'setsid sleep 341 > /dev/null &',
+          // over once that one is a `sleep`: till then it has its shell's name
+          does: 'setsid sleep 341 > /dev/null & until read -r name < /proc/$!/comm && [ "$name" = sleep ]; do :; done',
         });
         expect(said).toMatchObject({ exit: 0, verdicts: ['began', 'ended'] });
         expect(said.say).toContain('outside its box, so no limit binds it');

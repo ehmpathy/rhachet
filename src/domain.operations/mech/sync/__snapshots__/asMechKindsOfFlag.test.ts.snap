@@ -10,7 +10,7 @@ exports[`asMechKindsOfFlag refused: '' 1`] = `
 `;
 
 exports[`asMechKindsOfFlag refused: '-hook,crons' 1`] = `
-"✋ ConstraintError: --mechs has no kind named -hook
+"✋ ConstraintError: --mechs has no kind named "-hook"
 
 {
   "mechs": "-hook,crons",
@@ -19,7 +19,7 @@ exports[`asMechKindsOfFlag refused: '-hook,crons' 1`] = `
 `;
 
 exports[`asMechKindsOfFlag refused: 'cronz' 1`] = `
-"✋ ConstraintError: --mechs has no kind named cronz
+"✋ ConstraintError: --mechs has no kind named "cronz"
 
 {
   "mechs": "cronz",

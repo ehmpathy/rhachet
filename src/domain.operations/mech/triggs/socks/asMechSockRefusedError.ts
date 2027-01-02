@@ -1,14 +1,16 @@
 import { ConstraintError } from 'helpful-errors';
 
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
-import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
 import type { MechSockRecipientRef } from '@src/domain.objects/mech/MechSockEventRecord';
 import type { MechSockReply } from '@src/domain.objects/mech/MechSockReply';
 import { asMechName } from '@src/domain.operations/mech/address/asMechName';
-import { asMechQuarantineDelCall } from '@src/domain.operations/mech/text/asMechQuarantineDelCall';
+import { asMechQuarantineReasonText } from '@src/domain.operations/mech/quarantine/asMechQuarantineReasonText';
+import { asMechQuarantineSetByText } from '@src/domain.operations/mech/quarantine/asMechQuarantineSetByText';
+import { asMechQuarantineLiftNode } from '@src/domain.operations/mech/text/asMechQuarantineLiftNode';
 import { asJsonParsedOrNull } from '@src/infra/json/asJsonParsedOrNull';
 
 import { asMechSockRecipientText } from './asMechSockRecipientText';
+import type { MechSockQuarantine } from './getAllMechSockQuarantines';
 
 const { sockEventSize, sockLedgerSize, sockRate } = MECH_BUILTIN_LIMITS.socks;
 
@@ -31,10 +33,10 @@ export const asMechSockRefusedError = (input: {
   /** what the triggs on this sock want, each once */
   filters: string[];
 
-  /** whom each quarantine reaches that keeps its skills from it: none but where that is the cause */
-  reaches: MechQuarantineReach[];
+  /** each quarantine that keeps its skills from it: none but where that is the cause */
+  quarantines: MechSockQuarantine[];
 }): ConstraintError => {
-  const { recipient, clone, line, reply, tree, takers, filters, reaches } =
+  const { recipient, clone, line, reply, tree, takers, filters, quarantines } =
     input;
   const { trigg } = recipient;
   const read = asJsonParsedOrNull({ content: line.trim() });
@@ -126,13 +128,36 @@ export const asMechSockRefusedError = (input: {
         lack: `${names.join(', ')} ${names.length > 1 ? 'are' : 'is'} quarantined on ${trigg}`,
         // none is left where someone lifted it just now
         fix:
-          reaches.length === 0
+          quarantines.length === 0
             ? 'it was lifted since: send it again'
-            : `cut the cost, then del with: ${Array.from(reaches, (reach) =>
-                asMechQuarantineDelCall({ reach }),
-              ).join(' ; ')}`,
+            : quarantines
+                .flatMap(({ reach, order }) => {
+                  const lift = asMechQuarantineLiftNode({
+                    reach,
+                    reason: order ? 'known' : 'unread',
+                  });
+                  return [`${lift.text}: ${lift.below[0]}`];
+                })
+                .join(' ; '),
         more: {
           skill: reply.by,
+          ...(quarantines.length === 0
+            ? {}
+            : {
+                'quarantined by': quarantines.flatMap(({ order }) => [
+                  order
+                    ? asMechQuarantineSetByText({ order })
+                    : 'not known, since its marker cannot be read',
+                ]),
+                reason: quarantines.flatMap(({ order }) => [
+                  order
+                    ? asMechQuarantineReasonText({
+                        grounds: order.grounds,
+                        trigg: order.trigg ?? trigg,
+                      })
+                    : 'not known, since its marker cannot be read',
+                ]),
+              }),
           see: `rhx get ${trigg}`,
         },
       });

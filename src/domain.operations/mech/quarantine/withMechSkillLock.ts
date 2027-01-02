@@ -1,5 +1,5 @@
 import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMITS';
-import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import type { MechTreeOnDisk } from '@src/domain.operations/mech/tree/genMechTreeOnDisk';
 import { withFileLock } from '@src/infra/lock/withFileLock';
 
 import { asMechSkillLockPath } from './asMechSkillLockPath';
@@ -12,7 +12,7 @@ import { asMechSkillLockPath } from './asMechSkillLockPath';
  * .note = never asked for from inside itself, since it would wait on itself
  */
 export const withMechSkillLock = async <T>(
-  input: { skill: string | null; of: 'tree' | 'grove'; tree: MechTreeDir },
+  input: { skill: string | null; of: 'tree' | 'grove'; tree: MechTreeOnDisk },
   logic: () => Promise<T>,
 ): Promise<T> =>
   withFileLock(

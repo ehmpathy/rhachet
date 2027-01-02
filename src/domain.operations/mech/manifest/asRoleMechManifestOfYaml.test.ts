@@ -13,8 +13,8 @@ const asRead = (lines: string[]) =>
     by: 'role',
   });
 
-/** what binds, by the kind of fault */
-const LAST = 'what it last had, till it is fixed';
+/** what binds, by the kind of fault. where a last version decides, the parser can't know it, and says naught */
+const LAST = null;
 const PEERS = 'each other key of it, as written';
 const REPOS = "the repo's own, where .agent/budget.mech.yml has one";
 
@@ -925,7 +925,7 @@ describe('asRoleMechManifestOfYaml', () => {
   test('each fault as its author reads it', () => {
     const words = [...CASES_UNREAD, ...CASES_FAULT].flatMap((thisCase) =>
       asRead(thisCase.given).faults.flatMap((fault) => [
-        `${[fault.answer, `line ${fault.line}`, ...(fault.place ? [fault.place] : [])].join(' · ')}\n  ${fault.what}\n  meanwhile: ${fault.binds}`,
+        `${[fault.answer, `line ${fault.line}`, ...(fault.place ? [fault.place] : [])].join(' · ')}\n  ${fault.what}\n  meanwhile: ${fault.binds ?? 'as its last version decides'}`,
       ]),
     );
     expect(words).toHaveLength(CASES_UNREAD.length + CASES_FAULT.length);

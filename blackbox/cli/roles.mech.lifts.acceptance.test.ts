@@ -565,14 +565,14 @@ describe('roles.mech.lifts.acceptance', () => {
         expect(said.init.exit).toEqual(0);
         expectAsItWas();
       });
-      then('one line says what git is at, how many it left, and what is to be done', () => {
-        const line = said.init.stdout
-          .split('\n')
-          .find((one) => one.includes('git is amid a rebase · '));
-        expect(line).toContain('3 that this commit has not are left as they are');
-        expect(line).toContain('1 not installed yet');
-        expect(line).toContain('once it is over, rhx init takes away');
-        expect(scene.repo.asPlain(line ?? '')).toMatchSnapshot();
+      then('one branch says what git is at, how many it left, and what is to be done', () => {
+        // the cron's own line ends in the same words, so the branch is told by its glyph
+        const [branch = ''] =
+          /^ *└─ git is amid a rebase\n(?:.*\n){3}/m.exec(said.init.stdout) ?? [];
+        expect(branch).toContain('3 that this commit has not are left as they are');
+        expect(branch).toContain('1 not installed yet');
+        expect(branch).toContain('once it is over, rhx init takes away');
+        expect(scene.repo.asPlain(branch)).toMatchSnapshot();
       });
       then('no stop asks for an init', () => {
         expect(said.stop.exit).toEqual(0);

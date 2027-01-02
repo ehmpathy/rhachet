@@ -12,6 +12,8 @@ import { assertRoleModdedViewFresh } from './assertRoleModdedViewFresh';
 import { syncRoleModdedViews } from './syncRoleModdedViews';
 
 const REF = { repo: 'ehmpathy', role: 'mechanic' };
+const HINT_OF_STALE =
+  'run rhx init, which re-renders every boot and the view from the mod';
 
 /**
  * .what = the boot check, over the one linked role of the sample repo
@@ -131,7 +133,8 @@ describe('assertRoleModdedViewFresh', () => {
         expect(JSON.stringify(checked.error)).toContain(
           'briefs/howto.paddle-out.md',
         );
-        expect(JSON.stringify(checked.error)).toContain('run rhx init');
+        expect(JSON.stringify(checked.error)).toContain(HINT_OF_STALE);
+        expect(JSON.stringify(checked.error)).not.toContain('--hooks');
       });
 
       then(
@@ -273,7 +276,8 @@ describe('assertRoleModdedViewFresh', () => {
             expect(checked.error.message).toContain(
               'or was fixed after a refused render',
             );
-            expect(JSON.stringify(checked.error)).toContain('run rhx init');
+            expect(JSON.stringify(checked.error)).toContain(HINT_OF_STALE);
+            expect(JSON.stringify(checked.error)).not.toContain('--hooks');
           },
         );
       });

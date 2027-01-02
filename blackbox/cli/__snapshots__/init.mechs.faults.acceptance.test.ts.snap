@@ -26,7 +26,7 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
    └─ 7 faults
       ├─ .agent/budget.mech.yml:2
       │  ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
-      │  └─ meanwhile, what it last had, till it is fixed
+      │  └─ meanwhile, this repo has no budget of its own, and forbids no trigg
       ├─ .agent/repo=.this/role=any/mech.yml:2
       │  ├─ skills.tide.log.budget.time.wall
       │  ├─ "soon" is no duration. write one as 'PT15S'
@@ -34,7 +34,7 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
       ├─ .agent/repo=.this/role=any/mech.yml:3
       │  ├─ skills.dock.up.keeper
       │  ├─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
-      │  └─ meanwhile, what it last had, till it is fixed
+      │  └─ meanwhile, it is no keeper, so what it leaves alive is ended
       ├─ .agent/repo=.this/role=any/mech.yml:4
       │  ├─ trigs
       │  ├─ \`trigs\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`triggs\`?
@@ -58,7 +58,7 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
 "⚡ 7 faults in the manifests of the roles here
    ├─ .agent/budget.mech.yml:2
    │  ├─ flow sequence in block collection must be sufficiently indented and end with a ]. mend that line
-   │  └─ meanwhile, what it last had, till it is fixed
+   │  └─ meanwhile, this repo has no budget of its own, and forbids no trigg
    ├─ .agent/repo=.this/role=any/mech.yml:2
    │  ├─ skills.tide.log.budget.time.wall
    │  ├─ "soon" is no duration. write one as 'PT15S'
@@ -66,7 +66,7 @@ exports[`init.mechs.faults.acceptance given: [case1] a role with a fault of each
    ├─ .agent/repo=.this/role=any/mech.yml:3
    │  ├─ skills.dock.up.keeper
    │  ├─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
-   │  └─ meanwhile, what it last had, till it is fixed
+   │  └─ meanwhile, it is no keeper, so what it leaves alive is ended
    ├─ .agent/repo=.this/role=any/mech.yml:4
    │  ├─ trigs
    │  ├─ \`trigs\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`triggs\`?
@@ -94,7 +94,7 @@ exports[`init.mechs.faults.acceptance given: [case2] a cron whose fault is fixed
    └─ .agent/repo=.this/role=any/mech.yml:4
       ├─ triggs.cron[cron://P1W · rhx tide.log | cat]
       ├─ \`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and it has a pipe outside single quotes. what is more than that goes in the skill
-      ├─ meanwhile, what it last had, till it is fixed
+      ├─ meanwhile, it is not installed
       └─ then run rhx init
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
@@ -221,7 +221,7 @@ exports[`init.mechs.faults.acceptance given: [case3] a person who leaves kinds o
 
 exports[`init.mechs.faults.acceptance given: [case3] a person who leaves kinds out when: [t4] a kind is misspelled then: it is refused, with each kind there is, and no unit moves 1`] = `
 "
-✋ ConstraintError: --mechs has no kind named crns
+✋ ConstraintError: --mechs has no kind named "crns"
 
 {
   "hint": "name kinds by hooks, crons, socks, with a comma between them; -crons leaves crons out, and crons has them back",
@@ -236,10 +236,10 @@ exports[`init.mechs.faults.acceptance given: [case3] a person who leaves kinds o
 exports[`init.mechs.faults.acceptance given: [case4] a repo that forbids triggs of its roles when: [t0] no init has run since then: a stop asks for it, with the reason 1`] = `
 "⚡ 2 triggs not installed as declared
    ├─ cron://P1W · skill://repo=.this/role=any/skill=tide.log
-   │  ├─ .agent/budget.mech.yml forbids it, since the lagoon is closed. it is installed yet
+   │  ├─ .agent/budget.mech.yml forbids it, since the lagoon is closed. it is still installed
    │  └─ solve = run rhx init
    └─ hook://brain.onTool · rhx guard.tide
-      ├─ .agent/budget.mech.yml forbids it, since the lagoon is closed. it is installed yet
+      ├─ .agent/budget.mech.yml forbids it, since the lagoon is closed. it is still installed
       └─ solve = run rhx init
 🪝 brain.hooks.dispatch Stop blocked by the notices of rhachet
 "
@@ -322,7 +322,7 @@ exports[`init.mechs.faults.acceptance given: [case5] two actors, and a fault in 
       ├─ .agent/repo=.this/role=any/mech.yml:3
       │  ├─ skills.dock.up.keeper
       │  ├─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
-      │  └─ meanwhile, what it last had, till it is fixed
+      │  └─ meanwhile, it is no keeper, so what it leaves alive is ended
       ├─ .agent/repo=.this/role=any/mech.yml:4
       │  ├─ trigs
       │  ├─ \`trigs\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`triggs\`?
@@ -345,7 +345,7 @@ exports[`init.mechs.faults.acceptance given: [case5] two actors, and a fault in 
 exports[`init.mechs.faults.acceptance given: [case5] two actors, and a fault in the role of one when: [t2] \`actors.yml\` itself has a typo then: a stop names the file, and the one cure for it 1`] = `
 "⚡ 7 faults in the manifests of the roles here
    ├─ .agent/actors.yml:2
-   │  ├─ ConstraintError: it has invalid yaml. fix the yaml at the line the error names
+   │  ├─ it has invalid yaml. mend the line where it breaks
    │  └─ meanwhile, who carries each role is not known, so no cron and no sock of this tree runs
    ├─ .agent/repo=.this/role=any/mech.yml:2
    │  ├─ skills.tide.log.budget.time.wall
@@ -354,7 +354,7 @@ exports[`init.mechs.faults.acceptance given: [case5] two actors, and a fault in 
    ├─ .agent/repo=.this/role=any/mech.yml:3
    │  ├─ skills.dock.up.keeper
    │  ├─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
-   │  └─ meanwhile, what it last had, till it is fixed
+   │  └─ meanwhile, it is no keeper, so what it leaves alive is ended
    ├─ .agent/repo=.this/role=any/mech.yml:4
    │  ├─ trigs
    │  ├─ \`trigs\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`triggs\`?

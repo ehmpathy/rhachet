@@ -87,4 +87,34 @@ describe('setInitRoleFoci', () => {
       });
     },
   );
+
+  given(
+    '[case2] a role recorded at a subject that it declares no more, as the replay does',
+    () => {
+      const scene = useBeforeAll(async () => {
+        const dir = genTempDir({ slug: 'init-role-foci-gone' });
+        setLinkedRole({ dir, role: 'sound', bootYml: BOOT_YML_SOUND });
+        return setInitRoleFoci(
+          {
+            deltas: getRoleDeltas({ tokens: ['+sound::gone'] }),
+            rolesLinkedBefore: ['sound'],
+          },
+          new ContextCli({ cwd: dir, gitroot: dir }),
+        );
+      });
+
+      when('[t0] the focus receipt is composed', () => {
+        then('the focus never reads as applied: no boot has the role', () => {
+          const leaf = scene.lines.find((line) => line.includes('::gone'));
+          expect(leaf).toContain(
+            'and not in effect, since boot.md leaves the role out',
+          );
+        });
+
+        then('the receipt is locked', () => {
+          expect(scene.lines.join('\n')).toMatchSnapshot();
+        });
+      });
+    },
+  );
 });

@@ -17,7 +17,7 @@ exports[`hooks.dispatch/verdicts.sh given: [case4] what a settler said of it whe
 `;
 
 exports[`hooks.dispatch/verdicts.sh given: [case4] what a settler said of it when: [t1] a budget cancelled a plain hook then: an rhx inside its shell line is named as such 1`] = `
-"🪝 brain.hooks.dispatch cancelled a skill that \`npx rhx guard\` calls on hook://brain.onStop, since it went past its budget, \`time.wall\` · the rest is told at a stop
+"🪝 brain.hooks.dispatch cancelled a skill that \`npx rhx guard\` calls on hook://brain.onStop, since it went past its budget, \`time.wall\`
 "
 `;
 

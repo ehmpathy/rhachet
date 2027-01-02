@@ -13,7 +13,7 @@ exports[`roles.mech.lifts.acceptance given: [case1] a skill that three strikes q
    │  └─ __TIMESTAMP__ · <span> of time.wall PT0.3S
    ├─ solve = have it end sooner; see rhx roles mech cost --skill nap.short
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.short --trigg call --mode apply
 "
 `;
@@ -65,7 +65,13 @@ exports[`roles.mech.lifts.acceptance given: [case5] skills that reach their wall
 "
 `;
 
-exports[`roles.mech.lifts.acceptance given: [case6] a checkout that stands on an older commit when: [t1] git is amid a rebase, and an init runs then: one line says what git is at, how many it left, and what is to be done 1`] = `"   └─ git is amid a rebase · 3 that this commit has not are left as they are · 1 not installed yet · once it is over, rhx init takes away what was meant to go, and installs the rest"`;
+exports[`roles.mech.lifts.acceptance given: [case6] a checkout that stands on an older commit when: [t1] git is amid a rebase, and an init runs then: one branch says what git is at, how many it left, and what is to be done 1`] = `
+"   └─ git is amid a rebase
+      ├─ 3 that this commit has not are left as they are
+      ├─ 1 not installed yet
+      └─ once it is over, rhx init takes away what was meant to go, and installs the rest
+"
+`;
 
 exports[`roles.mech.lifts.acceptance given: [case7] a keeper on a hook that the repo limits lower when: [t3] its role can no more be read then: an init names the fault, and says what binds 1`] = `
 "🔭 search for linked roles with hooks...

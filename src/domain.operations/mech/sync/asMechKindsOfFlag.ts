@@ -36,7 +36,7 @@ export const asMechKindsOfFlag = (input: {
   if (words.length === 0 || unknown.length > 0)
     throw new ConstraintError(
       unknown.length > 0
-        ? `--mechs has no kind named ${unknown.join(', ')}`
+        ? `--mechs has no kind named ${Array.from(unknown, (word) => `"${word}"`).join(', ')}`
         : '--mechs names no kind',
       {
         mechs: flag,

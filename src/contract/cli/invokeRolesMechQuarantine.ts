@@ -6,9 +6,11 @@ import type { MechScope } from '@src/domain.objects/mech/MechScope';
 import { discoverSkillExecutables } from '@src/domain.operations/invoke/discoverSkillExecutables';
 import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAddress';
 import { asSkillAddress } from '@src/domain.operations/mech/address/asSkillAddress';
+import { asMechKeepersEndedNodes } from '@src/domain.operations/mech/keepers/asMechKeepersEndedNodes';
 import { asMechInvokerText } from '@src/domain.operations/mech/quarantine/asMechInvokerText';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
 import { asMechQuarantineReasonChecked } from '@src/domain.operations/mech/quarantine/asMechQuarantineReasonChecked';
+import { asMechQuarantineReasonNode } from '@src/domain.operations/mech/quarantine/asMechQuarantineReasonNode';
 import { asMechQuarantineSnoozeNodes } from '@src/domain.operations/mech/quarantine/asMechQuarantineSnoozeNodes';
 import { asMechReachText } from '@src/domain.operations/mech/quarantine/asMechReachText';
 import { delAllMechQuarantineOrders } from '@src/domain.operations/mech/quarantine/delAllMechQuarantineOrders';
@@ -20,7 +22,11 @@ import { getAllMechQuarantinesSeen } from '@src/domain.operations/mech/quarantin
 import { setMechQuarantineOrder } from '@src/domain.operations/mech/quarantine/setMechQuarantineOrder';
 import { setMechQuarantineSnoozed } from '@src/domain.operations/mech/quarantine/setMechQuarantineSnoozed';
 import { asMechQuarantineDelCall } from '@src/domain.operations/mech/text/asMechQuarantineDelCall';
-import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import { asMechQuarantineLiftNode } from '@src/domain.operations/mech/text/asMechQuarantineLiftNode';
+import {
+  genMechTreeOnDisk,
+  type MechTreeOnDisk,
+} from '@src/domain.operations/mech/tree/genMechTreeOnDisk';
 import { setMechSocksOfLiftedAsked } from '@src/domain.operations/mech/triggs/socks/setMechSocksOfLiftedAsked';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 import { getAllNamesWithinEditDistance } from '@src/utils/getAllNamesWithinEditDistance';
@@ -29,7 +35,6 @@ import { asCliActMode } from './asCliActMode';
 import { asIsoDurationOfFlag } from './asIsoDurationOfFlag';
 import { asMechPickOfFlags } from './asMechPickOfFlags';
 import type { ContextMechVerb } from './genContextMechVerb';
-import { getOneMechTreeDirOfVerb } from './getOneMechTreeDirOfVerb';
 import { withMechVerb } from './withMechVerb';
 
 /** what each of its verbs picks by, and how it answers */
@@ -146,18 +151,10 @@ export const invokeRolesMechQuarantine = (input: {
             nodes: done
               ? [
                   ...(seen ? [asMechQuarantineReadout({ seen, now })] : []),
-                  ...(done.keepers.changed.length > 0
-                    ? [
-                        {
-                          text: 'ended with it = all that these keepers kept up',
-                          below: done.keepers.changed.flatMap((one) => [
-                            one.tree === context.tree.tree
-                              ? one.skill
-                              : `${one.skill}, in ${one.tree}`,
-                          ]),
-                        },
-                      ]
-                    : []),
+                  ...asMechKeepersEndedNodes({
+                    changed: done.keepers.changed,
+                    tree: context.tree.tree,
+                  }),
                   ...asFaultNodes(done.keepers),
                   ...asLostNodes(done),
                 ]
@@ -225,7 +222,7 @@ export const invokeRolesMechQuarantine = (input: {
               ? [
                   {
                     text: 'still refused, by a wider one',
-                    below: widerReaches.flatMap(asReachNodesWithDel),
+                    below: wider.flatMap(asFoundNodesWithLift),
                   },
                 ]
               : []),
@@ -291,15 +288,31 @@ const asReachNodes = (reach: MechQuarantineReach): TreeNode[] => [
   { text: reach.skill ?? 'every skill', below: [asMechReachText({ reach })] },
 ];
 
-const asReachNodesWithDel = (reach: MechQuarantineReach): TreeNode[] => [
-  {
-    text: reach.skill ?? 'every skill',
-    below: [
-      asMechReachText({ reach }),
-      { text: 'del with', below: [asMechQuarantineDelCall({ reach })] },
-    ],
-  },
-];
+/** one that still refuses: why it is there too, since its lift waits for that */
+const asFoundNodesWithLift = (found: MechQuarantineFound): TreeNode[] => {
+  const { reach } = found;
+  const { order } = found.marker;
+  return [
+    {
+      text: reach.skill ?? 'every skill',
+      below: [
+        asMechReachText({ reach }),
+        ...(order
+          ? [
+              asMechQuarantineReasonNode({
+                grounds: order.grounds,
+                trigg: order.trigg ?? reach.trigg ?? 'call',
+              }),
+            ]
+          : []),
+        asMechQuarantineLiftNode({
+          reach,
+          reason: order ? 'known' : 'unread',
+        }),
+      ],
+    },
+  ];
+};
 
 /** a record that the ledger's disk would not take: the act is done, and that is told */
 const asLostNodes = (input: { lost: string | null }): TreeNode[] =>
@@ -322,17 +335,22 @@ const asScopeText = ({ scope }: { scope: MechScope }): string =>
     : `tree, ${scope.tree}`;
 
 /**
- * .what = one of these verbs, with the worktree's own dir: each reads the markers there
+ * .what = one of these verbs, with the worktree whose markers it reads
+ *
+ * .note = with no runtime dir too: a marker refuses there as well, so whoever it refuses can see it and lift it
  */
 const withVerb = async (
   input: { command: Command; flags: QuarantineFlags },
   run: (where: {
     context: ContextMechVerb;
-    tree: MechTreeDir;
+    tree: MechTreeOnDisk;
   }) => ReturnType<Parameters<typeof withMechVerb>[1]>,
 ): Promise<void> =>
   withMechVerb(input, async (context) =>
-    run({ context, tree: getOneMechTreeDirOfVerb(context) }),
+    run({
+      context,
+      tree: genMechTreeOnDisk({ gitroot: context.tree.tree }),
+    }),
   );
 
 /**

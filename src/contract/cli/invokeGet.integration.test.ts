@@ -326,6 +326,12 @@ describe('rhx get | roles triggs get | roles skills get', () => {
         expect(said.stderr).toContain('rhx roles triggs get');
         expect(said.stderr).toMatchSnapshot();
       });
+      then('a skill has no event to echo, so that is refused', async () => {
+        const said = await exec(cwd, ['get', WAX, '--output', 'echo']);
+        expect(said).toMatchObject({ status: 2, stdout: '' });
+        expect(said.stderr).toContain('--output echo is for a cron://');
+        expect(said.stderr).toMatchSnapshot();
+      });
     });
 
     when('[t2] its skills are asked for', () => {
@@ -381,6 +387,23 @@ describe('rhx get | roles triggs get | roles skills get', () => {
           'not run, since .agent/actors.yml cannot be read',
         );
         expect(said.stdout).toMatchSnapshot();
+      });
+    });
+  });
+
+  given('[case4] a repo with no trigg at all', () => {
+    const cwd = genRepo('bare');
+    when('[t0] its triggs are asked for, all of them and by kind', () => {
+      then('each list says that there is none', async () => {
+        const lists: string[] = [];
+        for (const kind of [[], ['hooks'], ['crons'], ['socks']]) {
+          const args = ['roles', 'triggs', ...kind, 'get'];
+          const said = await exec(cwd, args);
+          expect(said).toMatchObject({ status: 0, stderr: '' });
+          expect(said.stdout).toContain('runs a skill here');
+          lists.push(said.stdout);
+        }
+        expect(lists.join('\n\n')).toMatchSnapshot();
       });
     });
   });

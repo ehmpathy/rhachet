@@ -484,6 +484,15 @@ describe('execMechNotices', () => {
         expect((await seat.tell('14:07', 'later')).brain).toEqual('');
       });
     });
+    when('[t3] an event failed since its trigg is gone', () => {
+      then('that is told once, by the words of whose it was', async () => {
+        put('gh:1', { status: 'failed', cause: 'trigg-gone' });
+        const { brain } = await seat.tell('14:08', 'first');
+        expect(brain).toContain('· a trigg that is gone · for the tree');
+        expect(brain).toContain('1 event failed');
+        expect(brain).not.toContain('its trigg is gone');
+      });
+    });
   });
 
   given('[case3b] an event that failed, for a clone that is named', () => {

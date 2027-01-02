@@ -11,7 +11,7 @@ import {
   setMechKeeperBoxesOfReach,
 } from '@src/domain.operations/mech/keepers/setMechKeeperBoxesOfReach';
 import { setMechQuarantineRecorded } from '@src/domain.operations/mech/ledger/setMechQuarantineRecorded';
-import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import type { MechTreeOnDisk } from '@src/domain.operations/mech/tree/genMechTreeOnDisk';
 
 import { asMechQuarantineReasonChecked } from './asMechQuarantineReasonChecked';
 import {
@@ -35,7 +35,7 @@ export const setMechQuarantineOrder = async (
     by: MechInvoker;
     now: IsoTimeStamp;
   },
-  context: { tree: MechTreeDir },
+  context: { tree: MechTreeOnDisk },
 ): Promise<{
   order: MechQuarantineOrder;
   marker: MechMarkerWritten;
@@ -59,7 +59,7 @@ export const setMechQuarantineOrder = async (
     { skill, of: scope, tree: context.tree },
     async () => {
       const waits =
-        scope === 'tree'
+        scope === 'tree' && dir !== null
           ? daoMechQuarantineOrder.get.one({
               place: { kind: 'unwritten', runtime: dir },
               reach,

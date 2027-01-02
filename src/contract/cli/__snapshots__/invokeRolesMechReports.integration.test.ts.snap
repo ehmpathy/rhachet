@@ -4,21 +4,21 @@ exports[`rhx roles mech cost | statistics | ledger given: [case1] a worktree wit
 "⚡ roles mech cost
    ├─ scope = tree, <tree> · --scope grove reads every one on this box
    ├─ span = 7d, since <time>
-   └─ no invocation is on record here in that span · --scope grove reads every worktree on this box, and --since P30D looks further back"
+   └─ no invocation is on record here in that span · --since P30D looks further back"
 `;
 
 exports[`rhx roles mech cost | statistics | ledger given: [case1] a worktree with no invocation yet, and an empty ledger when: [t0] each report is asked then: each says so, names --scope grove, and exits 0: ledger 1`] = `
 "⚡ roles mech ledger
    ├─ scope = tree, <tree> · --scope grove reads every one on this box
    ├─ span = 1h, since <time>
-   └─ no invocation is on record here in that span · --scope grove reads every worktree on this box, and --since P30D looks further back"
+   └─ no invocation is on record here in that span · --since P30D looks further back"
 `;
 
 exports[`rhx roles mech cost | statistics | ledger given: [case1] a worktree with no invocation yet, and an empty ledger when: [t0] each report is asked then: each says so, names --scope grove, and exits 0: statistics 1`] = `
 "⚡ roles mech statistics --by skill
    ├─ scope = tree, <tree> · --scope grove reads every one on this box
    ├─ span = 24h, since <time>
-   └─ no invocation is on record here in that span · --scope grove reads every worktree on this box, and --since P30D looks further back"
+   └─ no invocation is on record here in that span · --since P30D looks further back"
 `;
 
 exports[`rhx roles mech cost | statistics | ledger given: [case1] a worktree with no invocation yet, and an empty ledger when: [t1] outside every repo then: it exits 2 and names the flag; with it, it answers: cost outside a repo 1`] = `
@@ -583,7 +583,7 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
 
 exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree with budgets, and some days of invocations when: [t0] cost is asked then: a role that no one has is refused, with the nearest 1`] = `
 "
-✋ ConstraintError: no role here is surfr
+✋ ConstraintError: no role here is named "surfr"
 
 {
   "hint": "\`rhx list\` shows each role that is linked here",
@@ -953,7 +953,7 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
    │     ├─ reason = it thrashes the disk
    │     ├─ set by = a person, by hand
    │     ├─ fix in = rhachet-roles-surfschool
-   │     └─ del with
+   │     └─ once its reason is gone, lift it with
    │        └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg cron://PT1H --mode apply
    ├─ by clone, the most cpu first
    │  ├─ no clone, so a person or a trigg · cpu 2.2s · wall 2s · 2 invocations · depth TASK 3 · 1 strike · 1 refused
@@ -980,7 +980,7 @@ exports[`rhx roles mech cost | statistics | ledger given: [case2] a worktree wit
    │     ├─ reason = it thrashes the disk
    │     ├─ set by = a person, by hand
    │     ├─ fix in = rhachet-roles-surfschool
-   │     └─ del with
+   │     └─ once its reason is gone, lift it with
    │        └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg cron://PT1H --mode apply
    ├─ by skill, the most cpu first
    │  ├─ skill://repo=surfschool/role=surfer/skill=wax.board · cpu 2.7s · wall 4s · 2 invocations · depth TASK 3 · 1 strike

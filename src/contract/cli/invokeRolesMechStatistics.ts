@@ -15,7 +15,7 @@ import { getAllMechCallNodes } from '@src/domain.operations/mech/report/getAllMe
 import { getAllMechKeepersOfRoles } from '@src/domain.operations/mech/report/getAllMechKeepersOfRoles';
 import { getOneMechReportSpan } from '@src/domain.operations/mech/report/getOneMechReportSpan';
 import { getOneMechStatistics } from '@src/domain.operations/mech/report/getOneMechStatistics';
-import { genMechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import { genMechTreeOnDisk } from '@src/domain.operations/mech/tree/genMechTreeOnDisk';
 
 import { availableParallelism } from 'node:os';
 import { asIsoDurationOfFlag } from './asIsoDurationOfFlag';
@@ -73,18 +73,14 @@ export const invokeRolesMechStatistics = (input: {
             cores: availableParallelism(),
           });
 
-          // a box with no runtime dir has no markers, and has a ledger all the same
-          const dir = genMechTreeDir({ gitroot: cli.gitroot });
-          const quarantined = dir
-            ? getAllMechQuarantinesSeen(
-                {
-                  pick: { skill: null, trigg: null, clone: null },
-                  scope: scope.kind,
-                  now,
-                },
-                { tree: dir },
-              )
-            : [];
+          const quarantined = getAllMechQuarantinesSeen(
+            {
+              pick: { skill: null, trigg: null, clone: null },
+              scope: scope.kind,
+              now,
+            },
+            { tree: genMechTreeOnDisk({ gitroot: cli.gitroot }) },
+          );
           return {
             head: `⚡ roles mech statistics --by ${by}`,
             nodes: [

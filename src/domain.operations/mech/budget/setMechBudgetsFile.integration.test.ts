@@ -229,6 +229,7 @@ describe('setMechBudgetsFile', () => {
           expect(after.faults).toHaveLength(1);
           expect(after.faults[0]?.answer).toEqual('skipped');
           expect(after.faults[0]?.what).toContain("did you mean 'tide.guard'?");
+          expect(after.faults[0]?.binds).toContain('what it last had');
         },
       );
     });
@@ -277,6 +278,9 @@ describe('setMechBudgetsFile', () => {
         expect(gone.limitsOf('*')).toEqual({
           'time.wall': '60000:repo.per.maximum',
         });
+        expect(gone.faults[0]?.binds).toEqual(
+          'its skills have the budget of this repo alone, and no trigg of it is installed',
+        );
         writeFileSync(asMechCachePath({ gitroot, of: 'manifests' }), '{"a');
         const cut = await getCompiled(repo);
         expect(cut.linesOf('per')).toEqual(gone.linesOf('per'));

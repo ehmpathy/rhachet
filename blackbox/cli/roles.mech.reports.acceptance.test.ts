@@ -26,13 +26,20 @@ const asUpkeepMasked = (text: string): string =>
 const asSkillsByName = (text: string): string =>
   text.replace(
     /(?: {3}│ {2}[├└]─ skill:.*\n(?: {3}│ {2}[│ ] {2}.*\n)*)+/g,
-    (block) =>
-      block
+    (block) => {
+      const branches = block
         .replace(/^( {3}│ {2})[├└](?=─ skill:)/gm, '$1├')
         .replace(/^( {3}│ {2}) (?= {2})/gm, '$1│')
         .split(/(?=^ {3}│ {2}├─ skill:)/m)
-        .sort()
-        .join(''),
+        .sort();
+
+      // whichever is last once sorted ends the tree, where the report's own last did
+      if (!/^ {3}│ {2}└─ skill:/m.test(block)) return branches.join('');
+      const last = (branches.at(-1) ?? '')
+        .replace(/^( {3}│ {2})├/, '$1└')
+        .replace(/^( {3}│ {2})│/gm, '$1 ');
+      return [...branches.slice(0, -1), last].join('');
+    },
   );
 
 /**

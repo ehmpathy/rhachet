@@ -348,7 +348,7 @@ exports[`rhx init under .agent/actors.yml (acceptance) given: [case8] a manifest
 ✋ ConstraintError: actors.yml has invalid yaml
 
 {
-  "hint": "fix the yaml at the line the error names",
+  "hint": "mend the line where it breaks",
   "path": "/TMP_TEST_DIR/.agent/actors.yml",
   "excerpt": [
     "Sequence item without - indicator at line 4, column 1:",

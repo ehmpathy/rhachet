@@ -99,7 +99,7 @@ exports[`actors.yml, published by a role package and adopted by a repo (journey)
 ✋ ConstraintError: published actors yml has invalid yaml
 
 {
-  "hint": "fix the yaml at the line the error names; quote each value that opens with \`@\`",
+  "hint": "mend the line where it breaks; quote each value that opens with \`@\`",
   "path": "/TMP_TEST_DIR/pkg-yaml/actors.yml",
   "excerpt": [
     "Nested mappings are not allowed in compact mappings at line 2, column 11:",

@@ -54,7 +54,7 @@ export const asRoleMechManifestSkillOfYamlNode = (input: {
         line: pair.line,
         place,
         what,
-        binds: 'what it last had, till it is fixed',
+        binds: null,
       }),
     ],
   });
@@ -122,7 +122,7 @@ export const asRoleMechManifestSkillOfYamlNode = (input: {
               line: pairKeeper?.line ?? null,
               place: `${place}.keeper`,
               what: lackOfKeeper,
-              binds: 'what it last had, till it is fixed',
+              binds: null,
             }),
           ]
         : []),

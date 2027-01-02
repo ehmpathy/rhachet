@@ -57,7 +57,7 @@ export const asRepoMechManifestTriggOfYamlNode = (input: {
         line: skipped.line ?? input.line,
         place,
         what: skipped.what,
-        binds: 'what it last had, till it is fixed',
+        binds: null,
         owner: yaml.owner,
       },
     ],

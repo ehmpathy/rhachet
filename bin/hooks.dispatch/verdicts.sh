@@ -137,7 +137,7 @@ __rhx_dispatch_verdict_skipped() {
       __rhx_dispatch_t='it was lifted since, so the next one runs'
       if __rhx_dispatch_has_marker; then
         __rhx_dispatch_marker_lift
-        __rhx_dispatch_t="to lift it, \`${__rhx_dispatch_mv}\`"
+        __rhx_dispatch_t="once its reason is gone, lift it with \`${__rhx_dispatch_mv}\`"
       fi
     fi
   fi
@@ -146,27 +146,28 @@ __rhx_dispatch_verdict_skipped() {
 
 # .what = a plain hook that a budget of its own ended: one line, as where a hook times out, which names it and the key (F238)
 # .note = its strike, and its fix, are the notice's, at this very stop or the next one. what its settler wrote is left
-#   out here, since a stop would else say each twice
+#   out here, since a stop would else say each twice. a stop points to no stop: whoever reads it is at one
 __rhx_dispatch_verdict_struck() {
   __rhx_dispatch_c=201
   __rhx_dispatch_y="it went past its budget, \`${__rhx_dispatch_w#cancelled }\`"
   __rhx_dispatch_t='the rest is told at a stop'
+  [[ "$__rhx_dispatch_event" == Stop ]] && __rhx_dispatch_t=''
   __rhx_dispatch_verdict_in_one_line cancelled
 }
 
-# .what = what we did to a plain hook ($1), as one line behind its own words: why is in y, and what comes of it in t
+# .what = what we did to a plain hook ($1), as one line behind its own words: why is in y, and what comes of it, if any, in t
 __rhx_dispatch_verdict_in_one_line() {
   __rhx_dispatch_f="$__rhx_dispatch_nm"
   [[ "$__rhx_dispatch_inner" == 1 ]] && __rhx_dispatch_f="a skill that ${__rhx_dispatch_nm} calls"
   [[ -z "$__rhx_dispatch_e" || "$__rhx_dispatch_e" == *$'\n' ]] || __rhx_dispatch_e="${__rhx_dispatch_e}"$'\n'
-  __rhx_dispatch_e="${__rhx_dispatch_e}🪝 brain.hooks.dispatch $1 ${__rhx_dispatch_f} on hook://${__rhx_dispatch_trigg}, since ${__rhx_dispatch_y} · ${__rhx_dispatch_t}"$'\n'
+  __rhx_dispatch_e="${__rhx_dispatch_e}🪝 brain.hooks.dispatch $1 ${__rhx_dispatch_f} on hook://${__rhx_dispatch_trigg}, since ${__rhx_dispatch_y}${__rhx_dispatch_t:+ · ${__rhx_dispatch_t}}"$'\n'
 }
 
 # .what = a rule that ended by itself: its own word, save a guard that crashed, whose denial is ours
 # .note = a keeper's words come by way of the journal, which may drop some. no reason at all may be one it dropped (F249)
 __rhx_dispatch_verdict_ended() {
   if (( __rhx_dispatch_c == 2 )) && [[ -z "${__rhx_dispatch_e//[[:space:]]/}" && -f "${__rhx_dispatch_base}${__rhx_dispatch_i}.keeps" ]]; then
-    __rhx_dispatch_e="✋ ConstraintError: a keeper refused, and its reason may have been lost (${__rhx_dispatch_nm})"$'\n'"   └─ reason = no word of it came back from the journal"$'\n'
+    __rhx_dispatch_e="✋ ConstraintError: a keeper refused, and its reason may have been lost (${__rhx_dispatch_nm})"$'\n'"   ├─ reason = no word of it came back from the journal"$'\n'"   └─ solve = run the rule alone with this event's payload on stdin, to see its reason"$'\n'
   fi
   [[ "$__rhx_dispatch_event" == PreToolUse ]] || return 0
   (( __rhx_dispatch_c == 0 )) && return 0

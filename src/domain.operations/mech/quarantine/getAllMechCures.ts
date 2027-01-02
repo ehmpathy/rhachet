@@ -99,9 +99,9 @@ export const getAllMechCures = async (
       const mod = getOneModOfMech({ mech }, { gitroot });
       return mod ? [{ kind: 'mod', mod } as const] : [];
     }),
-    { kind: 'init' },
     { kind: 'read', below: [...new Set([...published, ...write])] },
     { kind: 'write', below: write },
+    { kind: 'init' },
   ];
 };
 

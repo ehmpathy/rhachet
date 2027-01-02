@@ -148,7 +148,7 @@ export const asRoleMechManifestTriggOfYamlNode = (input: {
           line: lackFirst.line,
           place,
           what: Array.from(lacks, (lack) => lack.what).join('. and '),
-          binds: 'what it last had, till it is fixed',
+          binds: null,
           owner: yaml.owner,
         },
       ],

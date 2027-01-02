@@ -55,7 +55,9 @@ exports[`asRoleMechsReadout amid a merge that has a cron and a keeper out of vie
 "🔧 init
    ├─ mechs = hooks, crons, socks
    ├─ 1 trigg is as before
-   └─ git is amid a merge · 2 that this commit has not are left as they are · once it is over, rhx init takes away what was meant to go, and installs the rest
+   └─ git is amid a merge
+      ├─ 2 that this commit has not are left as they are
+      └─ once it is over, rhx init takes away what was meant to go, and installs the rest
 "
 `;
 
@@ -64,7 +66,9 @@ exports[`asRoleMechsReadout amid a rebase that has one not installed yet 1`] = `
    ├─ mechs = hooks, crons, socks
    ├─ cron://PT1H
    │  └─ skill://repo=.this/role=any/skill=git.repo.bundle · not installed yet, since git is amid a rebase
-   └─ git is amid a rebase · 1 not installed yet · once it is over, rhx init takes away what was meant to go, and installs the rest
+   └─ git is amid a rebase
+      ├─ 1 not installed yet
+      └─ once it is over, rhx init takes away what was meant to go, and installs the rest
 "
 `;
 

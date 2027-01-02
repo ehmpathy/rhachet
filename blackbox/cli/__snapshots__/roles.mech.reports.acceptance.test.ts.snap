@@ -4,7 +4,7 @@ exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill 
 "⚡ roles mech cost
    ├─ scope = tree, <tree> · --scope grove reads every one on this box
    ├─ span = 7d, since __TIMESTAMP__
-   └─ no invocation is on record here in that span · --scope grove reads every worktree on this box, and --since P30D looks further back
+   └─ no invocation is on record here in that span · --since P30D looks further back
 "
 `;
 
@@ -12,7 +12,7 @@ exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill 
 "⚡ roles mech ledger
    ├─ scope = tree, <tree> · --scope grove reads every one on this box
    ├─ span = 1h, since __TIMESTAMP__
-   └─ no invocation is on record here in that span · --scope grove reads every worktree on this box, and --since P30D looks further back
+   └─ no invocation is on record here in that span · --since P30D looks further back
 "
 `;
 
@@ -20,7 +20,7 @@ exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill 
 "⚡ roles mech statistics --by skill
    ├─ scope = tree, <tree> · --scope grove reads every one on this box
    ├─ span = 24h, since __TIMESTAMP__
-   └─ no invocation is on record here in that span · --scope grove reads every worktree on this box, and --since P30D looks further back
+   └─ no invocation is on record here in that span · --since P30D looks further back
 "
 `;
 
@@ -83,16 +83,16 @@ exports[`roles.mech.reports.acceptance given: [case1] a worktree where no skill 
    │  │  └─ call
    │  ├─ skill://repo=.this/role=any/skill=say.hello · cpu <span> · wall <span> · 2 invocations · depth <quant>
    │  │  └─ call
-   │  ├─ skill://repo=.this/role=any/skill=wax.board · cpu <span> · wall <span> · 1 invocation · depth <quant>
-   │  │  └─ call
+   │  └─ skill://repo=.this/role=any/skill=wax.board · cpu <span> · wall <span> · 1 invocation · depth <quant>
+   │     └─ call
    ├─ in the sum of this repo, the most ram first
    │  ├─ skill://repo=.this/role=any/skill=nap.long · ram <quant> at most · 1 invocation
    │  ├─ skill://repo=.this/role=any/skill=say.hello · ram <quant> at most · 2 invocations
-   │  ├─ skill://repo=.this/role=any/skill=wax.board · ram <quant> at most · 1 invocation
+   │  └─ skill://repo=.this/role=any/skill=wax.board · ram <quant> at most · 1 invocation
    ├─ in the sum of role .this/any, the most ram first
    │  ├─ skill://repo=.this/role=any/skill=nap.long · ram <quant> at most · 1 invocation
    │  ├─ skill://repo=.this/role=any/skill=say.hello · ram <quant> at most · 2 invocations
-   │  ├─ skill://repo=.this/role=any/skill=wax.board · ram <quant> at most · 1 invocation
+   │  └─ skill://repo=.this/role=any/skill=wax.board · ram <quant> at most · 1 invocation
    └─ the watch itself · cpu <span> · <share> of this box's cpu · ram <quant> at most
       ├─ invocations that ended well = <span> · 3 records
       ├─ strikes, cuts, and hooks with no gate = <span> · 1 record

@@ -44,6 +44,11 @@ const TEST_CASES: {
       'meanwhile, what it last had, till it is fixed',
     ],
   },
+  {
+    description: 'one that no one asked the last version of: no word on it',
+    fault: { ...FAULT, binds: null },
+    expected: ['budgit', '`budgit` is no key of this file'],
+  },
 ];
 
 describe('asMechFaultLines', () => {

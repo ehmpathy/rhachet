@@ -1,12 +1,24 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`mech.refuse given: [case1] the stand-ins, ahead of the real ones when: [t0] a call would start aught that outlives the skill then: a skill of this repo is sent to the mech.yml of its role 1`] = `
+"✋ ConstraintError: a skill can't call \`crontab\`, since no budget would bind what it starts
+   ├─ skill = skill://repo=.this/role=crew/skill=wax.board
+   └─ solve = declare a cron in .agent/repo=.this/role=crew/mech.yml, and run \`rhx init\`
+      ├─
+      │
+      │  triggs:
+      │    cron:
+      │      - { source: rhx get cron://PT1H --output echo, invoke: rhx <skill> }
+      │
+      ├─
+      └─ a cron has a budget and a record, and goes away with its role
+"
+`;
+
 exports[`mech.refuse given: [case1] the stand-ins, ahead of the real ones when: [t0] a call would start aught that outlives the skill then: it says which skill, and what to do in its place 1`] = `
 "✋ ConstraintError: a skill can't call \`systemctl --user start\`, since no budget would bind what it starts
    ├─ skill = skill://repo=surfschool/role=surfer/skill=wax.board
-   └─ solve = declare a cron in the mech.yml of its role, and run \`rhx init\`
-      ├─ triggs:
-      │    cron:
-      │      - { source: rhx get cron://PT1H --output echo, invoke: rhx <skill> }
+   └─ solve = declare a cron in the role build of repo=surfschool/role=surfer, and \`rhx init\` installs it
       └─ a cron has a budget and a record, and goes away with its role
 "
 `;
@@ -14,9 +26,13 @@ exports[`mech.refuse given: [case1] the stand-ins, ahead of the real ones when: 
 exports[`mech.refuse given: [case1] the stand-ins, ahead of the real ones when: [t0] a call would start aught that outlives the skill then: with no skill known, it says all the rest 1`] = `
 "✋ ConstraintError: a skill can't call \`systemctl --user start\`, since no budget would bind what it starts
    └─ solve = declare a cron in the mech.yml of its role, and run \`rhx init\`
-      ├─ triggs:
+      ├─
+      │
+      │  triggs:
       │    cron:
       │      - { source: rhx get cron://PT1H --output echo, invoke: rhx <skill> }
+      │
+      ├─
       └─ a cron has a budget and a record, and goes away with its role
 "
 `;

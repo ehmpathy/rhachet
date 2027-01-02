@@ -71,10 +71,16 @@ const asSockOf = (get: () => Repo) => {
     );
   };
 
-  /** the line that `rhx get` has of it, from its status on: `served`, `kept · its role is full`, `absent` */
+  /**
+   * the branch that `rhx get` has of it, from its status on: `served`, `kept · its role is full`, `absent`
+   *
+   * .note = by the branch, as the head of the tree says back the `--exid` it was asked for
+   */
   const statusOf = async (exid: string): Promise<string> => {
     const { stdout } = await get().rhx(['get', SOCK, '--exid', exid]);
-    const [line = ''] = stdout.split('\n').filter((one) => one.includes(exid));
+    const [line = ''] = stdout
+      .split('\n')
+      .filter((one) => one.includes(`─ ${exid} `));
     return /(kept|served|failed|absent).*$/.exec(line)?.[0] ?? '';
   };
   return {

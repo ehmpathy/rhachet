@@ -519,6 +519,31 @@ describe('hooks.dispatch, each rule under its gate', () => {
     });
   });
 
+  given('[case8.1] a rule that leaves a shell of its own behind', () => {
+    const scene = useDispatch('dispatch-shell-left');
+
+    when('[t0] that shell runs no program', () => {
+      then('it is told as that, and never as the dispatcher', async () => {
+        const said = await scene.fire({
+          rules: [
+            scene.ruleOfSkill({
+              name: 'say.hello',
+              does: 'mkfifo "$RHACHET_MECH_DIR/tide"\n( read -r -t 5 _ <> "$RHACHET_MECH_DIR/tide" ) < /dev/null > /dev/null 2>&1 &',
+            }),
+          ],
+        });
+        expect(said.code).toEqual(0);
+        await getUntilSo(() => scene.getAllRecords().length === 1);
+        expect(scene.getAllRecords()).toMatchObject([
+          {
+            outcome: { how: 'ended', exit: 0 },
+            report: { cleanup: { left: ['a shell of its own'] } },
+          },
+        ]);
+      });
+    });
+  });
+
   given('[case9] a gate that is alive, and stuck', () => {
     const scene = useBeforeAll(async () => {
       const amid = await genSampleHookDispatch({
@@ -744,7 +769,7 @@ describe('hooks.dispatch, each rule under its gate', () => {
         const bare = await stop(scene.gated, { XDG_RUNTIME_DIR: '/nowhere' });
         expect(gated.said.code).toEqual(1);
         expect(gated.said.stderr).toEqual(
-          `🪝 brain.hooks.dispatch skipped .agent/repo=.this/role=any/skills/say.hello.sh on ${trigg}, since it is quarantined · to lift it, \`rhx roles mech quarantine del --skill ${HELLO} --trigg ${trigg} --mode apply\`\n`,
+          `🪝 brain.hooks.dispatch skipped .agent/repo=.this/role=any/skills/say.hello.sh on ${trigg}, since it is quarantined · once its reason is gone, lift it with \`rhx roles mech quarantine del --skill ${HELLO} --trigg ${trigg} --mode apply\`\n`,
         );
         expect(bare.said).toMatchObject({
           code: 1,
@@ -760,7 +785,9 @@ describe('hooks.dispatch, each rule under its gate', () => {
         const { said, heard } = await stop(scene.none, {});
         expect(said.code).toEqual(1);
         expect(said.stderr).toContain('say.hello.sh');
-        expect(said.stderr).toContain('since it is quarantined · to lift it');
+        expect(said.stderr).toContain(
+          'since it is quarantined · once its reason is gone, lift it with',
+        );
         expect(heard).toEqual('peer\npeer\n');
       });
     });

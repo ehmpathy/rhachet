@@ -11,7 +11,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
    ├─ cpu share = <how it was paced>
    ├─ solve = have it end sooner; see rhx roles mech cost --skill nap.long
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.long --trigg call --mode apply
 "
 `;
@@ -55,7 +55,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
    │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
    ├─ solve = have it end sooner; see rhx roles mech cost --skill nap.long
    │  └─ raise time.wall in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.long --trigg call --mode apply
 "
 `;
@@ -72,7 +72,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
             │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
             │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
             ├─ refused = 1 call since
-            └─ del with
+            └─ once its reason is gone, lift it with
                └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.long --trigg call --mode apply
 "
 `;
@@ -89,7 +89,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
       ├─ refused = 1 call since
-      └─ del with
+      └─ once its reason is gone, lift it with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.long --trigg call --mode apply
 "
 `;
@@ -124,7 +124,7 @@ exports[`roles.mech.quarantine.acceptance given: [case1] a skill that is past it
       │  ├─ __TIMESTAMP__ · <span> of time.wall PT0.5S
       │  └─ __TIMESTAMP__ · <span> of time.wall PT0.5S
       ├─ lifted before = at __TIMESTAMP__, by a person
-      └─ del with
+      └─ once its reason is gone, lift it with
          └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=nap.long --trigg call --mode apply
 "
 `;
@@ -137,7 +137,7 @@ exports[`roles.mech.quarantine.acceptance given: [case2] a person with two workt
    ├─ quarantined by = a person, by hand, since __TIMESTAMP__
    ├─ refused by = rhx · this invocation never started
    ├─ reason = it floods the log
-   └─ solve = cure what it says, then del with
+   └─ solve = once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply
 "
 `;

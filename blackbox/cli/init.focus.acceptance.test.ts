@@ -519,6 +519,7 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
         expect(run.stderr).toContain('recorded before the role dropped it');
         expect(run.stderr).toContain('rhx init --roles +mechanic::<one of');
         expect(run.stderr).not.toContain('--hooks');
+        expect(run.stderr).not.toContain('--prep');
       });
 
       then('what it tells matches its snapshot', () => {
@@ -619,8 +620,7 @@ describe('rhx init --roles <role>::<subject> (acceptance)', () => {
       then('it names the role left out, the replay, and the fix that rewrites it', () => {
         expect(run.stderr).toContain("declares no subject 'gone'");
         expect(run.stderr).toContain('prepare:rhachet');
-        expect(run.stderr).toContain('rhx init --roles +mechanic::<one of');
-        expect(run.stderr).toContain('--prep');
+        expect(run.stderr).toContain('rhx init --prep --roles +mechanic::<one of');
       });
 
       then('what it tells matches its snapshot', () => {

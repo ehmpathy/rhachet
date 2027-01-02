@@ -1,5 +1,6 @@
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import { asShellLinesOfDetached } from '@/blackbox/.test/assets/asShellLinesOfDetached';
 import { asBashCall } from '@/blackbox/.test/infra/asBashCall';
 import { asGuard } from '@/blackbox/.test/infra/asGuard';
 import { asTriggOfEachTool } from '@/blackbox/.test/infra/asTriggOfEachTool';
@@ -614,8 +615,10 @@ describe('hooks.dispatch.mech.acceptance', () => {
   });
 
   given('[case6] a stop hook that allows, and leaves a daemon', () => {
-    const DAEMON =
-      'setsid sleep 300 < /dev/null > /dev/null 2>&1 &\necho $! > dock.pid';
+    const DAEMON = [
+      ...asShellLinesOfDetached({ name: 'dock-lights', seconds: 300 }),
+      'echo $! > dock.pid',
+    ].join('\n');
     const asMech = (skills: string[]): string[] => [
       'budget: { per: { default: { time: { wall: PT20S } } } }',
       ...skills,

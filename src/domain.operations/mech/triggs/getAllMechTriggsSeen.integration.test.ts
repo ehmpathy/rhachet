@@ -39,7 +39,7 @@ describe('getAllMechTriggsSeen', () => {
         since: asIsoTimeStamp('2026-12-29T00:00:00Z'),
         now,
       },
-      { tree: TREE, dir: null },
+      { tree: { ...TREE, dir: null } },
     );
 
   given('[case1] a skill that ran twice on one cron, within one second', () => {

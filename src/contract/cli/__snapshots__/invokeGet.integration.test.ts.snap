@@ -13,7 +13,7 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
             ├─ reason = it thrashes the disk
             ├─ set by = a person, by hand
             ├─ fix in = rhachet-roles-surfschool
-            └─ del with
+            └─ once its reason is gone, lift it with
                └─ rhx roles mech quarantine del --skill shell://repo=surfschool/role=surfer/call=0a1b2c3d --trigg hook://brain.onStop --mode apply"
 `;
 
@@ -395,9 +395,22 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
       │     ├─ reason = it thrashes the disk
       │     ├─ set by = a person, by hand
       │     ├─ fix in = rhachet-roles-surfschool
-      │     └─ del with
+      │     └─ once its reason is gone, lift it with
       │        └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg cron://PT1H --mode apply
       └─ call · last exit 2, <age> ago · wall 2s"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a skill has no event to echo, so that is refused 1`] = `
+"
+✋ ConstraintError: --output echo is for a cron:// or a sock:// address
+
+{
+  "hint": "use --output tree, or --output json",
+  "address": "skill://repo=surfschool/role=surfer/skill=wax.board"
+}
+
+[args] node,rhachet,get,skill://repo=surfschool/role=surfer/skill=wax.board,--output,echo
+"
 `;
 
 exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo with two roles, and a trigg of each kind when: [t1] one address is asked for then: a trigg that the repo forbids: why 1`] = `
@@ -419,7 +432,7 @@ exports[`rhx get | roles triggs get | roles skills get given: [case1] a repo wit
             ├─ reason = it thrashes the disk
             ├─ set by = a person, by hand
             ├─ fix in = rhachet-roles-surfschool
-            └─ del with
+            └─ once its reason is gone, lift it with
                └─ rhx roles mech quarantine del --skill skill://repo=surfschool/role=surfer/skill=wax.board --trigg cron://PT1H --mode apply"
 `;
 
@@ -473,4 +486,20 @@ exports[`rhx get | roles triggs get | roles skills get given: [case3] a repo who
    └─ cron://PT1H
       ├─ no timer of it is installed here · rhx init installs it
       └─ skill://repo=.this/role=any/skill=say.hello · not run, since .agent/actors.yml cannot be read"
+`;
+
+exports[`rhx get | roles triggs get | roles skills get given: [case4] a repo with no trigg at all when: [t0] its triggs are asked for, all of them and by kind then: each list says that there is none 1`] = `
+"🔭 roles triggs get
+   ├─ no hook is installed here · rhx init installs each
+   └─ no hook, no cron, no sock runs a skill here
+
+🔭 roles triggs hooks get
+   ├─ no hook is installed here · rhx init installs each
+   └─ no hook runs a skill here
+
+🔭 roles triggs crons get
+   └─ no cron runs a skill here
+
+🔭 roles triggs socks get
+   └─ no sock runs a skill here"
 `;

@@ -1,15 +1,8 @@
-import { getDuration, type IsoTimeStamp } from 'iso-time';
+import type { IsoTimeStamp } from 'iso-time';
 
-import { asMechCallLines } from '@src/domain.operations/mech/text/asMechCallLines';
-import { asMechFigureText } from '@src/domain.operations/mech/text/asMechFigureText';
-import { asMechQuarantineDelCall } from '@src/domain.operations/mech/text/asMechQuarantineDelCall';
-import { asCountText } from '@src/utils/asCountText';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
-import { asMechInvokerText } from './asMechInvokerText';
-import { asMechQuarantineReasonNodes } from './asMechQuarantineReasonNodes';
-import { asMechQuarantineSnoozeNodes } from './asMechQuarantineSnoozeNodes';
-import { asMechReachText } from './asMechReachText';
+import { asMechQuarantineParts } from './asMechQuarantineParts';
 import type { MechQuarantineSeen } from './getAllMechQuarantinesSeen';
 
 /**
@@ -30,42 +23,15 @@ export const asMechQuarantineReadout = (input: {
         'the next call it refuses prints the command that lifts it',
       ],
     };
-  const { reach, call, order, refused, liftedBefore, home, snooze } = seen;
+  const parts = asMechQuarantineParts({ seen, now });
   return {
-    text: reach.skill ?? 'every skill',
+    text: parts.name,
     below: [
-      asMechReachText({ reach }),
-      ...asMechCallLines({ skill: reach.skill, call }),
-      order
-        ? asSinceText({ since: order.set.occurredAt, now })
-        : 'its marker cannot be read, so it stays quarantined',
-      ...asMechQuarantineReasonNodes({ seen }),
-      ...(seen.place === 'unwritten'
-        ? ['its marker waits in ram, since the disk would not take it']
-        : []),
-      ...(refused.count > 0
-        ? [
-            `refused = ${refused.past ? 'more than ' : ''}${asCountText({ count: refused.count, of: 'call' })} since`,
-          ]
-        : []),
-      ...(liftedBefore
-        ? [
-            `lifted before = at ${liftedBefore.occurredAt}, by ${asMechInvokerText(liftedBefore)}`,
-          ]
-        : []),
-      ...(snooze ? asMechQuarantineSnoozeNodes({ snooze }) : []),
-      ...(home?.kind === 'package' ? [`fix in = ${home.from}`] : []),
-      { text: 'del with', below: [asMechQuarantineDelCall({ reach })] },
+      parts.whom,
+      ...parts.facts,
+      ...parts.reasons,
+      ...parts.more,
+      parts.lift,
     ],
   };
-};
-
-const asSinceText = (input: {
-  since: IsoTimeStamp;
-  now: IsoTimeStamp;
-}): string => {
-  const age = getDuration({
-    of: { range: { since: input.since, until: input.now } },
-  });
-  return `since ${input.since} · ${asMechFigureText({ figure: age })} ago`;
 };

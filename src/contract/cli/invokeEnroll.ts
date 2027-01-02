@@ -881,6 +881,7 @@ const performEnroll = async (input: {
         repoPath,
       }),
       rolesAwaitRepair: asRoleSlugsOfSpecDefects({ defects }),
+      rolesLeftOut: skipped.flatMap(({ ref }) => [ref.role]),
     }).forEach((line) => console.error(line));
 
   // refuse a clone that would boot into a dead shared login, before any spawn (case 2)

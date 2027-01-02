@@ -5,8 +5,8 @@ import { MECH_BUILTIN_LIMITS } from '@src/domain.objects/mech/MECH_BUILTIN_LIMIT
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
 import { asCloneAddressHuman } from '@src/domain.operations/clone/asCloneAddressHuman';
+import { asMechQuarantineParts } from '@src/domain.operations/mech/quarantine/asMechQuarantineParts';
 import { asMechQuarantineReadout } from '@src/domain.operations/mech/quarantine/asMechQuarantineReadout';
-import { asMechQuarantineReasonNodes } from '@src/domain.operations/mech/quarantine/asMechQuarantineReasonNodes';
 import { asMechQuarantineRefuser } from '@src/domain.operations/mech/quarantine/asMechQuarantineRefuser';
 import type {
   MechQuarantineNamed,
@@ -121,42 +121,16 @@ const asSnoozeEnds = (
   return isOver ? [last.range.until] : [];
 };
 
+/** by strikes or by hand, in one order: why, whom it reaches, who refuses, the rest, and the way out last */
 const asNode = (
   input: { seen: MechQuarantineNamed; sort: Sort },
   look: MechNoticeLook,
 ): TreeNode => {
   const { seen, sort } = input;
   const { reach, order, home } = seen;
-  const readout = asMechQuarantineReadout({ seen, now: look.now });
-  if (typeof readout === 'string' || !('below' in readout)) return readout;
-  const [whom = '', ...rest] = readout.below;
-  const [delWith, ...others] = rest.reverse();
-  const about = others.reverse();
-  const refusedBy = `refused by = ${asMechQuarantineRefuser({ trigg: reach.trigg })}`;
+  const parts = asMechQuarantineParts({ seen, now: look.now });
 
-  // one that someone chose: who and why first, and no word to undo it while that is so
-  const isByHand = order !== null && 'reason' in order.grounds;
-  const reasons = asMechQuarantineReasonNodes({ seen });
-  if (isByHand)
-    return {
-      text: readout.text,
-      below: [
-        ...reasons,
-        whom,
-        refusedBy,
-        ...about.filter((node) => !reasons.includes(node)),
-        ...(typeof delWith === 'object' && 'below' in delWith
-          ? [
-              {
-                text: 'lift it only once that is no longer so, with',
-                below: delWith.below,
-              },
-            ]
-          : []),
-      ],
-    };
-
-  // one that strikes set: the cost to cut, by the last of them
+  // one that strikes set has a cost to cut, by the last of them. what someone chose has naught to mend
   const strikes =
     order && 'strikes' in order.grounds ? order.grounds.strikes : [];
   const strike = strikes.at(-1);
@@ -169,16 +143,16 @@ const asNode = (
           home,
           reach,
         })
-      : delWith
-        ? [delWith]
-        : [];
+      : [parts.lift];
   const isSnoozable = sort === 'strikes' && look.moment !== 'boot';
   return {
-    text: readout.text,
+    text: parts.name,
     below: [
-      whom,
-      refusedBy,
-      ...about,
+      ...parts.reasons,
+      parts.whom,
+      `refused by = ${asMechQuarantineRefuser({ trigg: reach.trigg })}`,
+      ...parts.facts,
+      ...parts.more,
       ...cure,
       ...(isSnoozable
         ? [

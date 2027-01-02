@@ -13,7 +13,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    │  └─ 2026-12-29T[time, minute 02] · 2s of time.cpu PT1S
    ├─ solve = cut its cost; see rhx roles mech cost --skill say.hello
    │  └─ raise time.cpu in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
 "
 `;
@@ -30,7 +30,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    │  └─ 2026-12-29T[time, minute 01] · what it keeps up reached TASK 41 of its box's proc.depth TASK 40
    ├─ solve = start fewer processes at once; see rhx roles mech cost --skill say.hello
    │  └─ raise proc.depth in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --mode apply
 "
 `;
@@ -44,7 +44,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    ├─ quarantined by = @:1a2b3c4d, by hand, since 2026-12-29T[time, minute 02]
    ├─ refused by = rhx · this invocation never started
    ├─ reason = the net is down
-   └─ solve = cure what it says, then del with
+   └─ solve = once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --trigg call --mode apply
 "
 `;
@@ -57,7 +57,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    ├─ quarantined by = a person, by hand, since 2026-12-29T[time, minute 02]
    ├─ refused by = rhx · this invocation never started
    ├─ reason = it eats the disk
-   └─ solve = cure what it says, then del with
+   └─ solve = once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --scope grove --mode apply
 "
 `;
@@ -71,7 +71,7 @@ exports[`asMechQuarantineRefusedText given: [case1] a call that a quarantine tur
    ├─ quarantined by = a person, by hand, since 2026-12-29T[time, minute 02]
    ├─ refused by = rhx · this invocation never started
    ├─ reason = it loops
-   └─ solve = cure what it says, then del with
+   └─ solve = once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=say.hello --trigg call --clone @:1a2b3c4d --mode apply
 "
 `;

@@ -1,8 +1,8 @@
 import type { Command } from 'commander';
 import { ConstraintError } from 'helpful-errors';
 
-import { asMechName } from '@src/domain.operations/mech/address/asMechName';
 import { getAllMechsOfRepo } from '@src/domain.operations/mech/budget/getAllMechsOfRepo';
+import { asMechKeeperDelNodes } from '@src/domain.operations/mech/keepers/asMechKeeperDelNodes';
 import { asMechKeeperReadout } from '@src/domain.operations/mech/keepers/asMechKeeperReadout';
 import {
   type ContextMechKeeper,
@@ -14,8 +14,6 @@ import {
   getAllMechKeepersOfRoles,
   type MechKeeperFound,
 } from '@src/domain.operations/mech/report/getAllMechKeepersOfRoles';
-import { asCountText } from '@src/utils/asCountText';
-import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
 import { asMechPickOfFlags } from './asMechPickOfFlags';
 import type { ContextMechVerb } from './genContextMechVerb';
@@ -88,37 +86,14 @@ export const invokeRolesSkillsKeepers = (input: {
       if (!before) return throwNoKeeper({ skill: flags.skill });
       const { skill } = before;
       const settled = await setMechKeeperBoxShut({ skill, now }, keeper);
-      const strikes = (settled?.breaches ?? []).filter(
-        (one) => one.kind === 'strike',
-      );
-      const name = asMechName({ address: skill });
-      const nodes: TreeNode[] = [
-        before.box.kind === 'up'
-          ? 'ended = all that it kept up'
-          : 'ended = none, since naught of it was up',
-        ...(settled && settled.faults.length === 0
-          ? [`naught else can start it meanwhile · rhx ${name} does`]
-          : []),
-        ...(strikes.length > 0
-          ? [
-              {
-                text: `${asCountText({ count: strikes.length, of: 'strike' })} first, for what broke in it since anyone looked`,
-                below: [`rhx roles mech ledger --skill ${name}`],
-              },
-            ]
-          : []),
-        ...(settled && settled.faults.length > 0
-          ? [
-              {
-                text: '👉 it may come back, since not all was done',
-                below: settled.faults,
-              },
-            ]
-          : []),
-      ];
       return {
         head: '⚡ roles skills keepers del',
-        nodes: [{ text: skill, below: nodes }],
+        nodes: [
+          {
+            text: skill,
+            below: asMechKeeperDelNodes({ skill, before: before.box, settled }),
+          },
+        ],
         data: { skill, before: before.box, settled },
       };
     }),

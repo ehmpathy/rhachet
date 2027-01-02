@@ -173,16 +173,18 @@ const asMidwayNodes = (
   const waits = steps.filter(({ word }) => word === 'wait').length;
   if (!input.git || left + waits === 0) return [];
   return [
-    [
-      `git is amid a ${input.git}`,
-      ...(left > 0
-        ? [
-            `${left} that this commit has not ${left === 1 ? 'is left as it is' : 'are left as they are'}`,
-          ]
-        : []),
-      ...(waits > 0 ? [`${waits} not installed yet`] : []),
-      'once it is over, rhx init takes away what was meant to go, and installs the rest',
-    ].join(' · '),
+    {
+      text: `git is amid a ${input.git}`,
+      below: [
+        ...(left > 0
+          ? [
+              `${left} that this commit has not ${left === 1 ? 'is left as it is' : 'are left as they are'}`,
+            ]
+          : []),
+        ...(waits > 0 ? [`${waits} not installed yet`] : []),
+        'once it is over, rhx init takes away what was meant to go, and installs the rest',
+      ],
+    },
   ];
 };
 

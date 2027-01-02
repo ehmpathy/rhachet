@@ -3,6 +3,7 @@ import type { RoleDelta } from '@src/domain.objects/RoleDelta';
 import { asRoleSlugsOfSpecDefects } from '@src/domain.operations/boot/asRoleSlugsOfSpecDefects';
 import { getAllRoleSpecDefectsOfRefs } from '@src/domain.operations/boot/getAllRoleSpecDefectsOfRefs';
 import { getAllRolesAtFocusAlwaysShed } from '@src/domain.operations/boot/getAllRolesAtFocusAlwaysShed';
+import { getAllRolesAtFocusUndeclared } from '@src/domain.operations/boot/getAllRolesAtFocusUndeclared';
 import { getAllLinkedRoleRefs } from '@src/domain.operations/role/getAllLinkedRoleRefs';
 import { getRoleDeltasOfKind } from '@src/domain.operations/roles/deltas/getRoleDeltasOfKind';
 import { asRepoAmbientRoleFocusChanges } from '@src/domain.operations/roles/focus/ambient/asRepoAmbientRoleFocusChanges';
@@ -35,6 +36,10 @@ export const setInitRoleFoci = async (
 
   // name each focus change, and each `always` a focus shed
   const refsLinkedAfter = getAllLinkedRoleRefs({}, context);
+  const refsAtFocus = {
+    refs: asRoleRefsAtFocus({ refs: refsLinkedAfter, foci: recorded.foci }),
+    repoPath: context.gitroot,
+  };
   const lines = asRoleFocusReceiptLines({
     changes: asRepoAmbientRoleFocusChanges({
       rolesLinkedBefore: input.rolesLinkedBefore,
@@ -46,10 +51,12 @@ export const setInitRoleFoci = async (
         kind: 'addition',
       }),
     }),
-    alwaysShed: getAllRolesAtFocusAlwaysShed({
-      refs: asRoleRefsAtFocus({ refs: refsLinkedAfter, foci: recorded.foci }),
-      repoPath: context.gitroot,
-    }),
+    alwaysShed: getAllRolesAtFocusAlwaysShed(refsAtFocus),
+
+    // a replay may name a subject that its role declares no more: the render leaves that role out, and its
+    //   receipt, which follows, has the fix
+    rolesLeftOut: getAllRolesAtFocusUndeclared(refsAtFocus),
+
     // a role whose spec will not parse boots refs-only, so its focus reads as not yet in effect;
     //   the rerender receipt that follows names the spec and its fix
     rolesAwaitRepair: asRoleSlugsOfSpecDefects({

@@ -3,35 +3,35 @@
 exports[`asRoleMechManifestOfYaml each fault as its author reads it 1`] = `
 "unread · line 3
   \`eco.burn\` is there twice in one group. keep one
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 unread · line 2
   it starts with a tab. indent with spaces
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 unread · line 2
   it has no space after the colon. put one there
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 unread · line 2
   it has the conflict lines of a merge that was not finished. pick a side, and take those lines out
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 unread · line 2
   unexpected scalar at node end. mend that line
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 unread · line 1
   it is "to be written", where a group of keys goes, as \`budget:\`
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 unread · line 1
   it is a list, where a group of keys goes, as \`budget:\`
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 unread · line 2
   \`*small\` stands for no anchor above it. write the value itself
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 ignored · line 7 · skills.eco.burn.budget.time.cpu
   "fast" is no duration. write one as 'PT15S'
@@ -103,11 +103,11 @@ ignored · line 5 · triggs.cron[cron://P1D · rhx eco.digest].budget.proc.width
 
 ignored · line 3 · skills.use.testdb.keeper
   it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 ignored · line 1 · skills.use.testdb.keeper
   it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 ignored · line 3 · skills.eco.burn.budgets
   \`budgets\` is no key of a skill. it takes \`keeper\`, \`budget\`. did you mean \`budget\`?
@@ -115,83 +115,83 @@ ignored · line 3 · skills.eco.burn.budgets
 
 skipped · line 2 · skills.skill://repo=.this/role=any/skill=eco.burn
   the file is of one role, so a skill goes by its name there. write \`eco.burn:\`
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 2 · skills.shell://check.sh
   'shell://check.sh' is no address. a hook that is a plain command goes by the one \`rhx roles mech cost\` prints, as 'shell://repo=<repo>/role=<role>/file=<path>'
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 2 · skills
   it is a list, where a group of keys goes: each skill by its name, as \`git.repo.test:\`
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 1 · trigs
   \`trigs\` is no key of this file. it takes \`budget\`, \`skills\`, \`triggs\`. did you mean \`triggs\`?
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 5 · triggs.hooks
   \`hooks\` is no key of \`triggs\`. it takes \`hook\`, \`cron\`, \`sock\`. did you mean \`hook\`?
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 5 · triggs.hook
   it is a group of keys, where a list goes. start each trigg with \`- source:\`
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 9 · triggs.hook[hook://brain.onTool · rhx eco.lint]
   \`batch\` is no key of a trigg. it takes \`kind\`, \`source\`, \`filter\`, \`invoke\`, \`budget\`
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 6 · triggs.hook[hook://brain.onTool · rhx eco.lint]
   it has no \`filter\`. write \`filter: null\` for every event, or pick some, as \`filter: { what: 'Write|Edit', when: after }\`
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 7 · triggs.hook[hook://brain.onStop · rhx eco.lint]
   'hook://brain.onStop' has no kinds of event to pick from. write \`filter: null\`
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 7 · triggs.hook[hook://brain.onBoot · rhx eco.lint]
   \`when\` is no key of the \`filter\` of 'hook://brain.onBoot'. it takes \`what\`
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 7 · triggs.hook[hook://brain.onTool · rhx eco.lint]
   its pattern 'Write|(Edit' won't compile as a regex. write it as 'Write|Edit', or \`filter: null\` for every event
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 7 · triggs.hook[hook://brain.onTool · rhx eco.lint]
   its pattern 'mcp__\\w+' has syntax that bash and a brain read apart. write a list, as 'Write|Edit', or a plain regex, as 'mcp__.*': no \\d \\w \\s \\b, no (?…), no lazy one
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 7 · triggs.hook[hook://brain.onTool · rhx eco.lint]
   its \`when\` is "amid". it is \`before\`, \`after\`, or left out, which is each side of its call
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 7 · triggs.hook[hook://brain.onBoot · rhx eco.lint]
   its pattern 'startup' names no boot, so it would never run. a boot is \`SessionStart\`, \`PreCompact\`, \`PostCompact\`, as \`filter: { what: 'PostCompact' }\`, or \`filter: null\` for every one
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 6 · triggs.hook[hook://brain.onTools · rhx eco.lint]
   'hook://brain.onTools' is no event of the brain. did you mean 'hook://brain.onTool'?
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 8 · triggs.hook[hook://brain.onTool · rhx eco.lint | tail -5]
   \`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and it has a pipe outside single quotes. what is more than that goes in the skill
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 9 · triggs.hook[hook://brain.onTool · rhx eco.lint]
   its \`kind\` is "cron", and it is in the list of \`hook\`. take the key out: the list says it
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 5 · triggs.cron[cron://P1D · rhx eco.digest]
   a cron has no \`filter\`, since each tick is alike. take it out
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 3 · triggs.cron[no source · no invoke]
   it has no \`source\`. write one, as \`source: rhx get cron://PT1H --output echo\`. and it has no \`invoke\`. write one, as \`invoke: rhx git.repo.bundle\`
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 3 · triggs.cron[no source · no invoke]
   it is "rhx eco.digest", where a group of keys goes: \`source\`, \`invoke\`
-  meanwhile: what it last had, till it is fixed
+  meanwhile: as its last version decides
 
 skipped · line 5 · triggs.cron[cron://P1D · rhx eco.digest]
   a trigg above it has the same \`source\` and \`invoke\`, so both would run for one event. widen the \`filter\` of the one above, and take this one out

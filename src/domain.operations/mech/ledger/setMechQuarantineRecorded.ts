@@ -3,7 +3,7 @@ import type { IsoTimeStamp } from 'iso-time';
 import type { MechInvoker } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechQuarantineReach } from '@src/domain.objects/mech/MechQuarantineOrder';
 import type { MechQuarantineRecord } from '@src/domain.objects/mech/MechQuarantineRecord';
-import type { MechTreeDir } from '@src/domain.operations/mech/tree/genMechTreeDir';
+import type { MechTreeOnDisk } from '@src/domain.operations/mech/tree/genMechTreeOnDisk';
 import { asDiskRefusalOrNull } from '@src/infra/filesystem/asDiskRefusalOrNull';
 
 import { asMechRecordText } from './asMechRecordText';
@@ -25,7 +25,7 @@ export const setMechQuarantineRecorded = async (
     occurredAt: IsoTimeStamp;
     now: IsoTimeStamp;
   },
-  context: { tree: MechTreeDir },
+  context: { tree: MechTreeOnDisk },
 ): Promise<{ lost: string | null }> => {
   const { act, order, by, occurredAt, now } = input;
   const { skill, trigg, tree, clone } = order;
@@ -51,7 +51,11 @@ export const setMechQuarantineRecorded = async (
         },
       },
     });
-    if (check === 'due') await setMechLedgerWithinLimit({ now }, context);
+
+    // a shell with no runtime dir has no lock of the ledger to take, so its size is seen to by the next that has one
+    const { dir } = context.tree;
+    if (check === 'due' && dir !== null)
+      await setMechLedgerWithinLimit({ now }, { tree: { dir } });
     return { lost: null };
   } catch (error) {
     const lost = asDiskRefusalOrNull({ error });

@@ -1,5 +1,6 @@
 import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
+import { asShellLinesOfDetached } from '@/blackbox/.test/assets/asShellLinesOfDetached';
 import { asMechLedgerReachMasked } from '@/blackbox/.test/infra/asMechLedgerReachMasked';
 import { asMechReportFigureless } from '@/blackbox/.test/infra/asMechReportFigureless';
 import {
@@ -314,8 +315,10 @@ describe('roles.mech.walks.acceptance', () => {
     const repo = useRepo({
       slug: 'leave',
       skills: {
-        'tide.feed':
-          'setsid sleep 300 > /dev/null 2>&1 < /dev/null &\necho "the feed is up"',
+        'tide.feed': [
+          ...asShellLinesOfDetached({ name: 'tide-feed-81', seconds: 300 }),
+          'echo "the feed is up"',
+        ].join('\n'),
       },
       mech: ['skills:', '  tide.feed: { budget: { time: { wall: PT10S } } }'],
     });
@@ -327,7 +330,11 @@ describe('roles.mech.walks.acceptance', () => {
           does: 'they call it',
           move: { type: ['tide.feed'] },
           exit: 0,
-          says: ['left a process alive', 'sleep 300', 'keeper: { reason:'],
+          says: [
+            'left a process alive',
+            'tide-feed-81 300',
+            'keeper: { reason:',
+          ],
         },
         {
           ...INIT_FINE,

@@ -18,6 +18,8 @@ const TCP_LISTENS: &str = "0A";
 const COMMAND_MOST: usize = 2048;
 /// the most processes that are told of one node
 const PROCS_MOST: usize = 32;
+/// how a shell that runs no program of its own is told
+const OWN_SHELL: &str = "a shell of its own";
 
 pub struct Proc {
     pub pid: i32,
@@ -29,16 +31,22 @@ pub struct Proc {
     pub listens: Vec<String>,
 }
 
+/// its command line, word by word. none: it is over, or is the kernel's own
+fn words_of(pid: i32) -> Vec<String> {
+    let line = fs::read(format!("/proc/{pid}/cmdline")).unwrap_or_default();
+    let mut words = Vec::new();
+    for word in line
+        .split(|byte| *byte == 0)
+        .filter(|word| !word.is_empty())
+    {
+        words.push(String::from_utf8_lossy(word).into_owned());
+    }
+    words
+}
+
 impl Proc {
-    fn of(pid: i32) -> Option<Proc> {
-        let line = fs::read(format!("/proc/{pid}/cmdline")).ok()?;
-        let mut words = Vec::new();
-        for word in line
-            .split(|byte| *byte == 0)
-            .filter(|word| !word.is_empty())
-        {
-            words.push(String::from_utf8_lossy(word).into_owned());
-        }
+    pub fn of(pid: i32) -> Option<Proc> {
+        let words = words_of(pid);
         if words.is_empty() {
             return None;
         }
@@ -57,6 +65,15 @@ impl Proc {
             .filter_map(Proc::of)
             .take(PROCS_MOST)
             .collect()
+    }
+
+    /// a fork has the command line of whoever it came from, till it runs a program. a hook's rule is a fork of its
+    /// dispatcher, so a shell that the rule forks would be told as that dispatcher: here it is told as what it is
+    pub fn told_apart_from(mut self, dispatcher: &Proc) -> Proc {
+        if self.words == dispatcher.words {
+            self.words = vec![OWN_SHELL.to_string()];
+        }
+        self
     }
 
     /// its program and the one word after it: never the whole line, since a secret may be among its args

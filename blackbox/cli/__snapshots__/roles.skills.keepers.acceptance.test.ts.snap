@@ -91,7 +91,7 @@ exports[`roles.skills.keepers.acceptance given: [case1] a skill that keeps a con
    │  └─ __TIMESTAMP__ · what it keeps up broke its box's iron.ram.size MiB 64, and the kernel ended TASK 1 of it
    ├─ solve = have less in memory at once: stream a file, never read it whole; see rhx roles mech cost --skill use.testdb
    │  └─ raise iron.ram.size in .agent/repo=.this/role=any/mech.yml last, and only with a measured figure as its reason
-   └─ then lift the quarantine with
+   └─ once its reason is gone, lift it with
       └─ rhx roles mech quarantine del --skill skill://repo=.this/role=any/skill=use.testdb --trigg call --mode apply
 "
 `;
@@ -138,7 +138,7 @@ exports[`roles.skills.keepers.acceptance given: [case2] words that name no keepe
 
 exports[`roles.skills.keepers.acceptance given: [case2] words that name no keeper when: [t1] the skills are asked for, and none is a keeper then: a role that is not here has none, and the fix is named 1`] = `
 "
-✋ ConstraintError: no role here is nobody
+✋ ConstraintError: no role here is named "nobody"
 
 {
   "hint": "\`rhx list\` shows each role that is linked here",
@@ -218,6 +218,34 @@ exports[`roles.skills.keepers.acceptance given: [case2] words that name no keepe
 }
 
 [args] roles,skills,keepers,del,--skill,say.hello
+
+"
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case3] a shell with no runtime dir, where no keeper can be when: [t0] its keepers are asked for, and one is to be ended then: each is refused, and how to have a runtime dir is named 1`] = `
+"
+✋ ConstraintError: budgets, crons, and socks need ubuntu
+
+{
+  "hint": "on ubuntu, make one that stays with: loginctl enable-linger",
+  "lack": "a runtime dir of your own, as systemd makes one at each login"
+}
+
+[args] roles,skills,keepers,get
+
+"
+`;
+
+exports[`roles.skills.keepers.acceptance given: [case3] a shell with no runtime dir, where no keeper can be when: [t0] its keepers are asked for, and one is to be ended then: each is refused, and how to have a runtime dir is named 2`] = `
+"
+✋ ConstraintError: budgets, crons, and socks need ubuntu
+
+{
+  "hint": "on ubuntu, make one that stays with: loginctl enable-linger",
+  "lack": "a runtime dir of your own, as systemd makes one at each login"
+}
+
+[args] roles,skills,keepers,del,--skill,tide.feed
 
 "
 `;

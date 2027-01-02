@@ -21,6 +21,16 @@ import {
   invokeRhachetCliBinary,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
 
+/**
+ * .what = a refusal, with the version of the rhachet under test masked
+ * .why = a fault of a `mech.yml` names the rhachet that wrote it, so each release would move the snapshot
+ */
+const asRefusalMasked = (stderr: string): string =>
+  asSnapshotSafe(stderr).replace(
+    /rhachet \S+ wrote this file/g,
+    'rhachet <version> wrote this file',
+  );
+
 describe('rhachet repo introspect', () => {
   given('[case0] --help is invoked', () => {
     when('[t0] repo introspect --help', () => {
@@ -857,7 +867,7 @@ exports.getRoleRegistry = () => registry;
         });
 
         then('the whole refusal matches its snapshot', () => {
-          expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+          expect(asRefusalMasked(result.stderr)).toMatchSnapshot();
         });
       }),
     );
@@ -889,7 +899,7 @@ exports.getRoleRegistry = () => registry;
       });
 
       then('the whole refusal matches its snapshot', () => {
-        expect(asSnapshotSafe(result.stderr)).toMatchSnapshot();
+        expect(asRefusalMasked(result.stderr)).toMatchSnapshot();
       });
     });
   });
