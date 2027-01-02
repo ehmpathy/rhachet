@@ -42,7 +42,7 @@ export const execDockerRelay = async (input: {
 }): Promise<{
   socket: string;
 
-  /** by id or by name, as the calls had it */
+  /** by exid or by name, as the calls had it */
   getAllNamed: () => string[];
   close: () => Promise<void>;
 }> => {

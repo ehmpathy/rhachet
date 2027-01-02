@@ -1,7 +1,7 @@
 import type { MechNoticeFact } from '@src/domain.objects/mech/MechNoticeFact';
-import { getOneCloneByRef } from '@src/domain.operations/clone/getOneCloneByRef';
 import { asMechSockCauseText } from '@src/domain.operations/mech/triggs/socks/asMechSockCauseText';
 import { asMechSockForCloneFlag } from '@src/domain.operations/mech/triggs/socks/asMechSockForCloneFlag';
+import { getOneMechSockCloneOfSerial } from '@src/domain.operations/mech/triggs/socks/getOneMechSockCloneOfSerial';
 import { asCountText } from '@src/utils/asCountText';
 
 import { asMechSockPairAbout } from './asMechSockPairAbout';
@@ -36,18 +36,17 @@ export const getAllMechNoticesOfEventsFailed = (
     const isCloneGone =
       clone !== null &&
       !look.view.clones.some(({ serial }) => serial === clone);
+    const cloneSeen =
+      clone === null
+        ? null
+        : getOneMechSockCloneOfSerial({
+            repoPath: look.cli.gitroot,
+            serial: clone,
+          });
     const forClone = asMechSockForCloneFlag({
       clone,
       found:
-        clone === null || isCloneGone
-          ? null
-          : {
-              slug:
-                getOneCloneByRef({
-                  repoPath: look.cli.gitroot,
-                  ref: { by: 'serial', serial: clone },
-                })?.slug ?? null,
-            },
+        cloneSeen === null || isCloneGone ? null : { slug: cloneSeen.slug },
     })
       .flatMap((flag) => [` ${flag}`])
       .join('');
@@ -73,7 +72,7 @@ export const getAllMechNoticesOfEventsFailed = (
         said: {
           kind: 'node',
           node: {
-            text: `${asMechSockPairText({ pair })} · ${asCountText({ count: failed.length, of: 'event' })} failed`,
+            text: `${asMechSockPairText({ pair, clone: cloneSeen })} · ${asCountText({ count: failed.length, of: 'event' })} failed`,
             below: [
               `the last one's reason = ${last.at.cause ? asMechSockCauseText({ cause: last.at.cause }) : 'not known'}`,
               ...asMechSockPrintedNodes({ at: last.at }),

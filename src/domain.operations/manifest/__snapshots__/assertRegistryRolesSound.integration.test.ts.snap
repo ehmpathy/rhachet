@@ -25,5 +25,14 @@ exports[`assertRegistryRolesSound (integration) given: [case2] a package with te
    │     └─ the role has no skill 'say.helo'. did you mean 'say.hello'?
    └─ lifeguard
       └─ mech.triggs.cron[cron://PT1H · rhx reef.count]
-         └─ no role here has a skill 'reef.count'. \`rhx list\` shows each one. if it is of another package, say which, by \`--repo\`"
+         └─ no role here has a skill 'reef.count'. \`rhx list\` shows each one. if it is of another package, say which, by \`--repo\`
+
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer",
+    "coach",
+    "lifeguard"
+  ]
+}"
 `;

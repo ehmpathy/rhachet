@@ -1,8 +1,8 @@
+import { asErrorHeadline } from '@src/infra/errors/asErrorHeadline';
 import { asTreeBranchLines } from '@src/utils/asTreeBranchLines';
 import { getOneTreeElbow } from '@src/utils/getOneTreeElbow';
 import { getOneTreeSpine } from '@src/utils/getOneTreeSpine';
 
-import { asErrorHeadline } from './asErrorHeadline';
 import { asRoleModFaultFix } from './asRoleModFaultFix';
 import { asRoleModFaultLabel } from './asRoleModFaultLabel';
 import { asRoleModFaultsSortedByRole } from './asRoleModFaultsSortedByRole';

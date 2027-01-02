@@ -1,4 +1,5 @@
-import { asErrorHeadline } from './asErrorHeadline';
+import { asErrorHeadline } from '@src/infra/errors/asErrorHeadline';
+
 import { asRoleModFaultFix } from './asRoleModFaultFix';
 import { asRoleModFaultLabel } from './asRoleModFaultLabel';
 

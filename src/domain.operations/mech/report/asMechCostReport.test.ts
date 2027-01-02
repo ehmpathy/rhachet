@@ -1,10 +1,10 @@
+import { genSampleMechBoxUse as asBox } from '@src/.test/assets/genSampleMechBoxUse';
 import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
 import {
   MECH_BUDGET_KEYS_LISTED,
   type MechBudgetKey,
   type MechBudgetValues,
 } from '@src/domain.objects/mech/MechBudgetKey';
-import type { MechBoxUse } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
 import type { MechBudgetChosen } from '@src/domain.operations/mech/budget/getAllMechBudgetsChosen';
 import type { MechBudgetLimits } from '@src/domain.operations/mech/budget/getOneMechBudgetForInvocation';
@@ -68,17 +68,6 @@ const getKey = (
     box: keys?.find(({ of }) => of === 'box') ?? null,
   };
 };
-
-const asBox = (input: Partial<MechBoxUse> = {}): MechBoxUse => ({
-  node: 'b007.7',
-  time: { cpu: 'PT10S' },
-  iron: {
-    ram: { size: { now: 'MiB 900', max: 'MiB 950', cache: 'MiB 10' } },
-  },
-  proc: { depth: { now: 'TASK 30', max: 'TASK 30' } },
-  slowed: { byBudget: {} },
-  ...input,
-});
 
 describe('asMechCostReport', () => {
   test('each key has a figure of a plain skill, with no budget anywhere', () => {

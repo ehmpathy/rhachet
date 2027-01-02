@@ -74,6 +74,13 @@ exports[`test.under-unit-config given: [case2] a caller makes a fixable mistake 
 "
 `;
 
+exports[`test.under-unit-config given: [case2] a caller makes a fixable mistake when: [t7] an --under leads out of the repo then: it refuses, and looks at no file out there 1`] = `
+"✋ ConstraintError: --under leaves the repo: ..
+   ├─ ran = rhx test.under-unit-config --under ..
+   └─ see = rhx test.under-unit-config --help
+"
+`;
+
 exports[`test.under-unit-config given: [case3] the dispatcher passes its own args through when: [t1] a dispatcher arg arrives with no value then: it refuses with exit 2, the class, and a pointer to help 1`] = `
 "✋ ConstraintError: --repo needs a value
    ├─ ran = rhx test.under-unit-config --repo

@@ -1,5 +1,6 @@
 import { asIsoTimeStamp } from 'iso-time';
 
+import { genSampleMechBoxUse } from '@src/.test/assets/genSampleMechBoxUse';
 import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
 import type {
   MechInvocationReport,
@@ -211,13 +212,11 @@ describe('genMechSumsTally', () => {
     const tally = genMechSumsTally({ scope: HERE });
     const asLook = (now: IsoQuant<'B'>, depth: IsoQuant<'TASK'>) => ({
       observedAt: genSampleMechRecord({ at: '14:00' }).observedAt,
-      box: {
-        node: 'b007.7',
+      box: genSampleMechBoxUse({
         time: { cpu: null },
         iron: { ram: { size: { now, max: now, cache: null } } },
         proc: { depth: { now: depth, max: depth } },
-        slowed: { byBudget: {} },
-      },
+      }),
     });
     const skill = 'skill://repo=surfschool/role=surfer/skill=wax.board';
     tally.addBoxNow({ skill, look: asLook('MiB 880', 'TASK 9') });

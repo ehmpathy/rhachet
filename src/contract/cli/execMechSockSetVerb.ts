@@ -16,6 +16,7 @@ import { asMechSockRefusedError } from '@src/domain.operations/mech/triggs/socks
 import { asMechSockReplyLine } from '@src/domain.operations/mech/triggs/socks/asMechSockReplyLine';
 import { getAllMechSockClones } from '@src/domain.operations/mech/triggs/socks/getAllMechSockClones';
 import { getAllMechSockQuarantineReaches } from '@src/domain.operations/mech/triggs/socks/getAllMechSockQuarantineReaches';
+import { getOneMechSockCloneOfSerial } from '@src/domain.operations/mech/triggs/socks/getOneMechSockCloneOfSerial';
 import { setMechSockEvent } from '@src/domain.operations/mech/triggs/socks/setMechSockEvent';
 import { setMechSockEventsAgain } from '@src/domain.operations/mech/triggs/socks/setMechSockEventsAgain';
 import { setMechSocksAsked } from '@src/domain.operations/mech/triggs/socks/setMechSocksAsked';
@@ -111,6 +112,13 @@ const setOneEventSent = async (
   if (reply.word !== 'refused') return;
   throw asMechSockRefusedError({
     ...{ recipient, line, reply },
+    clone:
+      recipient.clone === null
+        ? null
+        : getOneMechSockCloneOfSerial({
+            repoPath: context.cli.gitroot,
+            serial: recipient.clone,
+          }),
     tree: tree.tree,
     ...(CAUSES_OF_WHO.includes(reply.cause)
       ? await getWhoIsOnSock({ recipient }, context)

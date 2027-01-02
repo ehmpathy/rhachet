@@ -34,7 +34,7 @@ exports[`getAllMechNotices given: [case2] an invocation of a cron, with no wall 
 
 exports[`getAllMechNotices given: [case3] a box whose systemd does not answer when: [t0] a cron needs it then: the person is told, and no init is asked for 1`] = `
 "└─ 1 trigg here cannot be woken, since systemd of this person's own does not answer
-   ├─ it said = systemctl did not start
+   ├─ it said = MalfunctionError: systemctl did not start
    └─ solve = have one up, with \`loginctl enable-linger\`, then run rhx init"
 `;
 

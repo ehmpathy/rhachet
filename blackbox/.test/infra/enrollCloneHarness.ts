@@ -106,6 +106,8 @@ export const readStubEnvDumped = async (input: {
   leaf: string | null;
   disableClaudeMds: string | null;
   addDirClaudeMd: string | null;
+  mechKeys: string | null;
+  path: string | null;
 }> => {
   // find the enrolled actor: the one hash actor, else the repo actor
   const actorsDir = join(input.dir, '.agent/.actors');
@@ -147,6 +149,8 @@ export const readStubEnvDumped = async (input: {
     leaf: asField('leaf'),
     disableClaudeMds: asField('disableClaudeMds'),
     addDirClaudeMd: asField('addDirClaudeMd'),
+    mechKeys: asField('mechKeys'),
+    path: asField('path'),
   };
 };
 

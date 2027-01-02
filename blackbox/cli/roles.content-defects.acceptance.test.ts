@@ -421,8 +421,11 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
   given('[case7.1] a brief that quotes the boundary literal, booted as a ref only', () => {
     const scene = useBeforeAll(async () => {
       const repo = genRepoWithRoleContentDefect({ kind: 'boundary-literal' });
-      // no boot.yml: the brief boots as a path-only ref, so its body never reaches the corpus
-      rmSync(join(repo.dir, '.agent', 'repo=.this', 'role=any', 'boot.yml'));
+      // its boot.yml says it as a ref: a path alone boots, so its body never reaches the corpus
+      writeFileSync(
+        join(repo.dir, '.agent', 'repo=.this', 'role=any', 'boot.yml'),
+        'briefs:\n  ref:\n    - briefs/core.md\n',
+      );
       return repo;
     });
 
@@ -559,7 +562,7 @@ describe('rhx roles, content defects are held at the stop and never refuse (acce
         const receipt = asRoleContentDefectReceiptBlock({ output: run.stderr });
         expect(receipt).toContain(pathNamed);
         expect(receipt).not.toContain('no stop sweep is armed');
-        expect(receipt).toContain('a stop holds until each owned row is repaired');
+        expect(receipt).toContain('a stop holds until each owned one is repaired');
       });
 
       then('the armed receipt is locked: it announces the hold the stop below prints', () => {

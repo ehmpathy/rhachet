@@ -25,6 +25,7 @@ import { getAllCostRows } from '@src/domain.operations/boot/getAllCostRows';
 import { getAllLinkedRoleContentDefects } from '@src/domain.operations/boot/getAllLinkedRoleContentDefects';
 import type { BootSpecCost } from '@src/domain.operations/boot/getAllRepoBootSpecCosts';
 import { getAllRepoBootSpecCosts } from '@src/domain.operations/boot/getAllRepoBootSpecCosts';
+import { getAllRepoThisBootFaults } from '@src/domain.operations/boot/getAllRepoThisBootFaults';
 import { getAllRepoThisRoleContentDefects } from '@src/domain.operations/boot/getAllRepoThisRoleContentDefects';
 import { getAllSpecsOverBudget } from '@src/domain.operations/boot/getAllSpecsOverBudget';
 import { getOneBootSource } from '@src/domain.operations/boot/getOneBootSource';
@@ -121,8 +122,9 @@ const invokeRolesCostForHook = async (input: {
   // the five facts the sweep refuses a stop for, each checked only where the repo declares it
   //   (`rule.require.narrow-hooks-to-their-relevance`): an owned boot past its cap, an owned role
   //   that no boot has, an owned role whose content a birth set aside, a mod pin past its role, and
-  //   a mod fault. an owned content defect needs no declaration: a stop that runs at all checks it
-  //   (`rule.forbid.content-checks-that-halt-enroll`)
+  //   a mod fault. an owned content defect (`rule.forbid.content-checks-that-halt-enroll`) and an owned
+  //   role with no boot need no declaration: each is one that is not there, so a stop that runs at all
+  //   checks both
   const relevance = getOneStopSweepRelevance({ gitroot: cwd });
   const {
     over,
@@ -132,7 +134,7 @@ const invokeRolesCostForHook = async (input: {
     ? await genOneRepoThisBootBudgetVerdict({ cwd })
     : {
         over: [],
-        faults: [],
+        faults: await getAllRepoThisBootFaults({ cwd }),
         defects: await getAllRepoThisRoleContentDefects({ cwd }),
       };
 
@@ -424,6 +426,7 @@ export const invokeRolesCost = ({ command }: { command: Command }): void => {
           `--since cannot be used with ${ofBootAlone.join(' or ')}`,
           {
             since: opts.since,
+            passed: ofBootAlone,
             hint: 'a boot has no span. drop --since, or ask of a role: roles cost --role <slug>',
           },
         );

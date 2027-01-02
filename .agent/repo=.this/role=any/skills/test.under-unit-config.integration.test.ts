@@ -133,6 +133,16 @@ describe('test.under-unit-config', () => {
       });
     });
 
+    when('[t7] an --under leads out of the repo', () => {
+      const result = runSkill({ args: ['--under', '..'] });
+
+      then('it refuses, and looks at no file out there', () => {
+        expect(result.status).toEqual(2);
+        expect(result.stderr).toContain('--under leaves the repo: ..');
+        expect(result.stderr).toMatchSnapshot();
+      });
+    });
+
     when('[t4] a flag is handed where --file wants its value', () => {
       const result = runSkill({ args: ['--file', '--name', 'foo'] });
 

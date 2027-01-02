@@ -7,9 +7,21 @@ const TEST_CASES = [
     expect: 'for the tree',
   },
   {
-    description: 'a clone is read by its short serial',
-    given: { clone: '5c1f09aa-0000-4000-8000-000000000000' },
+    description: 'a clone with no slug is read by its short serial',
+    given: {
+      clone: { serial: '5c1f09aa-0000-4000-8000-000000000000', slug: null },
+    },
     expect: 'for @:5c1f09aa',
+  },
+  {
+    description: 'a named clone is read by its slug',
+    given: {
+      clone: {
+        serial: '5c1f09aa-0000-4000-8000-000000000000',
+        slug: 'driver',
+      },
+    },
+    expect: 'for @:driver',
   },
 ];
 

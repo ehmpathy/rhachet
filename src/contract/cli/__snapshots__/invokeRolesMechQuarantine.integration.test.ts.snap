@@ -354,7 +354,8 @@ exports[`rhx roles mech quarantine given: [case2] a person who saw a skill thras
 ✋ ConstraintError: unknown --mode "go"
 
 {
-  "hint": "use --mode plan, the default, which changes naught, or --mode apply"
+  "hint": "use --mode plan, the default, which changes naught, or --mode apply",
+  "mode": "go"
 }
 
 [args] node,rhachet,mech,quarantine,set,--skill,say.hello,--trigg,cron://PT1H,--reason,it thrashes the disk,--mode,go

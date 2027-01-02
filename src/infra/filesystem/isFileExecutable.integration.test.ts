@@ -27,8 +27,8 @@ describe('isFileExecutable', () => {
     mkdirSync(join(dir, 'sub'));
 
     when('[t0] each is asked of', () => {
-      then('a dir may be entered, so it is true', () => {
-        expect(isFileExecutable({ path: join(dir, 'sub') })).toEqual(true);
+      then('a dir may be entered and not run, so it is false', () => {
+        expect(isFileExecutable({ path: join(dir, 'sub') })).toEqual(false);
       });
       then('an absent path is no refusal of access, so it throws', async () => {
         const error = await getError(async () =>

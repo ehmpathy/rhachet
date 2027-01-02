@@ -25,6 +25,8 @@ export {
   CloneInmem as Clone,
   type CloneRunOp,
 } from '@src/domain.objects/CloneInmem';
+// the budget that a trigg and a skill have
+export { MechBudget } from '@src/domain.objects/mech/MechBudget';
 // what a role's build writes of its mechs, under `Role.mech`
 export type {
   MechManifestBudget,

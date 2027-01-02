@@ -26,7 +26,7 @@ export const asMechNodeMax = (input: {
     const nows = looks.flatMap(({ now }) => (now === null ? [] : [now]));
     const tops = looks.flatMap(({ max }) => (max === null ? [] : [max]));
     const top = asMost({ of: tops });
-    if (top !== null && Math.min(...tops) < top)
+    if (top !== null && tops.some((one) => one < top))
       return [{ seen: top, neverPast: null }];
     const seen = asMost({ of: nows });
     if (seen === null) return [];

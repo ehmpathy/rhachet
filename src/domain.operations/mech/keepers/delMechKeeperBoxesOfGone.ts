@@ -52,7 +52,7 @@ export interface MechBoxOfGoneLeft extends MechBoxOfGone {
  *   too, with no limits
  *
  * .note = each is masked first. its mask and its drop-in stay for as long as an engine has aught that names
- *   it: that engine would have the slice made anew, uncapped. the engines are asked once, for all of them
+ *   it: that engine would have the slice made anew, with no limit. the engines are asked once, for all of them
  * .note = of this worktree, a box is gone where its flat file, just compiled, has it no more. what a fault
  *   hides keeps its last line there, so a role that can't be read for now loses naught (F230)
  * .note = `among: 'trees'` leaves this worktree's own alone, as amid a rebase, which takes files away for a

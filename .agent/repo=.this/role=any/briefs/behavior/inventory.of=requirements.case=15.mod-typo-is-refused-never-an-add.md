@@ -7,7 +7,7 @@ part of the [requirements inventory](./inventory.of=requirements._.md).
 - a mod file at a path the role does not hold, and that no `say` / `ref` glob names, is refused —
   never rendered as an add. the refusal names the nearest held path
 - a `not` that matches no held file is refused, and names the nearest held path
-- a fixed typo plus `rhx init --hooks` renders the mod as meant
+- a fixed typo plus `rhx init` renders the mod as meant
 
 ## .clamp
 

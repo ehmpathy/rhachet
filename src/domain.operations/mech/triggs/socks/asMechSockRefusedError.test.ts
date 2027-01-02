@@ -10,6 +10,7 @@ const asWords = (
 ): string =>
   asMechSockRefusedError({
     recipient: { trigg: 'sock://github.events', clone: null },
+    clone: null,
     line: '{"exid":"gh:1","body":null}',
     reply: { word: 'refused', cause, by: [] },
     ...{ tree: '/tree', takers: [], filters: [], reaches: [] },

@@ -176,7 +176,7 @@ describe('getOneSystemdUserReach', () => {
             await getOneSystemdUserReach({ path: dir, wait: 'PT10S' }),
           ).toEqual({
             word: 'none',
-            why: 'systemctl did not start',
+            why: 'MalfunctionError: systemctl did not start',
             silentFor: null,
           });
           writeFileSync(
@@ -209,7 +209,7 @@ describe('getOneSystemdUserReach', () => {
           await getOneSystemdUserReach({ path: dir, wait: 'PT0.3S' }),
         ).toEqual({
           word: 'none',
-          why: 'systemd gave no answer in time',
+          why: 'MalfunctionError: systemd gave no answer in time',
           silentFor: 'PT0.3S',
         });
       });

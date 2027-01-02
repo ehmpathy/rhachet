@@ -50,14 +50,15 @@ export const genMechSliceWithinLock = async (
   const found = await getOneSliceShown({ slice }, { ask });
   if (
     found.node !== null &&
-    !found.isStale &&
+    found.reload === 'not-due' &&
     getAllMechSliceKeysUnkept({ node: found.node, limits }).length === 0
   )
     return { node: found.node, unkept: [] };
 
   // a new one's files were read as it was shown. a reload takes seconds on a busy box, and a keeper's first start has
   // three slices to make
-  if (found.isStale || found.node !== null) await ask(['daemon-reload']);
+  if (found.reload === 'due' || found.node !== null)
+    await ask(['daemon-reload']);
   await ask(['start', slice]);
   const { node } = await getOneSliceShown({ slice }, { ask });
   if (node === null)
@@ -80,7 +81,7 @@ export const genMechSliceWithinLock = async (
 const getOneSliceShown = async (
   input: { slice: string },
   context: { ask: (args: string[]) => Promise<{ stdout: string }> },
-): Promise<{ node: string | null; isStale: boolean }> => {
+): Promise<{ node: string | null; reload: 'due' | 'not-due' }> => {
   const { stdout } = await context.ask([
     'show',
     '-p',
@@ -98,6 +99,6 @@ const getOneSliceShown = async (
       shown['ActiveState'] === 'active' && shown['ControlGroup']
         ? join(MOUNT, shown['ControlGroup'])
         : null,
-    isStale: shown['NeedDaemonReload'] === 'yes',
+    reload: shown['NeedDaemonReload'] === 'yes' ? 'due' : 'not-due',
   };
 };

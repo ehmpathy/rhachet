@@ -1,7 +1,7 @@
 import { ConstraintError } from 'helpful-errors';
 
 import { asHookFaultFieldLines } from '@src/domain.operations/init/hooks/asHookFaultFieldLines';
-import { asErrorHeadline } from '@src/domain.operations/mods/asErrorHeadline';
+import { asErrorHeadline } from '@src/infra/errors/asErrorHeadline';
 import { asCountText } from '@src/utils/asCountText';
 import { asTreeNodeLines } from '@src/utils/asTreeNodeLines';
 

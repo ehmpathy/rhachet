@@ -70,5 +70,12 @@ export const assertRegistryRolesSound = (input: {
         indent: '   ',
       }),
     ].join('\n'),
+    // each fault is whole in the tree above, so these name the package and its roles alone
+    {
+      registry: registry.slug,
+      roles: registry.roles.flatMap(({ slug }) =>
+        faults.some(({ role }) => role === slug) ? [slug] : [],
+      ),
+    },
   );
 };

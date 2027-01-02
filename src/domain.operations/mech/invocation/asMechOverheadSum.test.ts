@@ -1,17 +1,12 @@
 import type { IsoDuration } from 'iso-time';
 import { given, then, when } from 'test-fns';
 
-import type { MechOverhead } from '@src/domain.objects/mech/MechInvocationRecord';
+import { genSampleMechOverhead } from '@src/.test/assets/genSampleMechOverhead';
 
 import { asMechOverheadSum } from './asMechOverheadSum';
 
-const asOverhead = (input: {
-  cpu: IsoDuration;
-  ram: number;
-}): MechOverhead => ({
-  time: { cpu: input.cpu },
-  iron: { ram: { size: { max: `B ${input.ram}` } } },
-});
+const asOverhead = (input: { cpu: IsoDuration; ram: number }) =>
+  genSampleMechOverhead({ cpu: input.cpu, ram: `B ${input.ram}` });
 
 describe('asMechOverheadSum', () => {
   given('[case1] the cost of a first program, and none before it', () => {

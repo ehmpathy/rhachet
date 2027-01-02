@@ -6,7 +6,7 @@ import { asFnv64Hex } from '@src/infra/hash/asFnv64Hex';
 const PATH_SEGMENT_BYTES_MOST = 200;
 
 /** what a cut segment has between its first part and its hash; no whole one ever has it bare */
-const PATH_SEGMENT_CUT_MARK = '~';
+const PATH_SEGMENT_CUT_SIGN = '~';
 
 /** what a segment may have as it is; any other byte is percent-encoded */
 const PLAIN = /[A-Za-z0-9._-]/;
@@ -37,7 +37,7 @@ export const asPathSegmentOfUri = (input: { uri: string }): string => {
 
   // cut one that is too long
   if (encoded.length <= PATH_SEGMENT_BYTES_MOST) return encoded;
-  const tail = `${PATH_SEGMENT_CUT_MARK}${asFnv64Hex({ text: input.uri })}`;
+  const tail = `${PATH_SEGMENT_CUT_SIGN}${asFnv64Hex({ text: input.uri })}`;
   return `${encoded.slice(0, PATH_SEGMENT_BYTES_MOST - tail.length)}${tail}`;
 };
 

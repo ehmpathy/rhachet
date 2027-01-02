@@ -14,6 +14,7 @@ import { asMechOfAddress } from '@src/domain.operations/mech/address/asMechOfAdd
 import { asMechLockPath } from '@src/domain.operations/mech/tree/asMechLockPath';
 import { asMechTriggsPaired } from '@src/domain.operations/mech/triggs/asMechTriggsPaired';
 import { asMechSockCauseText } from '@src/domain.operations/mech/triggs/socks/asMechSockCauseText';
+import { getOneMechSockCloneOfSerial } from '@src/domain.operations/mech/triggs/socks/getOneMechSockCloneOfSerial';
 import { isMechSockCauseRoom } from '@src/domain.operations/mech/triggs/socks/isMechSockCauseRoom';
 import {
   getOneMechTriggSight,
@@ -75,7 +76,16 @@ export const getAllMechNoticesOfEventsWait = (
         said: {
           kind: 'node',
           node: {
-            text: `${asMechSockPairText({ pair })} · ${asCountText({ count: late.length, of: 'event' })} not served`,
+            text: `${asMechSockPairText({
+              pair,
+              clone:
+                clone === null
+                  ? null
+                  : getOneMechSockCloneOfSerial({
+                      repoPath: look.cli.gitroot,
+                      serial: clone,
+                    }),
+            })} · ${asCountText({ count: late.length, of: 'event' })} not served`,
             below: [
               `the oldest came at ${first.event.observedAt}`,
               `the last one's reason = ${last.at.cause ? asMechSockCauseText({ cause: last.at.cause }) : 'no wake has had it'}`,

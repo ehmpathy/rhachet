@@ -39,7 +39,14 @@ exports[`invokeRepoIntrospect (integration) given: a CLI program with invokeRepo
 "✋ ConstraintError: this package can't be released yet, by 1 fault in 1 role
    └─ mechanic
       └─ boot.yml
-         └─ the build names one, and no such file is there. write it, as \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each"
+         └─ the build names one, and no such file is there. write it, as \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each
+
+{
+  "registry": "ehmpathy",
+  "roles": [
+    "mechanic"
+  ]
+}"
 `;
 
 exports[`invokeRepoIntrospect (integration) given: a CLI program with invokeRepoIntrospect registered when: [t12] skills dir with non-executable .sh file then: command fails with error that includes path: non-executable-error 1`] = `

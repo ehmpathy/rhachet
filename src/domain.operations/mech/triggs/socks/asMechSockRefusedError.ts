@@ -18,6 +18,9 @@ const { sockEventSize, sockLedgerSize, sockRate } = MECH_BUILTIN_LIMITS.socks;
  */
 export const asMechSockRefusedError = (input: {
   recipient: MechSockRecipientRef;
+
+  /** the clone of the recipient, with the slug it has, or null for the tree */
+  clone: { serial: string; slug: string | null } | null;
   line: string;
   reply: Extract<MechSockReply, { word: 'refused' }>;
   tree: string;
@@ -31,7 +34,8 @@ export const asMechSockRefusedError = (input: {
   /** whom each quarantine reaches that keeps its skills from it: none but where that is the cause */
   reaches: MechQuarantineReach[];
 }): ConstraintError => {
-  const { recipient, line, reply, tree, takers, filters, reaches } = input;
+  const { recipient, clone, line, reply, tree, takers, filters, reaches } =
+    input;
   const { trigg } = recipient;
   const read = asJsonParsedOrNull({ content: line.trim() });
   const exid =
@@ -101,7 +105,7 @@ export const asMechSockRefusedError = (input: {
       });
     case 'sock-full':
       return asError({
-        lack: `the events that wait here ${asMechSockRecipientText(recipient)} have ${sockLedgerSize}, all that they may`,
+        lack: `the events that wait here ${asMechSockRecipientText({ clone })} have ${sockLedgerSize}, all that they may`,
         fix: `keep it, and see what they wait for: rhx get ${trigg}`,
       });
     case 'no-recipient':

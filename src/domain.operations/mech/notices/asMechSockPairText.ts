@@ -9,6 +9,9 @@ import type { MechSockPairOpen } from './getAllMechSockPairsOpen';
  */
 export const asMechSockPairText = (input: {
   pair: MechSockPairOpen;
+
+  /** the clone of the pair, with the slug it has, or null for the tree */
+  clone: { serial: string; slug: string | null } | null;
 }): string => {
   const { recipient, installed } = input.pair;
   return [
@@ -16,6 +19,6 @@ export const asMechSockPairText = (input: {
     installed
       ? asMechName({ address: installed.skill })
       : 'a trigg that is gone',
-    asMechSockRecipientText(recipient),
+    asMechSockRecipientText({ clone: input.clone }),
   ].join(' · ');
 };

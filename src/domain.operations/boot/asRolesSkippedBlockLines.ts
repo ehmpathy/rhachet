@@ -1,4 +1,4 @@
-import { asErrorHeadline } from '@src/domain.operations/mods/asErrorHeadline';
+import { asErrorHeadline } from '@src/infra/errors/asErrorHeadline';
 
 import type { RoleBootSkipped } from './BrainDirBootRender';
 

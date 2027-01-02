@@ -1,5 +1,6 @@
 import { asIsoTimeStamp } from 'iso-time';
 
+import { genSampleMechOverhead } from '@src/.test/assets/genSampleMechOverhead';
 import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
 
@@ -10,10 +11,7 @@ import { isMechRecordWordsKept } from './isMechRecordWordsKept';
 const SKILL = 'skill://repo=surfschool/role=surfer/skill=wax.board';
 const at = asIsoTimeStamp('2026-12-29T14:02:00.000Z');
 const head = { occurredAt: at, observedAt: at, tree: '/a/tree' };
-const OVERHEAD = {
-  time: { cpu: 'PT0.05S' },
-  iron: { ram: { size: { max: 'MiB 40' } } },
-} as const;
+const OVERHEAD = genSampleMechOverhead({ cpu: 'PT0.05S', ram: 'MiB 40' });
 
 const TEST_CASES: {
   description: string;

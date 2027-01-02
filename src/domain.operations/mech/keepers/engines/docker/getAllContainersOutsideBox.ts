@@ -7,7 +7,7 @@ import { getOneDockerContainer } from './getOneDockerContainer';
 /**
  * .what = of the containers that a keeper's calls named, each that is up outside its box
  *
- * .note = one call may name it by its id, and the next by its name: it is told of once
+ * .note = one call may name it by its exid, and the next by its name: it is told of once
  * .note = one that docker gives no word of in time is left out: the next invocation asks again
  */
 export const getAllContainersOutsideBox = async (input: {

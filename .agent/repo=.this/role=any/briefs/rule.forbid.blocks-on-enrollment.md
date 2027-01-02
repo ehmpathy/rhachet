@@ -23,4 +23,10 @@ only for a fault that is new since, and no stop twice in a turn for one fault, s
 blocker: any design, doc, or code path that blocks one of the three, or a proposal of one. a flag the caller mistyped
 may still be refused.
 
+## .the one refusal older than this rule
+
+an `.agent/actors.yml` that can't be read, or that names an actor no one can find, still refuses `rhx init` and an enroll,
+exit 2. it is no role's fault, but the word on who the actors are. it came before mechs, and it stays until a change of its
+own takes it out. it is no precedent: a new refusal is a blocker, whatever its file.
+
 ⇒ the constraint `[i020]`, and which fault blocks whom: `behavior/domain=roles.mech/{inventory.of=invariant.case=i020-*,define.who-a-fault-blocks}.md`

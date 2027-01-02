@@ -32,7 +32,7 @@ const NOTE_BY_KIND: {
     //   and a schema refusal, so the note names neither; the detail row names which. the focus
     //   receipt says when a focus on the role takes effect (`asRoleFocusReceiptLines`)
     setAside: 'refused as a boot spec, so the role boots refs-only',
-    solve: 'repair what the row below names',
+    solve: 'repair what the line below names',
     isModLever: false, // a mod's own boot.yml never shadows the published one
   },
 };

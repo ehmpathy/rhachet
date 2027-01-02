@@ -18,5 +18,5 @@ verdict: null
 - reckless: no. a blank line can go at any later time, with a resnap
 - orphaned: no. none, the seam is named here
 - **confidence:** 75%. it is a true blemish, of small harm
-- **where:** `src/domain.operations/init/roles/link/syncAndReportLinkedRolesAnew.ts`, `.agent/repo=.this/role=any/skills/__snapshots__/mods.walk.integration.test.ts.snap`
+- **where:** `src/domain.operations/init/roles/link/syncAndReportLinkedRolesAnew.ts`, `blackbox/cli/__snapshots__/roles.mods.walk.integration.test.ts.snap`
 - **verdict:** null

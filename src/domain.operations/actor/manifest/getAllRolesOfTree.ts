@@ -4,6 +4,7 @@ import type { ContextCli } from '@src/domain.objects/ContextCli';
 import type { MechManifestFault } from '@src/domain.objects/mech/MechManifestFault';
 import type { RoleLinkRef } from '@src/domain.objects/RoleLinkRef';
 import { detectPackageManager } from '@src/domain.operations/upgrade/detectPackageManager';
+import { asErrorHeadlineLessGlyph } from '@src/infra/errors/asErrorHeadlineLessGlyph';
 import { asErrnoCode } from '@src/infra/filesystem/asErrnoCode';
 
 import { relative } from 'node:path';
@@ -79,10 +80,11 @@ const asFaultOfActorsRead = (input: {
     ? relative(input.context.gitroot, path)
     : '.agent/actors.yml';
 
-  // its first line, less the class in front; the fault names the file already
-  const headline = (input.error.message.split('\n')[0] ?? '')
-    .replace(/^\S+ \w*Error: /, '')
-    .replace(/^actors\.yml (?=has|names|declares|actor)/, 'it ');
+  // its first line, with its class; the fault names the file already
+  const headline = asErrorHeadlineLessGlyph({ error: input.error }).replace(
+    /(?<=^(?:\w*Error: )?)actors\.yml (?=has|names|declares|actor)/,
+    'it ',
+  );
   const packageAbsent = headline.includes('is not installed')
     ? wordOf('package')
     : null;

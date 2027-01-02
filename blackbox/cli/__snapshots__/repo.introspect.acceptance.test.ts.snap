@@ -280,6 +280,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
       └─ boot.yml
          └─ the role has none. write one beside its readme, as \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each, and name it in the build, by \`boot: { uri }\`
 
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
+
 [args] repo,introspect
 
 "
@@ -291,6 +298,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
    └─ surfer
       └─ boot.yml
          └─ it has no token budget. a whole one is \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each. write what the role is worth
+
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
 
 [args] repo,introspect
 
@@ -304,6 +318,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
       └─ mech.budget
          └─ no budget reaches the skill \`tide.guard\`. write one for each skill of the role, as \`budget: { per: { default: { time: { wall: 'PT2M' } } } }\`, or one for one, at \`mech.skills.<name>.budget\`
 
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
+
 [args] repo,introspect
 
 "
@@ -315,6 +336,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
    └─ surfer
       └─ mech.triggs.cron[cron://PT1H · rhx git.bundle --repo ehmpathy]
          └─ no budget of this role reaches it, and \`ehmpathy\` may give its skill none. write a \`budget\` at it, as \`{ time: { wall: 'PT2M' } }\`
+
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
 
 [args] repo,introspect
 
@@ -329,6 +357,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
       └─ hooks.onBrain.onTool[0]
          └─ \`bash ./inits/wax.sh --fast\` is no single \`rhx\` call of a skill, since it is no \`rhx\` call. move \`./inits/wax.sh\` to \`skills/wax.sh\`, and have the hook call \`rhx wax --fast\`. to keep it out of each boot, add it under \`not:\` of the skills in \`boot.yml\`
 
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
+
 [args] repo,introspect
 
 "
@@ -341,6 +376,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
    └─ surfer
       └─ hooks.onBrain.onStop[0]
          └─ \`node -e '0'\` is no single \`rhx\` call of a skill, since it is no \`rhx\` call. put that line in a new \`skills/<name>.sh\`, and have the hook call \`rhx <name>\`
+
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
 
 [args] repo,introspect
 
@@ -355,6 +397,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
       └─ mech.triggs.hook[hook://brain.onStop · rhachet run --init wax]
          └─ \`rhachet run --init wax\` is no single \`rhx\` call of a skill, since it runs an init, and an init is no skill. move the init \`wax\` to \`skills/wax.sh\`, and have the hook call \`rhx wax\`. to keep it out of each boot, add it under \`not:\` of the skills in \`boot.yml\`
 
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
+
 [args] repo,introspect
 
 "
@@ -366,6 +415,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
    └─ surfer
       └─ mech.yml
          └─ it was written by hand, and the build is what ships. move what it says into \`mech\` of the build, then delete the file
+
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
 
 [args] repo,introspect
 
@@ -379,6 +435,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
       └─ mech.triggs.cron[cron://PT1H · rhx tide.guard]
          └─ \`retry\` is no key of a trigg. it takes \`kind\`, \`source\`, \`filter\`, \`invoke\`, \`budget\`. rhachet 1.56.0 wrote this file; if that is later than the one here, \`rhx upgrade\` gets one that reads it
 
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
+
 [args] repo,introspect
 
 "
@@ -390,6 +453,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
    └─ surfer
       └─ mech.triggs.hook[hook://brain.onTool · rhx tide.guard]
          └─ it has no \`filter\`. write \`filter: null\` for every event, or pick some, as \`filter: { what: 'Write|Edit', when: after }\`
+
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
 
 [args] repo,introspect
 
@@ -403,6 +473,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
       └─ mech.triggs.cron[cron://PT1H · rhx tide.guard]
          └─ a trigg above it has the same \`source\` and \`invoke\`, so both would run for one event. widen the \`filter\` of the one above, and take this one out
 
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
+
 [args] repo,introspect
 
 "
@@ -414,6 +491,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
    └─ surfer
       └─ mech.triggs.hook[hook://brain.onTool · rhx tide.guard]
          └─ its pattern 'Write(' won't compile as a regex. write it as 'Write|Edit', or \`filter: null\` for every event
+
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
 
 [args] repo,introspect
 
@@ -427,6 +511,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
       └─ mech.triggs.cron[cron://PT1H · rhx tide.guard | head]
          └─ \`invoke\` is one \`rhx\` call of a skill, as \`rhx git.repo.bundle\`, and it has a pipe outside single quotes. what is more than that goes in the skill
 
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
+
 [args] repo,introspect
 
 "
@@ -438,6 +529,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
    └─ surfer
       └─ mech.triggs.cron[cron://PT1H · rhx reef.count]
          └─ no role here has a skill 'reef.count'. \`rhx list\` shows each one. if it is of another package, say which, by \`--repo\`
+
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
 
 [args] repo,introspect
 
@@ -451,6 +549,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
       └─ mech.skills.tide.guard.budget.tmie
          └─ \`tmie\` is no key of a budget. it takes \`time\`, \`iron\`, \`proc\`, \`reason\`. rhachet 1.56.0 wrote this file; if that is later than the one here, \`rhx upgrade\` gets one that reads it
 
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
+
 [args] repo,introspect
 
 "
@@ -462,6 +567,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
    └─ surfer
       └─ mech.skills.tide.guard.budget.iron.ram.size
          └─ 512 is no amount of B: it has no unit. write 'MiB 512'
+
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
 
 [args] repo,introspect
 
@@ -475,6 +587,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
       └─ mech.budget.sum.time.idle
          └─ \`idle\` is no key of \`time\`. it takes \`wall\`, \`cpu\`. rhachet 1.56.0 wrote this file; if that is later than the one here, \`rhx upgrade\` gets one that reads it
 
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
+
 [args] repo,introspect
 
 "
@@ -487,6 +606,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
       └─ mech.skills.tide.guard.budget.time.wall
          └─ 'PT5M' is above \`budget.per.maximum.time.wall\`, 'PT1M'. lower it to at most that, or raise the maximum
 
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
+
 [args] repo,introspect
 
 "
@@ -498,6 +624,13 @@ exports[`rhachet repo introspect given: [case14] that package, with one lack whe
    └─ surfer
       └─ mech.skills.tide.guard.keeper
          └─ it has no reason. write why its process has to live on, as \`keeper: { reason: 'tests in later turns share one postgres' }\`
+
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer"
+  ]
+}
 
 [args] repo,introspect
 
@@ -531,6 +664,15 @@ exports[`rhachet repo introspect given: [case15] a package with ten faults, in t
    └─ lifeguard
       └─ mech.triggs.cron[cron://PT1H · rhx reef.count]
          └─ no role here has a skill 'reef.count'. \`rhx list\` shows each one. if it is of another package, say which, by \`--repo\`
+
+{
+  "registry": "surfschool",
+  "roles": [
+    "surfer",
+    "coach",
+    "lifeguard"
+  ]
+}
 
 [args] repo,introspect
 

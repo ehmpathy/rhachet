@@ -8,6 +8,6 @@ exports[`findRolesWithBootFaults (integration) given: [case2] a role whose boot 
 
 exports[`findRolesWithBootFaults (integration) given: [case2] a role whose boot no one capped when: [t3] a boot.yml that is empty then: it is named, by 'it has no token budget' 1`] = `"it has no token budget. a whole one is \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each. write what the role is worth"`;
 
-exports[`findRolesWithBootFaults (integration) given: [case2] a role whose boot no one capped when: [t4] a boot.yml that will not parse then: it is named, by 'it can't be read, since' 1`] = `"it can't be read, since boot.yml has invalid yaml"`;
+exports[`findRolesWithBootFaults (integration) given: [case2] a role whose boot no one capped when: [t4] a boot.yml that will not parse then: it is named, by 'it can't be read, since' 1`] = `"it can't be read, since ConstraintError: boot.yml has invalid yaml"`;
 
 exports[`findRolesWithBootFaults (integration) given: [case3] a build that names a boot.yml which is not there when: [t0] the role has a brief then: it is told that no such file is there 1`] = `"the build names one, and no such file is there. write it, as \`budget: { tokens: 5000 }\` and \`briefs: { say: ['**/*.md'] }\`, a line each"`;

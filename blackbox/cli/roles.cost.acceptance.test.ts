@@ -2,7 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ConstraintError } from 'helpful-errors';
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
 import { genTestTempRepo } from '@/blackbox/.test/infra/genTestTempRepo';
 import { getOneStatsCount } from '@/blackbox/.test/infra/getOneStatsCount';
@@ -10,6 +10,20 @@ import {
   asSnapshotSafe,
   invokeRhachetCliBinary,
 } from '@/blackbox/.test/infra/invokeRhachetCliBinary';
+
+const HOME = genTempDir({ slug: 'roles-cost-home' });
+
+/**
+ * .what = the cli, run in a HOME of its own
+ * .why = `roles cost` reads what each mech used from this home's ledger, and the host's own must never reach a snapshot
+ */
+const invoke = (
+  input: Parameters<typeof invokeRhachetCliBinary>[0],
+): ReturnType<typeof invokeRhachetCliBinary> =>
+  invokeRhachetCliBinary({
+    ...input,
+    env: { HOME, ...input.env },
+  });
 
 /**
  * .what = acceptance tests for `rhachet roles cost`, every caller-visible surface
@@ -24,7 +38,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --repo .this --role any', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--repo', '.this', '--role', 'any'],
           cwd: repo.path,
         }),
@@ -73,7 +87,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --repo .this --role any', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--repo', '.this', '--role', 'any'],
           cwd: repo.path,
         }),
@@ -101,13 +115,13 @@ describe('rhachet roles cost', () => {
      */
     when('[t1] the same role is booted', () => {
       const resultCost = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--repo', '.this', '--role', 'any'],
           cwd: repo.path,
         }),
       );
       const resultBoot = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'boot', '--repo', '.this', '--role', 'any'],
           cwd: repo.path,
         }),
@@ -134,7 +148,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles boot --repo .this --role any', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'boot', '--repo', '.this', '--role', 'any'],
           cwd: repo.path,
           logOnError: false,
@@ -157,7 +171,7 @@ describe('rhachet roles cost', () => {
 
     when('[t1] the author runs the cost command the halt named', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--repo', '.this', '--role', 'any'],
           cwd: repo.path,
         }),
@@ -191,7 +205,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --what', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--what', `${PATH_SPEC}/boot.under.yml`],
           cwd: repo.path,
         }),
@@ -218,7 +232,7 @@ describe('rhachet roles cost', () => {
 
     when('[t1] roles cost --what --top 1', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: [
             'roles',
             'cost',
@@ -248,7 +262,7 @@ describe('rhachet roles cost', () => {
 
     when('[t2] roles cost --what --role', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: [
             'roles',
             'cost',
@@ -280,7 +294,7 @@ describe('rhachet roles cost', () => {
 
     when('[t3] roles cost --what, at a path that points at no file', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--what', `${PATH_SPEC}/typo.yml`],
           cwd: repo.path,
           logOnError: false,
@@ -313,7 +327,7 @@ describe('rhachet roles cost', () => {
     for (const one of CASES_TOP_REFUSED)
       when(`[t4] roles cost --what --top ${one.slug}`, () => {
         const result = useBeforeAll(async () =>
-          invokeRhachetCliBinary({
+          invoke({
             args: [
               'roles',
               'cost',
@@ -354,14 +368,14 @@ describe('rhachet roles cost', () => {
      */
     when('[t5] roles cost --manifest, beside roles cost --what', () => {
       const resultAlias = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--manifest', `${PATH_SPEC}/boot.under.yml`],
           cwd: repo.path,
           logOnError: false,
         }),
       );
       const resultWhat = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--what', `${PATH_SPEC}/boot.under.yml`],
           cwd: repo.path,
         }),
@@ -387,7 +401,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] no --role is named', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--repo', '.this'],
           cwd: repo.path,
           logOnError: false,
@@ -409,7 +423,7 @@ describe('rhachet roles cost', () => {
 
     when('[t1] the role is not linked here', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--repo', '.this', '--role', 'nonesuch'],
           cwd: repo.path,
           logOnError: false,
@@ -431,7 +445,7 @@ describe('rhachet roles cost', () => {
 
     when('[t2] the role is not linked, under --if-present', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: [
             'roles',
             'cost',
@@ -467,7 +481,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --repo .this --role any', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--repo', '.this', '--role', 'any'],
           cwd: repo.path,
           logOnError: false,
@@ -505,7 +519,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --all', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--all'],
           cwd: repo.path,
         }),
@@ -573,7 +587,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --all', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--all'],
           cwd: repo.path,
           logOnError: false,
@@ -620,7 +634,7 @@ describe('rhachet roles cost', () => {
 
     when('[t1] roles cost --all --role capped', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--all', '--role', 'capped'],
           cwd: repo.path,
           logOnError: false,
@@ -645,7 +659,7 @@ describe('rhachet roles cost', () => {
     //    are refused under `--all` rather than dropped (`rule.forbid.failhide`)
     when('[t2] roles cost --all --top 3', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--all', '--top', '3'],
           cwd: repo.path,
           logOnError: false,
@@ -668,7 +682,7 @@ describe('rhachet roles cost', () => {
 
     when('[t3] roles cost --all --if-present', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--all', '--if-present'],
           cwd: repo.path,
           logOnError: false,
@@ -693,14 +707,14 @@ describe('rhachet roles cost', () => {
     //    author goes to find what the `roles boot` halt refused (`F17`)
     when('[t4] roles cost --all, then roles boot on the over-budget spec', () => {
       const cost = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--all'],
           cwd: repo.path,
           logOnError: false,
         }),
       );
       const boot = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'boot', '--repo', '.this', '--role', 'breached'],
           cwd: repo.path,
           logOnError: false,
@@ -731,7 +745,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --repo .this --role any', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--repo', '.this', '--role', 'any'],
           cwd: repo.path,
         }),
@@ -764,7 +778,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --all', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--all'],
           cwd: repo.path,
         }),
@@ -846,7 +860,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --all', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--all'],
           cwd: repo.path,
           logOnError: false,
@@ -883,7 +897,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --all', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--all'],
           cwd: repo.path,
         }),
@@ -933,7 +947,7 @@ describe('rhachet roles cost', () => {
         fixture: 'with-linked-and-own-budgets',
       });
 
-      const linked = await invokeRhachetCliBinary({
+      const linked = await invoke({
         args: ['roles', 'link', '--repo', 'linked-repo', '--role', 'lodger'],
         cwd: made.path,
       });
@@ -949,7 +963,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --all', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--all'],
           cwd: repo.path,
         }),
@@ -1017,7 +1031,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --subject review', () => {
       const resultScoped = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: [
             'roles',
             'cost',
@@ -1032,7 +1046,7 @@ describe('rhachet roles cost', () => {
         }),
       );
       const resultAll = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--repo', '.this', '--role', 'any'],
           cwd: repo.path,
         }),
@@ -1081,7 +1095,7 @@ describe('rhachet roles cost', () => {
 
     when('[t1] roles cost --subject review,fulcrums', () => {
       const resultBoth = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: [
             'roles',
             'cost',
@@ -1096,7 +1110,7 @@ describe('rhachet roles cost', () => {
         }),
       );
       const resultOne = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: [
             'roles',
             'cost',
@@ -1145,7 +1159,7 @@ describe('rhachet roles cost', () => {
      */
     when('[t2] roles cost --all', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--all'],
           cwd: repo.path,
         }),
@@ -1231,7 +1245,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --all', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--all'],
           cwd: repo.path,
         }),
@@ -1276,7 +1290,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --repo .this --role empty', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--repo', '.this', '--role', 'empty'],
           cwd: repo.path,
         }),
@@ -1306,7 +1320,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --repo .this --role any --subject test', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: [
             'roles',
             'cost',
@@ -1356,7 +1370,7 @@ describe('rhachet roles cost', () => {
     CASES.forEach((thisCase, index) =>
       when(`[t${index}] --since PT1H, beside ${thisCase.flag}`, () => {
         const result = useBeforeAll(async () =>
-          invokeRhachetCliBinary({
+          invoke({
             args: ['roles', 'cost', ...thisCase.args, '--since', 'PT1H'],
             cwd: repo.path,
             logOnError: false,
@@ -1387,7 +1401,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles cost --repo .this --role any --since PT1H', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: [
             ...['roles', 'cost', '--repo', '.this', '--role', 'any'],
             ...['--since', 'PT1H'],
@@ -1412,7 +1426,7 @@ describe('rhachet roles cost', () => {
 
     when('[t1] roles cost --repo .this --role any, with no span', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--repo', '.this', '--role', 'any'],
           cwd: repo.path,
         }),
@@ -1442,7 +1456,7 @@ describe('rhachet roles cost', () => {
         `[t${index}] roles cost --repo .this --role any, ${thisCase.description}`,
         () => {
           const result = useBeforeAll(async () =>
-            invokeRhachetCliBinary({
+            invoke({
               args: [
                 ...['roles', 'cost', '--repo', '.this', '--role', 'any'],
                 ...thisCase.since,
@@ -1490,7 +1504,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] roles boot cost --repo .this --role any', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'boot', 'cost', '--repo', '.this', '--role', 'any'],
           cwd: repo.path,
         }),
@@ -1512,7 +1526,7 @@ describe('rhachet roles cost', () => {
 
     when('[t1] no --role is named', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'boot', 'cost', '--repo', '.this'],
           cwd: repo.path,
           logOnError: false,
@@ -1534,7 +1548,7 @@ describe('rhachet roles cost', () => {
 
     when('[t2] --when is named with no --all', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'boot', 'cost', '--when', 'hook.onStop'],
           cwd: repo.path,
           logOnError: false,
@@ -1556,7 +1570,7 @@ describe('rhachet roles cost', () => {
 
     when('[t3] the role has no resources', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'boot', 'cost', '--repo', '.this', '--role', 'empty'],
           cwd: repoEmpty.path,
         }),
@@ -1577,7 +1591,7 @@ describe('rhachet roles cost', () => {
 
     when('[t4] --help is asked', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'boot', 'cost', '--help'],
           cwd: repo.path,
         }),
@@ -1605,7 +1619,7 @@ describe('rhachet roles cost', () => {
 
     when('[t0] --help is asked', () => {
       const result = useBeforeAll(async () =>
-        invokeRhachetCliBinary({
+        invoke({
           args: ['roles', 'cost', '--help'],
           cwd: repo.path,
         }),

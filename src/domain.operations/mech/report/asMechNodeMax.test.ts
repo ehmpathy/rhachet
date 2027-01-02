@@ -73,4 +73,16 @@ describe('asMechNodeMax', () => {
       expect(asMechNodeMax({ looks: thisCase.looks })).toEqual(thisCase.expect);
     }),
   );
+
+  test('🔴 a busy box has more looks than a call has room for arguments', () => {
+    const looks = Array.from({ length: 200_000 }, (_, at) => ({
+      node: 'a',
+      now: at,
+      max: at,
+    }));
+    expect(asMechNodeMax({ looks })).toEqual({
+      seen: 199_999,
+      neverPast: null,
+    });
+  });
 });

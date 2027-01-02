@@ -4,13 +4,13 @@ import type { RoleLinked } from './execRoleLink';
 import type { LinkResult } from './findsertFile';
 
 /**
- * .what = the mark of each status, and the word after its path
+ * .what = the glyph ahead of a path by its status, and the word after it
  */
-const SIGNS: Record<LinkResult['status'], { mark: string; word: string }> = {
-  created: { mark: '+', word: '' },
-  unchanged: { mark: '✓', word: ' (unchanged)' },
-  removed: { mark: '-', word: ' (removed)' },
-  updated: { mark: '↻', word: ' (updated)' },
+const SIGNS: Record<LinkResult['status'], { glyph: string; word: string }> = {
+  created: { glyph: '+', word: '' },
+  unchanged: { glyph: '✓', word: ' (unchanged)' },
+  removed: { glyph: '-', word: ' (removed)' },
+  updated: { glyph: '↻', word: ' (updated)' },
 };
 
 /**
@@ -35,7 +35,7 @@ export const asRoleLinkReportLines = (input: {
         {
           text: 'links',
           below: results.flatMap(({ path, status }) => [
-            `${SIGNS[status].mark} ${path}${SIGNS[status].word}`,
+            `${SIGNS[status].glyph} ${path}${SIGNS[status].word}`,
           ]),
         },
         ...(stats.length > 0 ? [{ text: 'stats', below: stats }] : []),

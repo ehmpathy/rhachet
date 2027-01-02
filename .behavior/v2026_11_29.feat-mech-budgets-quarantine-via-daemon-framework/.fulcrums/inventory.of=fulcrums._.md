@@ -2,6 +2,7 @@
 
 | case | title | rework | status | confidence |
 |---|---|---|---|---|
+| `case=F549-a-whole-clone-address-has-an-owner-of-its-own` | a whole clone address has an owner of its own, beside the one a person reads | clean, two-way | open | 80% |
 | `case=F515-eight-nitpicks-of-contract-snapshots-are-pinned-at-another-grain` | eight nitpicks of the contract snapshots ask for what is pinned at another grain, or is no fault | clean, two-way | open | 70% |
 | `case=F545-a-unit-has-its-proof-through-its-caller` | a unit has its proof through its caller, and no new suite is owed for each | clean, two-way | open | 70% |
 | `case=F544-a-loose-check-or-a-note-that-asks-no-change-is-left` | a loose check of a text, and a note that asks no change, are left | clean, two-way | open | 70% |
@@ -37,7 +38,7 @@
 | `case=F530-the-args-line-is-the-refusal-format-of-main` | the json and the `[args]` line are main's format of a refusal | clean, two-way | open | 88% |
 | `case=F529-declared-by-names-the-one-role-there-is` | `declared by` names the role of a trigg whose skill is not found | clean, two-way | open | 80% |
 | `case=F528-two-blanks-between-two-steps-of-an-init` | two blank lines between two steps of an init stay, as main's step opens with one | clean, two-way | open | 75% |
-| `case=F527-two-skills-of-main-changed-by-one-word` | two skills of main, changed by one word, stay beside the tests that ci runs of them | clean, two-way | open | 70% |
+| `case=F527-two-skills-of-main-changed-by-one-word` | two skills of main, changed by one word, stay beside the tests that ci runs of them | clean, two-way | closed: both are out. the walk is a test, `roles.mods.walk`, and the other is gone | 70% |
 | `case=F526-the-day-suite-is-in-the-integration-tier` | the day suite is in the integration tier, by its name and by its shard | clean, two-way | open | 90% |
 | `case=F501-boot-cost-may-run-the-stop-sweep` | `boot cost --all --when` runs the stop sweep, as `roles cost` does | clean, two-way | open | 70% |
 | `case=F500-a-small-caster-is-pinned-by-its-one-callers-text` | a small caster is pinned by the text of its caller, and has a suite of its own where no caller meets a branch | clean, two-way | open | 70% |

@@ -23,7 +23,7 @@ const schemaOfContainer = z.object({
 });
 
 /**
- * .what = one container by its id or its name; `gone` where docker has none of that name
+ * .what = one container by its exid or its name; `gone` where docker has none of that name
  */
 export const getOneDockerContainer = async (input: {
   socket: string;

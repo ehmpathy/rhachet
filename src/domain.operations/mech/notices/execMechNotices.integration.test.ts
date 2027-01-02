@@ -1,6 +1,7 @@
 import { asIsoTimeStamp } from 'iso-time';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
+import { genSampleCloneOndisk } from '@src/.test/assets/genSampleCloneOndisk';
 import { genSampleHookDispatchRule } from '@src/.test/assets/genSampleHookDispatchRule';
 import { genSampleMechSockEvent } from '@src/.test/assets/genSampleMechSockEvent';
 import { genSampleMechStrike } from '@src/.test/assets/genSampleMechStrike';
@@ -482,6 +483,46 @@ describe('execMechNotices', () => {
         ask();
         expect((await seat.tell('14:07', 'later')).brain).toEqual('');
       });
+    });
+  });
+
+  given('[case3b] an event that failed, for a clone that is named', () => {
+    const seat = useSeat({ slug: 'notices-socks-named', own: TRIGGS });
+    const NAMED = '1a2b3c4d-0000-4000-8000-000000000001';
+    beforeAll(async () => {
+      await genSampleCloneOndisk({
+        repoPath: seat.made.repo.gitroot,
+        serial: NAMED,
+        slug: 'mechanic',
+      });
+    });
+    when('[t0] it stops', () => {
+      then(
+        'the clone is told by its slug, and never by its serial',
+        async () => {
+          await seat.tell('14:03', 'first');
+          daoMechSockEvent.set.upsert({
+            tree: seat.made.tree.tree,
+            event: genSampleMechSockEvent({
+              ...{ exid: 'gh:1', trigg8: '5c1f09aa', status: 'failed' },
+              of: {
+                clone: NAMED,
+                occurredAt: timeAt('13:00'),
+                observedAt: timeAt('13:00'),
+                triggs: {
+                  '5c1f09aa': {
+                    ...{ status: 'failed', cause: 'exit 1', tries: 3 },
+                    invocation: 'i-1',
+                  },
+                },
+              },
+            }),
+          });
+          const { brain } = await seat.tell('14:04', 'later');
+          expect(brain).toContain('· for @:mechanic · 1 event failed');
+          expect(brain).not.toContain('for @:1a2b3c4d');
+        },
+      );
     });
   });
 

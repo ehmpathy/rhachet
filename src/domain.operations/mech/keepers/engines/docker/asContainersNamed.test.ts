@@ -10,7 +10,7 @@ const TEST_CASES = [
     expect: { by: 'path', ref: 'testdb-postgres' },
   },
   {
-    description: 'a start with no version, by id',
+    description: 'a start with no version, by exid',
     url: '/containers/ab12/start?t=3',
     expect: { by: 'path', ref: 'ab12' },
   },

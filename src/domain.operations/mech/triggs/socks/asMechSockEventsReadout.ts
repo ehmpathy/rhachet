@@ -23,12 +23,22 @@ export const asMechSockEventsReadout = (input: {
   events: MechSockEventSeen[];
   recipients: MechSockRecipientSeen[];
   now: IsoTimeStamp;
+
+  /** each clone that an event or a recipient is for, with the slug it has */
+  clones: { serial: string; slug: string | null }[];
 }): TreeNode[] => {
   const { events, recipients, now } = input;
+  const asCloneOf = (serial: string | null) =>
+    serial === null
+      ? null
+      : (input.clones.find((one) => one.serial === serial) ?? {
+          serial,
+          slug: null,
+        });
   return [
     ...recipients.flatMap(({ clone, bytes, ...counts }) => [
       [
-        asMechSockRecipientText({ clone }),
+        asMechSockRecipientText({ clone: asCloneOf(clone) }),
         `${counts.events} ${counts.events === 1 ? 'event' : 'events'}, ${counts.kept} kept, ${counts.failed} failed`,
         `room taken = ${asMechFigureText({ figure: `B ${bytes}` })} of ${sockLedgerSize}`,
       ].join(' · '),
@@ -40,7 +50,7 @@ export const asMechSockEventsReadout = (input: {
       const head = [
         event.exid,
         ...(event.kind === null ? [] : [event.kind]),
-        asMechSockRecipientText(event),
+        asMechSockRecipientText({ clone: asCloneOf(event.clone) }),
         ...(dropped === null
           ? []
           : [`dropped by ${asMechInvokerText(dropped)}`]),

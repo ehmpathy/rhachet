@@ -1,10 +1,8 @@
-import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
-
-import { getOneCgroupDelegated } from '@src/infra/cgroup/getOneCgroupDelegated';
 
 import { endClonesBakedIn } from '@/blackbox/.test/infra/endClonesBakedIn';
 import {
+  readStubEnvDumped,
   setupEnrollFixture,
   setupRichStubBrainPath,
 } from '@/blackbox/.test/infra/enrollCloneHarness';
@@ -26,31 +24,10 @@ jest.setTimeout(120_000);
 
 const RHX = join(__dirname, '../../bin/rhx');
 
-/** the env of each process in the node that such clones are in, where this person may read it */
-const getAllEnvsOfClones = (): string[] => {
-  const { root } = getOneCgroupDelegated({ pid: process.pid });
-  if (root === null)
-    throw new ConstraintError('this test needs a user manager', {
-      hint: 'run it where `systemctl --user` answers: loginctl enable-linger',
-    });
-  return readFileSync(join(root, 'rhachet.clones', 'cgroup.procs'), 'utf8')
-    .split('\n')
-    .flatMap((pid) => {
-      if (pid === '') return [];
-      try {
-        return [readFileSync(`/proc/${pid}/environ`, 'utf8')];
-      } catch {
-        // it ended between the two reads
-        return [];
-      }
-    });
-};
-
 /**
  * .what = a clone that a skill enrolls outlives that skill (F191)
  * .why = whatever a skill leaves alive is ended with it, and a crew is what it was called for
- */
-/**
+ *
  * .note = integration grain, as a stub brain-cli stands in for the real one: the clone it enrolls boots no real
  *   brain, and the suite names that a clone outlasts its skill, which no brain is needed to prove
  */
@@ -120,14 +97,12 @@ describe('rhx enroll, from inside a skill (integration)', () => {
         });
         expect(said.status).toEqual(0);
       });
-      then('its brain was told naught of that invocation', () => {
-        const [env = '', ...others] = getAllEnvsOfClones().filter((one) =>
-          one.includes(`RHACHET_CLONE_SERIAL=${scene.serial}`),
-        );
-        expect(others).toEqual([]);
-        expect(env).toContain('.stub-bin');
-        expect(env).not.toContain('RHACHET_MECH_');
-        expect(env).not.toContain('mech.refuse');
+      then('its brain was told naught of that invocation', async () => {
+        const env = await readStubEnvDumped({ dir: scene.dir });
+        expect(env.serial).toEqual(scene.serial);
+        expect(env.mechKeys).toEqual('');
+        expect(env.path).toContain('.stub-bin');
+        expect(env.path).not.toContain('mech.refuse');
       });
     });
   });

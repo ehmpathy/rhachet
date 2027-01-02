@@ -19,7 +19,13 @@ export const asBoxSlowed = (input: { looks: MechBoxLook[] }): IsoDuration => {
         : [];
     });
     if (spans.length === 0) return sum;
-    return sum + Math.max(...spans) - Math.min(...spans);
+
+    // a loop, since a busy box has more looks than a call has room for arguments
+    const [least, most] = spans.reduce<[number, number]>(
+      ([lo, hi], one) => [Math.min(lo, one), Math.max(hi, one)],
+      [Infinity, -Infinity],
+    );
+    return sum + most - least;
   }, 0);
   return asIsoDurationOfMs({ ms });
 };

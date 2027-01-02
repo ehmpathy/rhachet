@@ -76,6 +76,8 @@ while [[ $# -gt 0 ]]; do
     --under)
       [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || refuse "$1 needs a value"
       [[ "$2" != /* && -d "$REPO_ROOT/$2" ]] || refuse "--under takes a dir, relative to the repo root: $2"
+      UNDER="$(realpath -m "$REPO_ROOT/$2")"
+      [[ "$UNDER" == "$REPO_ROOT" || "$UNDER" == "$REPO_ROOT"/* ]] || refuse "--under leaves the repo: $2"
       while IFS= read -r FOUND; do FILES+=("${FOUND#"$REPO_ROOT"/}"); done \
         < <(find "$REPO_ROOT/${2%/}" -name '*.integration.test.ts' -not -path '*/node_modules/*' | sort)
       shift 2

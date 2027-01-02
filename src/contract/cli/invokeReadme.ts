@@ -52,17 +52,8 @@ export const invokeReadme = (
         return printReadme(`${registry.slug}`, repoReadmeContent);
       }
 
-      // resolve role
+      // find the role; one that none or two registries have is refused there
       const role = assureFindRole({ registries, slug: opts.role });
-      if (!role)
-        ConstraintError.throw(
-          `no role named "${opts.role}" in configured registries`,
-          {
-            role: opts.role,
-            registries: registries.map((thisRegistry) => thisRegistry.slug),
-            hint: '`rhx list` shows each role of these registries',
-          },
-        );
 
       // role-level readme
       const roleReadmeContent = readFileSync(

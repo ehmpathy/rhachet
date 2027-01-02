@@ -19,4 +19,4 @@ verdict: null
 - orphaned: no. none, their tests are there already
 - **confidence:** 70%. by its letter the rule counts any touch
 - **where:** `.agent/repo=.this/role=any/skills/mods.walk.sh`, `.agent/repo=.this/role=any/skills/hooks.dispatch.probe.sh`
-- **verdict:** null
+- **verdict:** overtaken. the same concern came back, and by the letter of the rule it is right: `mods.walk` is a test now, `roles.mods.walk`, and `hooks.dispatch.probe` is gone

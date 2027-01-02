@@ -1,15 +1,12 @@
 import { asIsoTimeStamp, type IsoDuration, toMilliseconds } from 'iso-time';
 
+import { genSampleMechOverhead } from '@src/.test/assets/genSampleMechOverhead';
 import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
-import type { MechOverhead } from '@src/domain.objects/mech/MechInvocationRecord';
 import type { MechLedgerRecord } from '@src/domain.objects/mech/MechLedgerRecord';
 
 import { genMechWatchTally } from './genMechWatchTally';
 
-const asOverhead = (cpu: IsoDuration): MechOverhead => ({
-  time: { cpu },
-  iron: { ram: { size: { max: 'MiB 2' } } },
-});
+const asOverhead = (cpu: IsoDuration) => genSampleMechOverhead({ cpu });
 const getCost = (records: MechLedgerRecord[]) => {
   const tally = genMechWatchTally();
   for (const record of records) tally.add(record);

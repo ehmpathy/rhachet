@@ -1,6 +1,7 @@
 import { MalfunctionError } from 'helpful-errors';
 import type { IsoDuration } from 'iso-time';
 
+import { asErrorHeadlineLessGlyph } from '@src/infra/errors/asErrorHeadlineLessGlyph';
 import { getFileStatOrNull } from '@src/infra/filesystem/getFileStatOrNull';
 
 import { userInfo } from 'node:os';
@@ -41,13 +42,12 @@ export const getOneSystemdUserReach = async (context: {
   });
   if (answer instanceof MalfunctionError) {
     const stderr: unknown = answer.metadata?.['stderr'];
-    const [headline = ''] = answer.message.split('\n');
     return {
       word: 'none',
       why:
         typeof stderr === 'string' && stderr.length > 0
           ? stderr
-          : headline.replace(/^\S+ \w*Error: /, ''),
+          : asErrorHeadlineLessGlyph({ error: answer }),
 
       // the one that is late alone says how long it was waited for
       silentFor: answer.metadata?.['wait'] ? context.wait : null,

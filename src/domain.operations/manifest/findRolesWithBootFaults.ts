@@ -5,6 +5,7 @@ import type { RoleRegistry } from '@src/domain.objects/RoleRegistry';
 import type { RoleReleaseFault } from '@src/domain.objects/RoleReleaseFault';
 import { getOneDeclaredBudgetForSpec } from '@src/domain.operations/boot/getOneDeclaredBudgetForSpec';
 import { hasAughtToBoot } from '@src/domain.operations/boot/hasAughtToBoot';
+import { asErrorHeadlineLessGlyph } from '@src/infra/errors/asErrorHeadlineLessGlyph';
 
 import { existsSync } from 'node:fs';
 
@@ -48,7 +49,6 @@ const getOneLackOfBoot = (input: { role: Role }): string | null => {
       : `it has no token budget. a whole one is ${SAMPLE}. write what the role is worth`;
   } catch (error) {
     if (!(error instanceof ConstraintError)) throw error;
-    const [headline = ''] = error.message.split('\n');
-    return `it can't be read, since ${headline.replace(/^\S+ \w*Error: /, '')}`;
+    return `it can't be read, since ${asErrorHeadlineLessGlyph({ error })}`;
   }
 };

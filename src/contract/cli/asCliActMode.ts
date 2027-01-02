@@ -10,6 +10,7 @@ export const asCliActMode = (input: {
   const raw = input.raw ?? 'plan';
   if (raw === 'plan' || raw === 'apply') return raw;
   throw new ConstraintError(`unknown --mode "${raw}"`, {
+    mode: raw,
     hint: 'use --mode plan, the default, which changes naught, or --mode apply',
   });
 };

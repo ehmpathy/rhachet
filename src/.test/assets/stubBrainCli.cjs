@@ -123,6 +123,12 @@ fs.writeFileSync(
     disableClaudeMds: process.env.CLAUDE_CODE_DISABLE_CLAUDE_MDS ?? null,
     addDirClaudeMd:
       process.env.CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD ?? null,
+    // what an invocation of a skill leaves in an env: a clone that outlives it must have none of it.
+    //   the names of its keys alone, and the PATH, where its stand-in for a refused program would sit
+    mechKeys: Object.keys(process.env)
+      .filter((key) => key.startsWith('RHACHET_MECH_'))
+      .join(','),
+    path: process.env.PATH ?? null,
   }),
 );
 

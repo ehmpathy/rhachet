@@ -1,7 +1,7 @@
 import { toMilliseconds } from 'iso-time';
 
+import { genSampleMechBoxUse } from '@src/.test/assets/genSampleMechBoxUse';
 import { genSampleMechRecord } from '@src/.test/assets/genSampleMechRecord';
-import type { MechBoxUse } from '@src/domain.objects/mech/MechInvocationRecord';
 
 import {
   genMechStatisticsTally,
@@ -92,13 +92,12 @@ describe('genMechStatisticsTally', () => {
   });
 
   test('🔴 what a keeper kept up is apart: on no trigg and no clone', () => {
-    const asBox = (cpu: 'PT1S' | 'PT11S'): MechBoxUse => ({
-      node: 'b007.7',
-      time: { cpu },
-      iron: { ram: { size: { now: 'GiB 1', max: 'GiB 1', cache: null } } },
-      proc: { depth: { now: 'TASK 9', max: 'TASK 9' } },
-      slowed: { byBudget: {} },
-    });
+    const asBox = (cpu: 'PT1S' | 'PT11S') =>
+      genSampleMechBoxUse({
+        time: { cpu },
+        iron: { ram: { size: { now: 'GiB 1', max: 'GiB 1', cache: null } } },
+        proc: { depth: { now: 'TASK 9', max: 'TASK 9' } },
+      });
     const records = [
       genSampleMechRecord({ at: '14:00', cpu: 'PT0.1S', box: asBox('PT1S') }),
       genSampleMechRecord({ at: '15:00', cpu: 'PT0.1S', box: asBox('PT11S') }),

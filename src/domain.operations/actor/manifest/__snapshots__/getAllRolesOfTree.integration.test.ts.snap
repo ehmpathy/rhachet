@@ -1,21 +1,21 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`getAllRolesOfTree given: [case6] a fault, and never an empty list: it won't parse when: [t0] the roles are read then: it says what is wrong, and what binds meanwhile 1`] = `
-".agent/actors.yml:2 · it has invalid yaml. fix the yaml at the line the error names
+".agent/actors.yml:2 · ConstraintError: it has invalid yaml. fix the yaml at the line the error names
 meanwhile: who carries each role is not known, so no cron and no sock of this tree runs"
 `;
 
 exports[`getAllRolesOfTree given: [case7] a fault, and never an empty list: its ambient actor is not declared when: [t0] the roles are read then: it says what is wrong, and what binds meanwhile 1`] = `
-".agent/actors.yml:- · it declares no actor. add an \`actor:\` list of \`{ slug, brain, roles }\` entries
+".agent/actors.yml:- · ConstraintError: it declares no actor. add an \`actor:\` list of \`{ slug, brain, roles }\` entries
 meanwhile: who carries each role is not known, so no cron and no sock of this tree runs"
 `;
 
 exports[`getAllRolesOfTree given: [case8] a fault, and never an empty list: it takes an actor of a package that is not installed when: [t0] the roles are read then: it says what is wrong, and what binds meanwhile 1`] = `
-".agent/actors.yml:- · it names a published actor whose package is not installed: @waveschool/crew. run \`pnpm install\`, or add rhachet-roles-waveschool to this repo
+".agent/actors.yml:- · ConstraintError: it names a published actor whose package is not installed: @waveschool/crew. run \`pnpm install\`, or add rhachet-roles-waveschool to this repo
 meanwhile: who carries each role is not known, so no cron and no sock of this tree runs"
 `;
 
-exports[`getAllRolesOfTree given: [case9] an actor of a package whose own manifest is unsound when: [t0] the roles are read then: it names the file of that package 1`] = `"published actors yml declares no actor. add an \`actor:\` list of \`{ slug, brain, roles }\` entries"`;
+exports[`getAllRolesOfTree given: [case9] an actor of a package whose own manifest is unsound when: [t0] the roles are read then: it names the file of that package 1`] = `"ConstraintError: published actors yml declares no actor. add an \`actor:\` list of \`{ slug, brain, roles }\` entries"`;
 
 exports[`getAllRolesOfTree given: [case10] an \`actors.yml\` that the disk will not give when: [t0] the roles are read then: it says what is wrong, and what binds meanwhile 1`] = `
 ".agent/actors.yml:- · EACCES: permission denied, open '<tree>/.agent/actors.yml'. mend it

@@ -21,6 +21,7 @@ import { asMechSockAddress } from '@src/domain.operations/mech/triggs/socks/asMe
 import { asMechSockEventsData } from '@src/domain.operations/mech/triggs/socks/asMechSockEventsData';
 import { asMechSockEventsReadout } from '@src/domain.operations/mech/triggs/socks/asMechSockEventsReadout';
 import { getAllMechSockEventsSeen } from '@src/domain.operations/mech/triggs/socks/getAllMechSockEventsSeen';
+import { getOneMechSockCloneOfSerial } from '@src/domain.operations/mech/triggs/socks/getOneMechSockCloneOfSerial';
 import { getAllMechUnitsInstalled } from '@src/domain.operations/mech/triggs/units/getAllMechUnitsInstalled';
 import type { TreeNode } from '@src/utils/asTreeNodeLines';
 
@@ -251,7 +252,16 @@ const getAllEventsOfFlags = async (
       {
         text: 'events',
         below: [
-          ...asMechSockEventsReadout({ ...seen, now }),
+          ...asMechSockEventsReadout({
+            ...seen,
+            now,
+            clones: getAllSerialsOfSeen({ seen }).flatMap((serial) => [
+              getOneMechSockCloneOfSerial({
+                repoPath: cli.gitroot,
+                serial,
+              }),
+            ]),
+          }),
           ...(seen.events.length === 0
             ? [exid === null ? 'none that fits' : `${exid} · absent`]
             : []),
@@ -262,6 +272,20 @@ const getAllEventsOfFlags = async (
       },
     ],
   };
+};
+
+/** each clone that a recipient or an event is for, once */
+const getAllSerialsOfSeen = (input: {
+  seen: Awaited<ReturnType<typeof getAllMechSockEventsSeen>>;
+}): string[] => {
+  const { events, recipients } = input.seen;
+  const serials = [
+    ...recipients.flatMap(({ clone }) => (clone === null ? [] : [clone])),
+    ...events.flatMap(({ event }) =>
+      event.clone === null ? [] : [event.clone],
+    ),
+  ];
+  return [...new Set(serials)];
 };
 
 const asKindOfFlag = (input: { raw: string | undefined }): string | null => {

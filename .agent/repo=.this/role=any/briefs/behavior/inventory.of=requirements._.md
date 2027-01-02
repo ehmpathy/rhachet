@@ -44,7 +44,7 @@ reviewer checks a change against it.
 | 15 | [a typo in a mod is refused, never read as an add or a quiet no-op](./inventory.of=requirements.case=15.mod-typo-is-refused-never-an-add.md) | proven |
 | 16 | [a clone of a modded role sees a notice, and a tag on each modded resource](./inventory.of=requirements.case=16.modded-role-boots-with-notice-and-tags.md) | proven |
 | 17 | [a pinned mod pesters at the upgrade, the boot, and the stop once its role moves off the pin](./inventory.of=requirements.case=17.mod-version-pester-at-upgrade-and-boot.md) | proven 2026-11-17, as amended (F23 reversed to (a)) |
-| 18 | [a boot skips a stale modded view, and names `rhx init --hooks`](./inventory.of=requirements.case=18.stale-modded-view-fails-the-boot.md) — amended 2026-12-29 | proven on main (#846) |
+| 18 | [a boot skips a stale modded view, and names `rhx init`](./inventory.of=requirements.case=18.stale-modded-view-fails-the-boot.md) — amended 2026-12-29 | proven on main (#846) |
 | 19 | [a `not` of a skill a role hook invokes is refused at render](./inventory.of=requirements.case=19.mod-not-of-a-hook-skill-is-refused.md) | proven |
 | 20 | [a mod out of scope is refused — its files, its mode, and its `of:`](./inventory.of=requirements.case=20.mod-out-of-scope-is-refused.md) | proven |
 | 21 | [a refused mod is skipped, and fails no actor](./inventory.of=requirements.case=21.refused-mod-fails-only-its-actors.md) — amended 2026-12-29 | proven on main (#846) |

@@ -345,7 +345,7 @@ exports[`init.mechs.faults.acceptance given: [case5] two actors, and a fault in 
 exports[`init.mechs.faults.acceptance given: [case5] two actors, and a fault in the role of one when: [t2] \`actors.yml\` itself has a typo then: a stop names the file, and the one cure for it 1`] = `
 "⚡ 7 faults in the manifests of the roles here
    ├─ .agent/actors.yml:2
-   │  ├─ it has invalid yaml. fix the yaml at the line the error names
+   │  ├─ ConstraintError: it has invalid yaml. fix the yaml at the line the error names
    │  └─ meanwhile, who carries each role is not known, so no cron and no sock of this tree runs
    ├─ .agent/repo=.this/role=any/mech.yml:2
    │  ├─ skills.tide.log.budget.time.wall

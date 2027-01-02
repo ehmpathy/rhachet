@@ -1,5 +1,7 @@
 import { MalfunctionError } from 'helpful-errors';
 
+import { asErrorHeadlineLessGlyph } from '@src/infra/errors/asErrorHeadlineLessGlyph';
+
 /**
  * .what = why systemd or the disk refused, in one line: the error's own first one, and what systemd itself said,
  *   where it did
@@ -9,9 +11,8 @@ import { MalfunctionError } from 'helpful-errors';
  */
 export const asMechLackText = (input: { error: Error }): string => {
   const { error } = input;
-  const [headline = ''] = error.message.split('\n');
   const stderr: unknown =
     error instanceof MalfunctionError ? error.metadata?.['stderr'] : null;
   const said = typeof stderr === 'string' && stderr !== '' ? `, ${stderr}` : '';
-  return `${headline.replace(/^\S+ (?=\w*Error: )/, '')}${said}`;
+  return `${asErrorHeadlineLessGlyph({ error })}${said}`;
 };
